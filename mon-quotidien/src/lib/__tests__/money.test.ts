@@ -1,4 +1,4 @@
-import { eurosToCents, formatCents, parseEuros, sumCents } from '../money';
+import { centsToInput, eurosToCents, formatCents, parseEuros, sumCents } from '../money';
 
 describe('parseEuros', () => {
   it.each([
@@ -42,5 +42,14 @@ describe('sumCents', () => {
   it('adds up, and is 0 for an empty list', () => {
     expect(sumCents([100, -50, 25])).toBe(75);
     expect(sumCents([])).toBe(0);
+  });
+});
+
+describe('centsToInput', () => {
+  it('gives plain editable text that parseEuros reads back', () => {
+    expect(centsToInput(108496)).toBe('1084.96');
+    expect(centsToInput(5)).toBe('0.05');
+    expect(centsToInput(-1200)).toBe('-12.00');
+    expect(parseEuros(centsToInput(108496))).toBe(108496);
   });
 });

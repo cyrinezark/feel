@@ -35,12 +35,12 @@ describe('budget store', () => {
     await updateBudget(() => settings);
     resetBudgetStoreForTests(); // simulates closing the app
     await loadBudget();
-    expect(getBudgetSnapshot()).toEqual(settings);
+    expect(getBudgetSnapshot().settings).toEqual(settings);
   });
 
   it('starts empty the first time', async () => {
     await loadBudget();
-    expect(getBudgetSnapshot()).toEqual({ accounts: [], fixedCosts: [] });
+    expect(getBudgetSnapshot().settings).toEqual({ accounts: [], fixedCosts: [] });
   });
 
   it('tells every screen when something changes', async () => {

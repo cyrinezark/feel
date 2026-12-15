@@ -75,6 +75,7 @@
       }
     },
     "moduleNameMapper": {
+      "\\.css$": "<rootDir>/jest/style-mock.js",
       "^@/(.*)$": "<rootDir>/src/$1"
     }
   }

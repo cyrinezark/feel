@@ -14,7 +14,7 @@ import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
-/** Top tab bar for the web preview. Keep the same tabs as app-tabs.tsx. */
+/** Bottom tab bar for the web preview. Keep the same tabs as app-tabs.tsx. */
 export default function AppTabs() {
   return (
     <Tabs>
@@ -23,6 +23,9 @@ export default function AppTabs() {
         <CustomTabList>
           <TabTrigger name="index" href="/" asChild>
             <TabButton>Today</TabButton>
+          </TabTrigger>
+          <TabTrigger name="budget" href="/budget" asChild>
+            <TabButton>Budget</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>
@@ -64,6 +67,7 @@ export function CustomTabList(props: TabListProps) {
 const styles = StyleSheet.create({
   tabListContainer: {
     position: 'absolute',
+    bottom: 0,
     width: '100%',
     padding: Spacing.three,
     justifyContent: 'center',
