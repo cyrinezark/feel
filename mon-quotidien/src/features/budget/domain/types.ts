@@ -54,3 +54,13 @@ export interface CategoryRule {
   keyword: string;
   categoryId: string;
 }
+
+/** A cost that comes back every month on the same day (rent, phone, gym…). */
+export interface FixedCost {
+  id: string;
+  name: string;
+  /** Positive: how much leaves the account. */
+  amount: Cents;
+  /** 1–31. A day past the end of a short month means its last day. */
+  dayOfMonth: number;
+}

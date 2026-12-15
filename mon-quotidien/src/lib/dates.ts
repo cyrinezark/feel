@@ -71,6 +71,37 @@ export function monthOf(date: IsoDate): YearMonth {
   return date.slice(0, 7);
 }
 
+function daysInMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+/** The month after `month`: "2026-12" → "2027-01". */
+export function nextMonth(month: YearMonth): YearMonth {
+  const year = Number(month.slice(0, 4));
+  const m = Number(month.slice(5, 7));
+  return m === 12 ? `${year + 1}-01` : `${year}-${pad(m + 1)}`;
+}
+
+/**
+ * Day `day` of `month`, moved back to the month's last day if the month is shorter:
+ * day 31 of "2026-04" → "2026-04-30".
+ */
+export function dayOfMonthIn(month: YearMonth, day: number): IsoDate {
+  const year = Number(month.slice(0, 4));
+  const m = Number(month.slice(5, 7));
+  return `${month}-${pad(Math.min(day, daysInMonth(year, m)))}`;
+}
+
+/** Same day one month later, clamped to the end of the month: 31-01-2027 → 28-02-2027. */
+export function addOneMonth(date: IsoDate): IsoDate {
+  return dayOfMonthIn(nextMonth(monthOf(date)), Number(date.slice(8, 10)));
+}
+
+/** First day of the month after `date`: 15-12-2026 → 01-01-2027. */
+export function startOfNextMonth(date: IsoDate): IsoDate {
+  return `${nextMonth(monthOf(date))}-01`;
+}
+
 /** Number of days from a to b (b − a), unaffected by daylight saving time. */
 export function daysBetween(a: IsoDate, b: IsoDate): number {
   const toUtc = (d: IsoDate) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));

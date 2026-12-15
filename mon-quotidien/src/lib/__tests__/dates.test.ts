@@ -1,4 +1,8 @@
 import {
+  addOneMonth,
+  dayOfMonthIn,
+  nextMonth,
+  startOfNextMonth,
   daysBetween,
   formatDate,
   formatMonth,
@@ -66,6 +70,40 @@ describe('parseDate', () => {
 describe('monthOf', () => {
   it('extracts the month', () => {
     expect(monthOf('2026-12-15')).toBe('2026-12');
+  });
+});
+
+describe('nextMonth', () => {
+  it('moves to the next month, across the year end', () => {
+    expect(nextMonth('2026-11')).toBe('2026-12');
+    expect(nextMonth('2026-12')).toBe('2027-01');
+  });
+});
+
+describe('dayOfMonthIn', () => {
+  it('keeps the day when the month has it', () => {
+    expect(dayOfMonthIn('2026-12', 5)).toBe('2026-12-05');
+  });
+
+  it('moves to the last day of shorter months', () => {
+    expect(dayOfMonthIn('2026-04', 31)).toBe('2026-04-30');
+    expect(dayOfMonthIn('2027-02', 30)).toBe('2027-02-28');
+    expect(dayOfMonthIn('2028-02', 31)).toBe('2028-02-29');
+  });
+});
+
+describe('addOneMonth', () => {
+  it('adds one month, clamped to the end of the month', () => {
+    expect(addOneMonth('2026-12-05')).toBe('2027-01-05');
+    expect(addOneMonth('2027-01-31')).toBe('2027-02-28');
+    expect(addOneMonth('2028-01-31')).toBe('2028-02-29');
+  });
+});
+
+describe('startOfNextMonth', () => {
+  it('gives the first day of the following month', () => {
+    expect(startOfNextMonth('2026-12-15')).toBe('2027-01-01');
+    expect(startOfNextMonth('2027-02-28')).toBe('2027-03-01');
   });
 });
 
