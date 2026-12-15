@@ -1,18 +1,38 @@
 # Roadmap
 
-One spec at a time, in this order. Statuses: **Draft** → **Approved** → **In progress** → **Done**.
-Only an **Approved** spec gets coded (see `CLAUDE.md`).
+One spec at a time, in this order. Statuses: **Idea** → **Draft** → **Approved** → **In progress** → **Done**.
+Only an **Approved** spec gets coded (see `CLAUDE.md`). "Idea" rows have no spec file yet:
+copy `specs/TEMPLATE.md` to start one. Order agreed with Cyrine on 15-12-2026; it can change.
 
-| #   | Spec                                          | Module    | Status |
-| --- | --------------------------------------------- | --------- | ------ |
-| 000 | [Project foundation](specs/000-foundation.md) | —         | Done   |
-| 001 | [Left to spend](specs/001-left-to-spend.md)   | budget    | Done   |
-| 002 | Connect bank accounts (Enable Banking)        | budget    | Idea   |
-| 003 | Transactions list and re-categorising         | budget    | Idea   |
-| 004 | Shopping list with calculator                 | groceries | Idea   |
-| 005 | To-do list                                    | todo      | Idea   |
-| 006 | Meal tracking                                 | health    | Idea   |
-| 007 | Medication tracking and gentle reminders      | health    | Idea   |
+| #   | Spec                                                                                     | Module    | Status |
+| --- | ---------------------------------------------------------------------------------------- | --------- | ------ |
+| 000 | [Project foundation](specs/000-foundation.md)                                            | —         | Done   |
+| 001 | [Left to spend](specs/001-left-to-spend.md)                                              | budget    | Done   |
+| 002 | [Morning reminder](specs/002-morning-reminder.md)                                        | reminders | Done   |
+| 003 | Today dashboard: one screen, no scroll, every tile opens its details; "I'm up" wake time | today     | Idea   |
+| 004 | Sleep plan from wake time + work hours (bedtime, wind-down)                              | sleep     | Idea   |
+| 005 | Calendars: read Apple and Google calendars on the phone for work hours                   | calendar  | Idea   |
+| 006 | Medication: list, schedule, "taken" check on Today, gentle reminders                     | meds      | Idea   |
+| 007 | Emotions: log anxiety, crises, crying, conflicts; emotion cards; DBT skills; crisis help | emotions  | Idea   |
+| 008 | Cycle: whole-cycle view, length set once, daily symptoms, patterns worth a doctor's look | cycle     | Idea   |
+| 009 | Food: daily macros on Today, "what to eat next", pantry → grocery lists, several lists   | food      | Idea   |
+| 010 | Receipt scan: photo of the receipt fills the grocery spend and pantry                    | food      | Idea   |
+| 011 | Gym: sessions, exercises (sets, reps, weight), calendar, progress, workout dashboard     | gym       | Idea   |
+| 012 | Sleep dashboard: week and month notes, "what led to my best nights"                      | sleep     | Idea   |
+| 013 | Health app link: Apple Health / Health Connect (sleep, steps, workouts, cycle)           | health    | Idea   |
+| 014 | Advice engine: suggestions that take sleep, cycle, emotions and calendar into account    | insights  | Idea   |
+| 015 | Money goals: savings goals and progress                                                  | budget    | Idea   |
+| 016 | Bank connection (Enable Banking) instead of typing statements                            | budget    | Idea   |
+| 017 | Home: chores that repeat every N days (laundry, tidying), with gentle reminders          | home      | Idea   |
+| 018 | Goals: weight and routine goals                                                          | goals     | Idea   |
+| 019 | Accounts: sign-in, several users, encrypted sync                                         | accounts  | Idea   |
+| 020 | Sharing: share a profile with chosen people, restricted to chosen information            | accounts  | Idea   |
+| 021 | Profiles for the emotions part: ADHD, autism, BPD… adapted wording and tools             | emotions  | Idea   |
+| 022 | Addiction support: days count, urges log, what helps, help lines                         | emotions  | Idea   |
+| 023 | Watches and other apps                                                                   | health    | Idea   |
 
-"Idea" rows have no spec file yet: copy `specs/TEMPLATE.md` to start one.
-The order can change: what helps most day to day comes first.
+Why this order: 003–008 work with data typed on the phone only, so they can be built and used
+now. 013, 016 and 019–020 need outside services, accounts or a paid Apple developer account
+(see [research/integrations.md](research/integrations.md)), so they come once the core is solid.
+
+Every module can be turned on or off in **Me** (settings); everything is off until turned on.

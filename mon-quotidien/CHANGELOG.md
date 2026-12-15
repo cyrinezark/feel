@@ -15,6 +15,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Spec 001 "Left to spend": the Today screen shows what is left until the next CAF payment,
   with a per-day hint; the new Budget tab holds accounts, fixed costs and the last CAF date,
   saved on the phone with expo-sqlite.
+- Spec 002 "Morning reminder": new Me tab (settings) with a daily "Good morning" notification
+  at a time you choose; off until turned on, rescheduled at every app start.
+- Shared phone storage helper (`createKvStore`), used by budget and reminders.
+- Roadmap for the full app (specs 003–023) and research notes on calendars, Apple Health,
+  bank connection, receipts, accounts and safety rules.
 - Minimal, neutral design: greys, one blue accent, large steady digits for amounts.
 
 ### Changed
