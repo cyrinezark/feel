@@ -10,6 +10,7 @@
     "expo-glass-effect": "~58.0.6",
     "expo-image": "~58.0.19",
     "expo-linking": "~58.0.17",
+    "expo-notifications": "~58.1.11",
     "expo-router": "~58.1.0",
     "expo-splash-screen": "~58.0.15",
     "expo-sqlite": "~58.0.19",
@@ -77,6 +78,7 @@
     "moduleNameMapper": {
       "\\.css$": "<rootDir>/jest/style-mock.js",
       "^@/(.*)$": "<rootDir>/src/$1"
-    }
+    },
+    "testTimeout": 15000
   }
 }

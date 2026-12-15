@@ -26,6 +26,14 @@ export default function AppTabs() {
           md="euro"
         />
       </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="settings">
+        <NativeTabs.Trigger.Label>Me</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'person.crop.circle', selected: 'person.crop.circle.fill' }}
+          md="person"
+        />
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }
