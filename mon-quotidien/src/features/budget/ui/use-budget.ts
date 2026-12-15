@@ -12,7 +12,12 @@ export function useBudgetSettings() {
       console.warn('Budget settings could not be loaded.');
     });
   }, []);
-  return useSyncExternalStore(subscribeBudget, getBudgetSnapshot, getBudgetSnapshot);
+  const { value: settings, loaded } = useSyncExternalStore(
+    subscribeBudget,
+    getBudgetSnapshot,
+    getBudgetSnapshot,
+  );
+  return { settings, loaded };
 }
 
 /** Left to spend for today, or null until the settings are loaded. */

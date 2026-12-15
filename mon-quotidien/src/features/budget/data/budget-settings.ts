@@ -1,4 +1,5 @@
 import { isIsoDate, type IsoDate } from '@/lib/dates';
+import { isRecord } from '@/lib/guards';
 import type { Cents } from '@/lib/money';
 import type { FixedCost } from '../domain';
 
@@ -19,12 +20,6 @@ export interface BudgetSettings {
 }
 
 export const EMPTY_SETTINGS: BudgetSettings = { accounts: [], fixedCosts: [] };
-
-type UnknownRecord = Record<string, unknown>;
-
-function isRecord(value: unknown): value is UnknownRecord {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function isCents(value: unknown): value is Cents {
   return typeof value === 'number' && Number.isInteger(value);
