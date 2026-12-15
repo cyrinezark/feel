@@ -1,0 +1,3 @@
+# Supabase project settings for the CLI and the GitHub integration.
+# Migrations live in supabase/migrations and are applied when main changes.
+project_id = "feel"

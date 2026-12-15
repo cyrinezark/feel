@@ -24,6 +24,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added (test version)
 
+- **Accounts** (Supabase, EU): sign in by email link or code in Me; settings sync across devices,
+  most recent change wins. Hidden until the project is configured. See `docs/ACCOUNTS.md`.
+
 - **French version**: the whole interface in English or French (Me → Language, or like the phone).
   Amounts in French style (1 084,96 €); dates stay DD-MM-YYYY.
 

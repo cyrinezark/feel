@@ -42,3 +42,27 @@ describe('French', () => {
     expect(fr.budget.nextExpected('05-01-2027')).toBe('Prochain versement prévu le 05-01-2027');
   });
 });
+
+describe('every text exists in both languages', () => {
+  // Calls every text that takes values, so a missing or broken one fails here.
+  function walk(value: unknown, path: string, seen: string[]) {
+    if (typeof value === 'function') {
+      const text: unknown = value('X', 'Y');
+      expect(typeof text).toBe('string');
+      seen.push(path);
+    } else if (typeof value === 'string') {
+      expect(value.length).toBeGreaterThan(0);
+      seen.push(path);
+    } else if (typeof value === 'object' && value !== null) {
+      for (const [key, child] of Object.entries(value)) walk(child, `${path}.${key}`, seen);
+    }
+  }
+
+  it('has the same keys and no empty text', () => {
+    const en: string[] = [];
+    const fr: string[] = [];
+    walk(stringsFor('en'), '', en);
+    walk(stringsFor('fr'), '', fr);
+    expect(fr).toEqual(en);
+  });
+});

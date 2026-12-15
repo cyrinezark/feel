@@ -34,6 +34,9 @@ jobs:
       - run: npx expo export -p web
         env:
           EXPO_BASE_URL: /feel
+          # Public values (safe in the app), set in Settings → Secrets and variables → Actions → Variables.
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
       # Pages has no server: every unknown path falls back to the app.
       - run: cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3

@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
 import AppTabs from '@/components/app-tabs';
+import { startAccount } from '@/features/account/ui/use-account';
 import { setUpNotificationDisplay } from '@/features/reminders/ui/notifications';
 import {
   rescheduleOnLanguageChange,
@@ -18,6 +19,8 @@ export default function RootLayout() {
     syncRemindersOnStart().catch(() => console.warn('Reminders could not be scheduled.'));
     return rescheduleOnLanguageChange();
   }, []);
+
+  useEffect(() => startAccount(), []);
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>

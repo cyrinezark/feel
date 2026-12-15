@@ -7,4 +7,5 @@ import type { TextStorage } from './storage';
 export const textStorage: TextStorage = {
   getItemAsync: async (key) => window.localStorage.getItem(key),
   setItemAsync: async (key, value) => window.localStorage.setItem(key, value),
+  removeItemAsync: async (key) => window.localStorage.removeItem(key),
 };
