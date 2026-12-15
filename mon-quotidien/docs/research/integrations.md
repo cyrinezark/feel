@@ -42,7 +42,7 @@ people use the app:
 - check whether French health-data hosting certification (HDS) applies to us;
 - a privacy policy, and App Store health-data rules (no health data for advertising).
 
-## Emotions, cycle and addiction: safety rules for advice
+## Emotions and cycle: safety rules for advice
 
 - The app gives general well-being suggestions, never a diagnosis.
 - Patterns that may need care (e.g. cycles under 21 or over 35 days, bleeding between periods,

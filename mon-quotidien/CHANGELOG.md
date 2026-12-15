@@ -24,8 +24,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added (test version)
 
-- Online test version: installable web app (manifest, home-screen icon), Netlify build from
-  GitHub (`netlify.toml`), `npm run build:web`. See `docs/TESTING-ONLINE.md`.
+- Online test version: installable web app published on GitHub Pages at every push to main
+  (https://cyrinezark.github.io/feel/). On the web, data is kept in the browser (ADR 0007).
+  See `docs/TESTING-ONLINE.md`.
 
 ### Changed
 

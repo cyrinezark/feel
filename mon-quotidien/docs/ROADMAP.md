@@ -29,14 +29,13 @@ copy `specs/TEMPLATE.md` to start one. Order agreed with Cyrine on 15-12-2026; i
 | 019  | Accounts: sign-in, several users, encrypted sync                                                         | accounts   | Idea        |
 | 020  | Sharing: share a profile with chosen people, restricted to chosen information                            | accounts   | Idea        |
 | 021  | Profiles for the emotions part: ADHD, autism, BPD… adapted wording and tools                             | emotions   | Idea        |
-| 022  | Addiction support: days count, urges log, what helps, help lines                                         | emotions   | Idea        |
 | 023  | Watches and other apps                                                                                   | health     | Idea        |
 | 024  | Appearance: wine, sky, green or violet, each in dark and light (dark by default)                         | settings   | Idea        |
 | 025  | People dashboards: see what a partner or friend chose to share with you                                  | accounts   | Idea        |
 | 026  | Shared home: chores split with a partner, turns and reminders for both                                   | home       | Idea        |
 | 027  | Computer version: wide layout of the same app in the browser                                             | —          | Idea        |
 | 028  | Fidgets: small calming toys on the phone (bubbles, sliders…)                                             | mind       | Idea        |
-| 029  | [Online test version](TESTING-ONLINE.md): web app on Netlify, installable on the home screen             | —          | In progress |
+| 029  | [Online test version](TESTING-ONLINE.md): web app on GitHub Pages, installable on the home screen        | —          | In progress |
 | 030  | Accounts (Supabase, EU): sign-in, sharing lists and chores with up to 2 people                           | accounts   | Idea        |
 
 Why this order: 003–008 work with data typed on the phone only, so they can be built and used

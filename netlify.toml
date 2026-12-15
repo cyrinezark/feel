@@ -1,9 +1,0 @@
-# Online test version of Feel (web app, installable on the phone's home screen).
-# Netlify builds it on every push to the chosen branch. See mon-quotidien/docs/TESTING-ONLINE.md.
-[build]
-  base = "mon-quotidien"
-  command = "npx expo export -p web"
-  publish = "dist"
-
-[build.environment]
-  NODE_VERSION = "22"

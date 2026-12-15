@@ -1,6 +1,6 @@
 # 0006 — Test version online, then accounts, then the App Store
 
-**Status:** Accepted for step 1 (15-12-2026); steps 2–3 proposed, to confirm with Cyrine.
+**Status:** Step 1 replaced by ADR 0007 (GitHub Pages); steps 2–3 proposed.
 
 ## Context
 

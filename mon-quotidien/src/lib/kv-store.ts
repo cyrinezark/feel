@@ -1,4 +1,4 @@
-import Storage from 'expo-sqlite/kv-store';
+import { textStorage } from './storage';
 
 /** What a screen reads from a store. */
 export interface KvSnapshot<T> {
@@ -19,7 +19,7 @@ export interface KvStore<T> {
 }
 
 /**
- * A value kept on the phone (expo-sqlite key-value store) with an in-memory copy,
+ * A value kept on the device (see storage.ts) with an in-memory copy,
  * so every screen sees the same value and redraws when it changes.
  * `parse` must cope with null (nothing saved yet) and damaged JSON.
  */
@@ -41,7 +41,7 @@ export function createKvStore<T>(key: string, parse: (json: string | null) => T)
     },
     getSnapshot: () => snapshot,
     load() {
-      loading ??= Storage.getItemAsync(key).then((json) => {
+      loading ??= textStorage.getItemAsync(key).then((json) => {
         snapshot = { value: parse(json), loaded: true };
         emit();
       });
@@ -51,7 +51,7 @@ export function createKvStore<T>(key: string, parse: (json: string | null) => T)
       const value = change(snapshot.value);
       snapshot = { ...snapshot, value };
       emit();
-      await Storage.setItemAsync(key, JSON.stringify(value));
+      await textStorage.setItemAsync(key, JSON.stringify(value));
     },
     resetForTests() {
       snapshot = initial;
