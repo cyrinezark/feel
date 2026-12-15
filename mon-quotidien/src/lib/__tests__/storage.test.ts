@@ -1,5 +1,8 @@
 import { allStores, createKvStore, onAnyLocalChange } from '../kv-store';
+// Both files on purpose: the phone version and the browser version (lint resolves both to .web).
+// eslint-disable-next-line import/no-duplicates
 import { textStorage } from '../storage';
+// eslint-disable-next-line import/no-duplicates
 import { textStorage as webStorage } from '../storage.web';
 
 const mockSaved = new Map<string, string>();
