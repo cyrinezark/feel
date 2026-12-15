@@ -1,0 +1,4 @@
+# Needed by expo-sqlite on the web (SharedArrayBuffer), same as metro.config.js in development.
+/*
+  Cross-Origin-Embedder-Policy: credentialless
+  Cross-Origin-Opener-Policy: same-origin

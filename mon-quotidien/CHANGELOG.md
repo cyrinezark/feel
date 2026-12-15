@@ -22,6 +22,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   bank connection, receipts, accounts and safety rules.
 - Minimal, neutral design: greys, one blue accent, large steady digits for amounts.
 
+### Added (test version)
+
+- Online test version: installable web app (manifest, home-screen icon), Netlify build from
+  GitHub (`netlify.toml`), `npm run build:web`. See `docs/TESTING-ONLINE.md`.
+
 ### Changed
 
 - The app is now called **Feel** (display name, URL scheme `feel://`).
