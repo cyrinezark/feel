@@ -1,10 +1,20 @@
-import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
+import { StyleSheet, Text, type TextProps } from 'react-native';
 
-import { Fonts, ThemeColor } from '@/constants/theme';
+import { ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
+/**
+ * Text styles, from biggest to smallest. Sizes scale with the phone's text size setting.
+ * - display: the one big number on a screen (amounts use tabular digits so they don't jump)
+ * - title: screen title
+ * - heading: section title
+ * - default: body text
+ * - label: small caption above or below something
+ */
+export type TextType = 'display' | 'title' | 'heading' | 'default' | 'label';
+
 export type ThemedTextProps = TextProps & {
-  type?: 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'link' | 'linkPrimary' | 'code';
+  type?: TextType;
   themeColor?: ThemeColor;
 };
 
@@ -15,43 +25,32 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
 }
 
 const styles = StyleSheet.create({
-  small: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: 500,
-  },
-  smallBold: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: 700,
-  },
-  default: {
-    fontSize: 16,
-    lineHeight: 24,
-    fontWeight: 500,
+  display: {
+    fontSize: 52,
+    lineHeight: 60,
+    fontWeight: 600,
+    letterSpacing: -1,
+    fontVariant: ['tabular-nums'],
   },
   title: {
-    fontSize: 48,
-    fontWeight: 600,
-    lineHeight: 52,
-  },
-  subtitle: {
     fontSize: 32,
-    lineHeight: 44,
+    lineHeight: 38,
+    fontWeight: 700,
+    letterSpacing: -0.5,
+  },
+  heading: {
+    fontSize: 20,
+    lineHeight: 26,
     fontWeight: 600,
   },
-  link: {
-    lineHeight: 30,
-    fontSize: 14,
+  default: {
+    fontSize: 17,
+    lineHeight: 24,
+    fontWeight: 400,
   },
-  linkPrimary: {
-    lineHeight: 30,
+  label: {
     fontSize: 14,
-    color: '#3c87f7',
-  },
-  code: {
-    fontFamily: Fonts.mono,
-    fontWeight: Platform.select({ android: 700 }) ?? 500,
-    fontSize: 12,
+    lineHeight: 19,
+    fontWeight: 500,
   },
 });

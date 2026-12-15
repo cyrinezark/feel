@@ -1,6 +1,9 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
+ * My Day design tokens: minimal and neutral.
+ *
+ * Greys do almost all the work; there is one accent colour, used sparingly for things
+ * you can tap. No red or green for money: amounts are information, not judgement.
+ * Text colours keep at least 4.5:1 contrast on their backgrounds.
  */
 
 import '@/global.css';
@@ -9,18 +12,24 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    text: '#111111',
+    textSecondary: '#6B6B6B',
+    background: '#FFFFFF',
+    backgroundElement: '#F3F3F3',
+    backgroundSelected: '#E6E6E6',
+    border: '#E2E2E2',
+    accent: '#2F5BEA',
+    onAccent: '#FFFFFF',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    text: '#F5F5F5',
+    textSecondary: '#A1A1A6',
+    background: '#0B0B0C',
+    backgroundElement: '#1C1C1E',
+    backgroundSelected: '#2C2C2E',
+    border: '#2C2C2E',
+    accent: '#8AA4FF',
+    onAccent: '#0B0B0C',
   },
 } as const;
 
@@ -28,13 +37,9 @@ export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: 'ui-monospace',
   },
   default: {
@@ -61,5 +66,11 @@ export const Spacing = {
   six: 64,
 } as const;
 
+export const Radius = {
+  small: 10,
+  medium: 16,
+  large: 24,
+} as const;
+
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+export const MaxContentWidth = 560;

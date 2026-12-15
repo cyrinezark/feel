@@ -16,7 +16,7 @@ export default function TodayScreen() {
         <ThemedText type="title" accessibilityRole="header">
           Today
         </ThemedText>
-        <ThemedText type="subtitle" accessibilityLabel={`Date: ${today}`}>
+        <ThemedText type="heading" themeColor="textSecondary" accessibilityLabel={`Date: ${today}`}>
           {today}
         </ThemedText>
 

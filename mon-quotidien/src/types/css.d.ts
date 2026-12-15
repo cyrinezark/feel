@@ -1,6 +1,2 @@
-// Type declarations for the CSS imports used by the web version of the Expo template.
-declare module '*.module.css' {
-  const classes: Record<string, string>;
-  export default classes;
-}
+// Type declarations for CSS imports (global.css, used on web for fonts).
 declare module '*.css';
