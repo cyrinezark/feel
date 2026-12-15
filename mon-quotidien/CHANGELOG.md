@@ -12,7 +12,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   available balance of an account, month summary (start, end, left this month, internal transfers).
 - Dates shown and typed as DD-MM-YYYY (`formatDate`, `parseDate`), stored as YYYY-MM-DD.
 - "Today" home screen showing today's date.
-- Spec 001 "Left to spend" as a draft.
+- Spec 001 "Left to spend": the Today screen shows what is left until the next CAF payment,
+  with a per-day hint; the new Budget tab holds accounts, fixed costs and the last CAF date,
+  saved on the phone with expo-sqlite.
+- Minimal, neutral design: greys, one blue accent, large steady digits for amounts.
 
 ### Changed
 

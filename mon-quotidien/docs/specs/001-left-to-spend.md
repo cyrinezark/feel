@@ -1,6 +1,6 @@
 # 001 — Left to spend
 
-**Status:** Approved
+**Status:** Done
 **Module:** budget
 **Branch:** `spec/001-left-to-spend`
 
