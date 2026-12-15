@@ -1,13 +1,20 @@
-# My Day — instructions for Claude Code
+# Feel — instructions for Claude Code
 
 @AGENTS.md
 
 ## The project
 
-A personal iPhone app (Expo + TypeScript) for Cyrine, who uses it every day:
-a budget with connected bank accounts, a shopping list with a calculator, a to-do list,
-and meal and medication tracking. She lives with ADHD and borderline personality disorder:
-the app must help her without adding mental load.
+**Feel** is an iPhone app (Expo + TypeScript, with a computer version through the web) that
+plans the day around how you feel: sleep, food, cycle, gym, mind (emotions, DBT skills), meds,
+home chores and money. It started for Cyrine, who lives with ADHD and borderline personality
+disorder, and will open to other people: the app must help without adding mental load.
+
+- **Everything can be turned off and customised.** First launch asks the important questions
+  (onboarding); nothing is assumed. Example: no coffee advice unless the person drinks coffee.
+- **Inclusive by default:** gender is asked (woman, man, non-binary, trans, self-described,
+  or not said); cycle tracking depends on "do you have a cycle?", never on gender.
+- **The app is about the user.** Up to 2 people (partner, best friend, relative) can be added;
+  they only see what the user ticks, and show up when needed (e.g. after a strong moment).
 
 **Everything is in English**: the interface, the code (names of variables, functions, files),
 comments, documentation, commit messages and specs.

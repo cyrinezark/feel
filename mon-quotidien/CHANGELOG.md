@@ -24,6 +24,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The app is now called **Feel** (display name, URL scheme `feel://`).
+
 - Everything is now in English: interface, category names, comments, docs.
 - Amounts are shown English style: `€1,084.96`.
 - Expo starter screens replaced by the "Today" screen; app display name is "My Day".

@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "My Day",
-    "slug": "mon-quotidien",
+    "name": "Feel",
+    "slug": "feel",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "monquotidien",
+    "scheme": "feel",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,

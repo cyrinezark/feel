@@ -1,5 +1,5 @@
 /**
- * My Day design tokens: minimal and neutral.
+ * Feel design tokens: minimal and neutral.
  *
  * Greys do almost all the work; there is one accent colour, used sparingly for things
  * you can tap. No red or green for money: amounts are information, not judgement.

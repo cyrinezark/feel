@@ -1,4 +1,4 @@
-# My Day
+# Feel
 
 A personal iPhone app for everyday life: a budget with connected bank accounts,
 a shopping list, a to-do list, and meal and medication tracking.

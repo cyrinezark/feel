@@ -53,7 +53,7 @@ export function MorningReminderCard() {
 
       {refused ? (
         <ThemedText themeColor="textSecondary">
-          Notifications are blocked for My Day. You can allow them in your phone settings.
+          Notifications are blocked for Feel. You can allow them in your phone settings.
         </ThemedText>
       ) : null}
       {!canNotify ? (

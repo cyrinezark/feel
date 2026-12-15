@@ -4,32 +4,38 @@ One spec at a time, in this order. Statuses: **Idea** → **Draft** → **Approv
 Only an **Approved** spec gets coded (see `CLAUDE.md`). "Idea" rows have no spec file yet:
 copy `specs/TEMPLATE.md` to start one. Order agreed with Cyrine on 15-12-2026; it can change.
 
-| #   | Spec                                                                                     | Module    | Status |
-| --- | ---------------------------------------------------------------------------------------- | --------- | ------ |
-| 000 | [Project foundation](specs/000-foundation.md)                                            | —         | Done   |
-| 001 | [Left to spend](specs/001-left-to-spend.md)                                              | budget    | Done   |
-| 002 | [Morning reminder](specs/002-morning-reminder.md)                                        | reminders | Done   |
-| 003 | Today dashboard: one screen, no scroll, every tile opens its details; "I'm up" wake time | today     | Idea   |
-| 004 | Sleep plan from wake time + work hours (bedtime, wind-down)                              | sleep     | Idea   |
-| 005 | Calendars: read Apple and Google calendars on the phone for work hours                   | calendar  | Idea   |
-| 006 | Medication: list, schedule, "taken" check on Today, gentle reminders                     | meds      | Idea   |
-| 007 | Emotions: log anxiety, crises, crying, conflicts; emotion cards; DBT skills; crisis help | emotions  | Idea   |
-| 008 | Cycle: whole-cycle view, length set once, daily symptoms, patterns worth a doctor's look | cycle     | Idea   |
-| 009 | Food: daily macros on Today, "what to eat next", pantry → grocery lists, several lists   | food      | Idea   |
-| 010 | Receipt scan: photo of the receipt fills the grocery spend and pantry                    | food      | Idea   |
-| 011 | Gym: sessions, exercises (sets, reps, weight), calendar, progress, workout dashboard     | gym       | Idea   |
-| 012 | Sleep dashboard: week and month notes, "what led to my best nights"                      | sleep     | Idea   |
-| 013 | Health app link: Apple Health / Health Connect (sleep, steps, workouts, cycle)           | health    | Idea   |
-| 014 | Advice engine: suggestions that take sleep, cycle, emotions and calendar into account    | insights  | Idea   |
-| 015 | Money goals: savings goals and progress                                                  | budget    | Idea   |
-| 016 | Bank connection (Enable Banking) instead of typing statements                            | budget    | Idea   |
-| 017 | Home: chores that repeat every N days (laundry, tidying), with gentle reminders          | home      | Idea   |
-| 018 | Goals: weight and routine goals                                                          | goals     | Idea   |
-| 019 | Accounts: sign-in, several users, encrypted sync                                         | accounts  | Idea   |
-| 020 | Sharing: share a profile with chosen people, restricted to chosen information            | accounts  | Idea   |
-| 021 | Profiles for the emotions part: ADHD, autism, BPD… adapted wording and tools             | emotions  | Idea   |
-| 022 | Addiction support: days count, urges log, what helps, help lines                         | emotions  | Idea   |
-| 023 | Watches and other apps                                                                   | health    | Idea   |
+| #    | Spec                                                                                                     | Module     | Status |
+| ---- | -------------------------------------------------------------------------------------------------------- | ---------- | ------ |
+| 000  | [Project foundation](specs/000-foundation.md)                                                            | —          | Done   |
+| 001  | [Left to spend](specs/001-left-to-spend.md)                                                              | budget     | Done   |
+| 002  | [Morning reminder](specs/002-morning-reminder.md)                                                        | reminders  | Done   |
+| 003  | Onboarding: first-launch questions (name, gender and pronouns, cycle, coffee, work hours, meds, modules) | onboarding | Idea   |
+| 003b | Today dashboard: one screen, no scroll, every tile opens its details; "I'm up" wake time                 | today      | Idea   |
+| 004  | Sleep plan from wake time + work hours (bedtime, wind-down)                                              | sleep      | Idea   |
+| 005  | Calendars: read Apple and Google calendars on the phone for work hours                                   | calendar   | Idea   |
+| 006  | Medication: list, schedule, "taken" check on Today, gentle reminders                                     | meds       | Idea   |
+| 007  | Emotions: log anxiety, crises, crying, conflicts; emotion cards; DBT skills; crisis help                 | emotions   | Idea   |
+| 008  | Cycle: whole-cycle view, length set once, daily symptoms, patterns worth a doctor's look                 | cycle      | Idea   |
+| 009  | Food: daily macros on Today, "what to eat next", pantry → grocery lists, several lists                   | food       | Idea   |
+| 010  | Receipt scan: photo of the receipt fills the grocery spend and pantry                                    | food       | Idea   |
+| 011  | Gym: sessions, exercises (sets, reps, weight), calendar, progress, workout dashboard                     | gym        | Idea   |
+| 012  | Sleep dashboard: week and month notes, "what led to my best nights"                                      | sleep      | Idea   |
+| 013  | Health app link: Apple Health / Health Connect (sleep, steps, workouts, cycle)                           | health     | Idea   |
+| 014  | Advice engine: suggestions that take sleep, cycle, emotions and calendar into account                    | insights   | Idea   |
+| 015  | Money goals: savings goals and progress                                                                  | budget     | Idea   |
+| 016  | Bank connection (Enable Banking) instead of typing statements                                            | budget     | Idea   |
+| 017  | Home: chores that repeat every N days (laundry, tidying), with gentle reminders                          | home       | Idea   |
+| 018  | Goals: weight and routine goals                                                                          | goals      | Idea   |
+| 019  | Accounts: sign-in, several users, encrypted sync                                                         | accounts   | Idea   |
+| 020  | Sharing: share a profile with chosen people, restricted to chosen information                            | accounts   | Idea   |
+| 021  | Profiles for the emotions part: ADHD, autism, BPD… adapted wording and tools                             | emotions   | Idea   |
+| 022  | Addiction support: days count, urges log, what helps, help lines                                         | emotions   | Idea   |
+| 023  | Watches and other apps                                                                                   | health     | Idea   |
+| 024  | Appearance: wine, sky, green or violet, each in dark and light (dark by default)                         | settings   | Idea   |
+| 025  | People dashboards: see what a partner or friend chose to share with you                                  | accounts   | Idea   |
+| 026  | Shared home: chores split with a partner, turns and reminders for both                                   | home       | Idea   |
+| 027  | Computer version: wide layout of the same app in the browser                                             | —          | Idea   |
+| 028  | Fidgets: small calming toys on the phone (bubbles, sliders…)                                             | mind       | Idea   |
 
 Why this order: 003–008 work with data typed on the phone only, so they can be built and used
 now. 013, 016 and 019–020 need outside services, accounts or a paid Apple developer account
