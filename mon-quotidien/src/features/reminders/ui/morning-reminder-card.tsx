@@ -7,6 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
+import { useStrings } from '@/features/language/ui/use-strings';
 import { describeMorningReminder, formatTime, parseTime } from '../domain';
 import { canNotify } from './notifications';
 import { setMorningEnabled, setMorningTime, useReminders } from './use-reminders';
@@ -15,6 +16,7 @@ import { setMorningEnabled, setMorningTime, useReminders } from './use-reminders
 export function MorningReminderCard() {
   const theme = useTheme();
   const { reminders, loaded } = useReminders();
+  const { t, lang } = useStrings();
   const [refused, setRefused] = useState(false);
   if (!loaded) return null;
   const { morning } = reminders;
@@ -27,13 +29,13 @@ export function MorningReminderCard() {
     <Card>
       <View style={styles.row}>
         <View style={styles.text}>
-          <ThemedText type="heading">Morning reminder</ThemedText>
+          <ThemedText type="heading">{t.reminder.title}</ThemedText>
           <ThemedText themeColor="textSecondary">
-            {describeMorningReminder(morning, formatTime(morning.time))}
+            {describeMorningReminder(morning, formatTime(morning.time), lang)}
           </ThemedText>
         </View>
         <Switch
-          accessibilityLabel="Morning reminder"
+          accessibilityLabel={t.reminder.title}
           value={morning.enabled}
           onValueChange={toggle}
           trackColor={{ true: theme.accent, false: theme.backgroundSelected }}
@@ -42,7 +44,7 @@ export function MorningReminderCard() {
 
       {morning.enabled ? (
         <CommitField
-          label="Time (HH:MM)"
+          label={t.reminder.time}
           value={morning.time}
           format={formatTime}
           parse={parseTime}
@@ -51,16 +53,8 @@ export function MorningReminderCard() {
         />
       ) : null}
 
-      {refused ? (
-        <ThemedText themeColor="textSecondary">
-          Notifications are blocked for Feel. You can allow them in your phone settings.
-        </ThemedText>
-      ) : null}
-      {!canNotify ? (
-        <ThemedText themeColor="textSecondary">
-          The web preview cannot send notifications. Try it on your phone.
-        </ThemedText>
-      ) : null}
+      {refused ? <ThemedText themeColor="textSecondary">{t.reminder.blocked}</ThemedText> : null}
+      {!canNotify ? <ThemedText themeColor="textSecondary">{t.reminder.webOnly}</ThemedText> : null}
     </Card>
   );
 }

@@ -1,7 +1,8 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
-import { MORNING_REMINDER_TEXT, type MorningReminder } from '../domain';
+import { stringsFor, type Lang } from '@/lib/i18n';
+import { morningReminderText, type MorningReminder } from '../domain';
 
 const MORNING_ID = 'morning-reminder';
 const CHANNEL_ID = 'daily-reminders';
@@ -23,12 +24,12 @@ export function setUpNotificationDisplay() {
 export const canNotify = Platform.OS !== 'web';
 
 /** Asks once; returns true if notifications are allowed. */
-export async function askNotificationPermission(): Promise<boolean> {
+export async function askNotificationPermission(lang: Lang = 'en'): Promise<boolean> {
   if (!canNotify) return false;
   if (Platform.OS === 'android') {
     // Android needs a channel before asking (Android 13+).
     await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-      name: 'Daily reminders',
+      name: stringsFor(lang).reminder.channel,
       // eslint-disable-next-line import/namespace -- re-exported through a nested export *
       importance: Notifications.AndroidImportance.DEFAULT,
     });
@@ -43,13 +44,16 @@ export async function askNotificationPermission(): Promise<boolean> {
  * Makes the phone's schedule match the settings: one daily notification at the
  * chosen time, or none. Safe to call again and again.
  */
-export async function applyMorningReminder(reminder: MorningReminder): Promise<void> {
+export async function applyMorningReminder(
+  reminder: MorningReminder,
+  lang: Lang = 'en',
+): Promise<void> {
   if (!canNotify) return;
   await Notifications.cancelScheduledNotificationAsync(MORNING_ID);
   if (!reminder.enabled) return;
   await Notifications.scheduleNotificationAsync({
     identifier: MORNING_ID,
-    content: { title: MORNING_REMINDER_TEXT.title, body: MORNING_REMINDER_TEXT.body },
+    content: morningReminderText(lang),
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DAILY,
       hour: reminder.time.hour,

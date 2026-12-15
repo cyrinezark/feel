@@ -16,8 +16,10 @@ disorder, and will open to other people: the app must help without adding mental
 - **The app is about the user.** Up to 2 people (partner, best friend, relative) can be added;
   they only see what the user ticks, and show up when needed (e.g. after a strong moment).
 
-**Everything is in English**: the interface, the code (names of variables, functions, files),
-comments, documentation, commit messages and specs.
+**Code is in English** (names, comments, docs, commit messages, specs). **The interface is in
+English and French**: every word on screen comes from `src/lib/i18n.ts` (`useStrings()`), never
+hard-coded in a screen. A new key must exist in both languages (TypeScript enforces it). French
+uses "tu" and neutral wording (no gendered adjectives about the user).
 
 ## Dates: DD-MM-YYYY on screen, YYYY-MM-DD inside
 

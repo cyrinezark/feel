@@ -24,6 +24,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added (test version)
 
+- **French version**: the whole interface in English or French (Me → Language, or like the phone).
+  Amounts in French style (1 084,96 €); dates stay DD-MM-YYYY.
+
 - Online test version: installable web app published on GitHub Pages at every push to main
   (https://cyrinezark.github.io/feel/). On the web, data is kept in the browser (ADR 0007).
   See `docs/TESTING-ONLINE.md`.

@@ -4,7 +4,10 @@ import { useColorScheme } from 'react-native';
 
 import AppTabs from '@/components/app-tabs';
 import { setUpNotificationDisplay } from '@/features/reminders/ui/notifications';
-import { syncRemindersOnStart } from '@/features/reminders/ui/use-reminders';
+import {
+  rescheduleOnLanguageChange,
+  syncRemindersOnStart,
+} from '@/features/reminders/ui/use-reminders';
 
 setUpNotificationDisplay();
 
@@ -13,6 +16,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     syncRemindersOnStart().catch(() => console.warn('Reminders could not be scheduled.'));
+    return rescheduleOnLanguageChange();
   }, []);
 
   return (

@@ -1,3 +1,4 @@
+import { stringsFor, type Lang } from '@/lib/i18n';
 import type { TimeOfDay } from './time-of-day';
 
 /** The daily "good morning" notification, set on the Me tab. */
@@ -13,12 +14,17 @@ export const DEFAULT_MORNING_REMINDER: MorningReminder = {
 };
 
 /** Gentle text, no guilt: it is a nudge to open the day, not an alarm. */
-export const MORNING_REMINDER_TEXT = {
-  title: 'Good morning',
-  body: 'Tap when you are up and your day plan will be ready.',
-} as const;
+export function morningReminderText(lang: Lang = 'en'): { title: string; body: string } {
+  const t = stringsFor(lang).reminder;
+  return { title: t.notificationTitle, body: t.notificationBody };
+}
 
 /** One line for the settings screen. */
-export function describeMorningReminder(reminder: MorningReminder, formatted: string): string {
-  return reminder.enabled ? `Every day at ${formatted}` : 'Off';
+export function describeMorningReminder(
+  reminder: MorningReminder,
+  formatted: string,
+  lang: Lang = 'en',
+): string {
+  const t = stringsFor(lang).reminder;
+  return reminder.enabled ? t.everyDay(formatted) : t.off;
 }

@@ -12,10 +12,12 @@ import {
   IncomeSection,
 } from '@/features/budget/ui/budget-sections';
 import { useBudgetSettings } from '@/features/budget/ui/use-budget';
+import { useStrings } from '@/features/language/ui/use-strings';
+import type { Strings } from '@/lib/i18n';
 
-function removedMessage(removed: Removed): string {
-  const fallback = removed.kind === 'account' ? 'account' : 'fixed cost';
-  return `Removed ${removed.item.name || fallback}`;
+function removedMessage(removed: Removed, t: Strings): string {
+  const fallback = removed.kind === 'account' ? t.budget.account : t.budget.fixedCost;
+  return t.budget.removed(removed.item.name || fallback);
 }
 
 export default function BudgetScreen() {
@@ -23,10 +25,11 @@ export default function BudgetScreen() {
   const [removed, setRemoved] = useState<Removed | null>(null);
   const dismiss = useCallback(() => setRemoved(null), []);
   const insets = useSafeAreaInsets();
+  const { t } = useStrings();
 
   return (
     <View style={styles.container}>
-      <Screen title="Budget" subtitle="Typed in by hand until bank connection.">
+      <Screen title={t.budget.title} subtitle={t.budget.subtitle}>
         {loaded ? (
           <>
             <AccountsSection accounts={settings.accounts} onRemoved={setRemoved} />
@@ -42,7 +45,8 @@ export default function BudgetScreen() {
           pointerEvents="box-none"
         >
           <UndoBar
-            message={removedMessage(removed)}
+            message={removedMessage(removed, t)}
+            undoLabel={t.common.undo}
             onUndo={() => {
               undoRemove(removed);
               setRemoved(null);

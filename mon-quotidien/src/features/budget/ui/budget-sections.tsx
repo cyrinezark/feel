@@ -7,6 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { formatDate, parseDate, type IsoDate } from '@/lib/dates';
 import { centsToInput, formatCents, parseEuros, sumCents } from '@/lib/money';
+import { useStrings } from '@/features/language/ui/use-strings';
 import type { ManualAccount } from '../data/budget-settings';
 import { nextIncomeDate, type FixedCost } from '../domain';
 import {
@@ -48,24 +49,25 @@ export function AccountsSection({
   accounts,
   onRemoved,
 }: { accounts: readonly ManualAccount[] } & RemovableProps) {
-  const total = formatCents(sumCents(accounts.map((a) => a.balance)));
+  const { t, lang } = useStrings();
+  const total = formatCents(sumCents(accounts.map((a) => a.balance)), lang);
   return (
     <View style={styles.section}>
-      <SectionHeader title="Accounts" total={accounts.length > 0 ? total : undefined} />
+      <SectionHeader title={t.budget.accounts} total={accounts.length > 0 ? total : undefined} />
       {accounts.map((account, index) => (
         <Card key={account.id}>
           <View style={styles.row}>
             <CommitField
-              label="Name"
+              label={t.budget.name}
               value={account.name}
               format={asIs}
               parse={keepText}
               onCommit={(name) => updateAccount(account.id, { name })}
-              placeholder="e.g. Revolut"
+              placeholder={t.budget.accountPlaceholder}
               flex={3}
             />
             <CommitField
-              label="Balance (€)"
+              label={t.budget.balance}
               value={account.balance}
               format={centsToInput}
               parse={parseEuros}
@@ -77,17 +79,17 @@ export function AccountsSection({
           </View>
           <View style={styles.rowFooter}>
             <ThemedText type="label" themeColor="textSecondary">
-              Updated {formatDate(account.asOf)}
+              {t.budget.updated(formatDate(account.asOf))}
             </ThemedText>
             <Button
-              title="Remove"
-              accessibilityLabel={`Remove ${account.name || 'account'}`}
+              title={t.common.remove}
+              accessibilityLabel={t.common.removeNamed(account.name || t.budget.account)}
               onPress={() => onRemoved(removeAccount(account, index))}
             />
           </View>
         </Card>
       ))}
-      <Button title="+ Add account" onPress={addAccount} />
+      <Button title={t.budget.addAccount} onPress={addAccount} />
     </View>
   );
 }
@@ -96,23 +98,24 @@ export function FixedCostsSection({
   costs,
   onRemoved,
 }: { costs: readonly FixedCost[] } & RemovableProps) {
-  const total = `${formatCents(sumCents(costs.map((c) => c.amount)))} a month`;
+  const { t, lang } = useStrings();
+  const total = t.budget.perMonth(formatCents(sumCents(costs.map((c) => c.amount)), lang));
   return (
     <View style={styles.section}>
-      <SectionHeader title="Fixed costs" total={costs.length > 0 ? total : undefined} />
+      <SectionHeader title={t.budget.fixedCosts} total={costs.length > 0 ? total : undefined} />
       {costs.map((cost, index) => (
         <Card key={cost.id}>
           <CommitField
-            label="Name"
+            label={t.budget.name}
             value={cost.name}
             format={asIs}
             parse={keepText}
             onCommit={(name) => updateFixedCost(cost.id, { name })}
-            placeholder="e.g. Rent"
+            placeholder={t.budget.costPlaceholder}
           />
           <View style={styles.row}>
             <CommitField
-              label="Amount (€)"
+              label={t.budget.amount}
               value={cost.amount}
               format={centsToInput}
               parse={(text) => positiveCents(parseEuros(text))}
@@ -122,7 +125,7 @@ export function FixedCostsSection({
               flex={2}
             />
             <CommitField
-              label="Day of month"
+              label={t.budget.dayOfMonth}
               value={cost.dayOfMonth}
               format={String}
               parse={parseDay}
@@ -135,25 +138,26 @@ export function FixedCostsSection({
           <View style={styles.rowFooter}>
             <View />
             <Button
-              title="Remove"
-              accessibilityLabel={`Remove ${cost.name || 'fixed cost'}`}
+              title={t.common.remove}
+              accessibilityLabel={t.common.removeNamed(cost.name || t.budget.fixedCost)}
               onPress={() => onRemoved(removeFixedCost(cost, index))}
             />
           </View>
         </Card>
       ))}
-      <Button title="+ Add fixed cost" onPress={addFixedCost} />
+      <Button title={t.budget.addFixedCost} onPress={addFixedCost} />
     </View>
   );
 }
 
 export function IncomeSection({ lastIncomeDate }: { lastIncomeDate?: IsoDate }) {
+  const { t } = useStrings();
   return (
     <View style={styles.section}>
-      <SectionHeader title="CAF payment" />
+      <SectionHeader title={t.budget.income} />
       <Card>
         <CommitField<IsoDate | undefined>
-          label="Last payment (DD-MM-YYYY)"
+          label={t.budget.lastPayment}
           value={lastIncomeDate}
           format={(date) => (date ? formatDate(date) : '')}
           parse={parseDate}
@@ -163,8 +167,8 @@ export function IncomeSection({ lastIncomeDate }: { lastIncomeDate?: IsoDate }) 
         />
         <ThemedText type="label" themeColor="textSecondary">
           {lastIncomeDate
-            ? `Next one expected on ${formatDate(nextIncomeDate(lastIncomeDate))}`
-            : 'Until this is set, fixed costs are counted to the end of the month.'}
+            ? t.budget.nextExpected(formatDate(nextIncomeDate(lastIncomeDate)))
+            : t.budget.noIncomeYet}
         </ThemedText>
       </Card>
     </View>

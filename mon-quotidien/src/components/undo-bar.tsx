@@ -8,6 +8,7 @@ import { useTheme } from '@/hooks/use-theme';
 
 interface UndoBarProps {
   message: string;
+  undoLabel: string;
   onUndo: () => void;
   /** Called when the bar goes away on its own. */
   onDismiss: () => void;
@@ -16,7 +17,7 @@ interface UndoBarProps {
 }
 
 /** "Removed Rent · Undo" — shown for a few seconds after something is deleted. */
-export function UndoBar({ message, onUndo, onDismiss, duration = 8000 }: UndoBarProps) {
+export function UndoBar({ message, undoLabel, onUndo, onDismiss, duration = 8000 }: UndoBarProps) {
   const theme = useTheme();
 
   useEffect(() => {
@@ -32,7 +33,7 @@ export function UndoBar({ message, onUndo, onDismiss, duration = 8000 }: UndoBar
       <ThemedText style={styles.message} numberOfLines={1}>
         {message}
       </ThemedText>
-      <Button title="Undo" onPress={onUndo} />
+      <Button title={undoLabel} onPress={onUndo} />
     </View>
   );
 }

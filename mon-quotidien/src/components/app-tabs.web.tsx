@@ -10,25 +10,27 @@ import type { ComponentProps } from 'react';
 import { Pressable, View, StyleSheet } from 'react-native';
 
 import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { useStrings } from '@/features/language/ui/use-strings';
 
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
 /** Bottom tab bar for the web preview. Keep the same tabs as app-tabs.tsx. */
 export default function AppTabs() {
+  const { t } = useStrings();
   return (
     <Tabs>
       <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
         <CustomTabList>
           <TabTrigger name="index" href="/" asChild>
-            <TabButton>Today</TabButton>
+            <TabButton>{t.tabs.today}</TabButton>
           </TabTrigger>
           <TabTrigger name="budget" href="/budget" asChild>
-            <TabButton>Budget</TabButton>
+            <TabButton>{t.tabs.budget}</TabButton>
           </TabTrigger>
           <TabTrigger name="settings" href="/settings" asChild>
-            <TabButton>Me</TabButton>
+            <TabButton>{t.tabs.me}</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>

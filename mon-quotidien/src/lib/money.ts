@@ -1,3 +1,5 @@
+import type { Lang } from './i18n';
+
 /**
  * Money as whole cents.
  *
@@ -27,12 +29,15 @@ export function eurosToCents(euros: number): Cents {
   return Math.round(euros * 100);
 }
 
-// en-IE: English with the euro, written "€1,084.96".
-const formatter = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' });
+// English with the euro, written "€1,084.96"; French, written "1 084,96 €".
+const formatters: Record<Lang, Intl.NumberFormat> = {
+  en: new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }),
+  fr: new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }),
+};
 
-/** Shows cents as euros, English style: "€1,084.96". */
-export function formatCents(cents: Cents): string {
-  return formatter.format(cents / 100);
+/** Shows cents as euros: "€1,084.96" in English, "1 084,96 €" in French. */
+export function formatCents(cents: Cents, lang: Lang = 'en'): string {
+  return formatters[lang].format(cents / 100);
 }
 
 /** Adds up a list of amounts. */

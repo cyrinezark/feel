@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import BudgetScreen from '@/app/budget';
 import TodayScreen from '@/app/index';
 import type { BudgetSettings } from '../../data/budget-settings';
+import { languageStore } from '@/features/language/data/language-store';
 import { resetBudgetStoreForTests, updateBudget } from '../../data/budget-store';
 
 const metrics = {
@@ -37,6 +38,7 @@ async function savedBefore(settings: BudgetSettings) {
 beforeEach(() => {
   jest.useFakeTimers({ now: new Date(2026, 11, 16, 9, 0), doNotFake: ['queueMicrotask'] });
   mockSaved.clear();
+  languageStore.resetForTests();
   mockNavigate.mockClear();
   resetBudgetStoreForTests();
 });
@@ -118,5 +120,23 @@ describe('Budget', () => {
     await fireEvent(date, 'blur');
     expect(screen.getByDisplayValue('31-01-2027')).toBeTruthy();
     expect(screen.getByText('Next one expected on 28-02-2027')).toBeTruthy();
+  });
+});
+
+describe('French', () => {
+  it('shows Today and Budget in French when chosen', async () => {
+    mockSaved.set('settings.language.v1', '"fr"');
+    await savedBefore({
+      accounts: [{ id: 'a1', name: 'Revolut', balance: 50000, asOf: '2026-12-16' }],
+      fixedCosts: [],
+      lastIncomeDate: '2026-12-05',
+    });
+    await render(<TodayScreen />);
+    expect(await screen.findByText('Reste à dépenser')).toBeTruthy();
+    expect(screen.getByText(/^Environ .* par jour jusqu’au 05-01-2027$/)).toBeTruthy();
+
+    await render(<BudgetScreen />);
+    expect(await screen.findByText('Comptes')).toBeTruthy();
+    expect(screen.getByText('Prochain versement prévu le 05-01-2027')).toBeTruthy();
   });
 });

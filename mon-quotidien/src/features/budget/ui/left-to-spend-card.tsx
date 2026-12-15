@@ -4,24 +4,23 @@ import { Pressable, StyleSheet } from 'react-native';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { ThemedText } from '@/components/themed-text';
+import { useStrings } from '@/features/language/ui/use-strings';
 import { leftToSpendHeadline, perDayHint } from '../domain';
 import { useLeftToSpend } from './use-budget';
 
 /** The one big number on Today. Tapping it opens the Budget tab. */
 export function LeftToSpendCard() {
   const { result, hasAccounts } = useLeftToSpend();
+  const { t, lang } = useStrings();
   if (result === null) return null; // still loading: show nothing rather than a wrong number
 
   if (!hasAccounts) {
     return (
       <Card>
-        <ThemedText type="heading">Left to spend</ThemedText>
-        <ThemedText themeColor="textSecondary">
-          Add your accounts and fixed costs once, and this shows what is left until the next CAF
-          payment.
-        </ThemedText>
+        <ThemedText type="heading">{t.budget.leftToSpend}</ThemedText>
+        <ThemedText themeColor="textSecondary">{t.budget.setUpIntro}</ThemedText>
         <Button
-          title="Set up budget"
+          title={t.budget.setUp}
           variant="primary"
           onPress={() => router.navigate('/budget')}
         />
@@ -29,20 +28,20 @@ export function LeftToSpendCard() {
     );
   }
 
-  const headline = leftToSpendHeadline(result.amount);
-  const hint = perDayHint(result);
+  const headline = leftToSpendHeadline(result.amount, lang);
+  const hint = perDayHint(result, lang);
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Left to spend: ${headline}. ${hint ?? ''}`}
-      accessibilityHint="Opens your budget"
+      accessibilityLabel={`${t.budget.leftToSpend}: ${headline}. ${hint ?? ''}`}
+      accessibilityHint={t.budget.opensBudget}
       onPress={() => router.navigate('/budget')}
       style={({ pressed }) => pressed && styles.pressed}
     >
       <Card>
         <ThemedText type="label" themeColor="textSecondary">
-          Left to spend
+          {t.budget.leftToSpend}
         </ThemedText>
         <ThemedText type="display" adjustsFontSizeToFit numberOfLines={1}>
           {headline}
