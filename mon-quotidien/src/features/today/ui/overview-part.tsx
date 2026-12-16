@@ -26,6 +26,8 @@ import { useProfile } from '@/features/profile/ui/use-profile';
 import { useCycle } from '@/features/cycle/ui/use-cycle';
 import { useGym } from '@/features/gym/ui/use-gym';
 import { useHome } from '@/features/home/ui/use-home';
+import { share } from '@/features/food/domain';
+import { useFood } from '@/features/food/ui/use-food';
 import { countTaken } from '@/features/meds/domain';
 import { useMeds } from '@/features/meds/ui/use-meds';
 
@@ -79,6 +81,7 @@ export function OverviewPart({
   const cycle = useCycle();
   const gym = useGym();
   const home = useHome();
+  const food = useFood();
   const day = cycle.has ? cycle.now : null;
 
   const bubbles: BubbleSpec[] = [
@@ -112,7 +115,16 @@ export function OverviewPart({
       cx: 290,
       cy: 78,
     },
-    { part: 'food', icon: 'bowl', value: '—', label: setUp, share: 0, d: 112, cx: 124, cy: 178 },
+    {
+      part: 'food',
+      icon: 'bowl',
+      value: food.started ? String(food.totals.kcal) : '—',
+      label: food.started ? t.today.parts.food : setUp,
+      share: food.started ? share(food.totals.kcal, food.goals.kcal) : 0,
+      d: 112,
+      cx: 124,
+      cy: 178,
+    },
     {
       part: 'cycle',
       icon: 'drop',

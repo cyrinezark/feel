@@ -16,7 +16,7 @@ copy `specs/TEMPLATE.md` to start one. Order agreed with Cyrine on 15-12-2026; i
 | 006  | Medication: list, schedule, "taken" check on Today, gentle reminders                                          | meds       | In progress |
 | 007  | Emotions: log anxiety, crises, crying, conflicts; emotion cards; DBT skills; crisis help                      | emotions   | Idea        |
 | 008  | [Cycle](specs/008-cycle.md): whole-cycle view, length learned, daily symptoms                                 | cycle      | Done        |
-| 009  | Food: daily macros on Today, "what to eat next", pantry → grocery lists, several lists                        | food       | Idea        |
+| 009  | Food: daily macros on Today, "what to eat next", pantry → grocery lists, several lists                        | food       | Done        |
 | 010  | Receipt scan: photo of the receipt fills the grocery spend and pantry                                         | food       | Idea        |
 | 011  | [Gym](specs/011-gym.md): gym days, week, sessions with exercises and weights                                  | gym        | Done        |
 | 012  | Sleep dashboard: week and month notes, "what led to my best nights"                                           | sleep      | Idea        |

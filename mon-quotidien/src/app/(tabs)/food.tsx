@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/features/modules/ui/coming-soon';
+import { FoodScreen } from '@/features/food/ui/food-screen';
 
 export default function FoodRoute() {
-  return <ComingSoon module="food" />;
+  return <FoodScreen />;
 }

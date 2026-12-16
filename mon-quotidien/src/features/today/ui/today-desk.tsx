@@ -10,6 +10,8 @@ import { ThemedText } from '@/components/themed-text';
 import { useCycle } from '@/features/cycle/ui/use-cycle';
 import { useGym } from '@/features/gym/ui/use-gym';
 import { choreDone, useHome } from '@/features/home/ui/use-home';
+import { share } from '@/features/food/domain';
+import { drink, useFood } from '@/features/food/ui/use-food';
 import { useLeftToSpend } from '@/features/budget/ui/use-budget';
 import { useStrings } from '@/features/language/ui/use-strings';
 import { countTaken } from '@/features/meds/domain';
@@ -317,22 +319,58 @@ function MedsPanel() {
 function FoodPanel() {
   const { t } = useStrings();
   const theme = useTheme();
-  const bars = [t.today.food.energy, t.today.food.protein, t.today.food.water];
+  const food = useFood();
+  const { totals, goals } = food;
+  const bars = [
+    {
+      name: t.today.food.energy,
+      value: t.food.kcal(totals.kcal),
+      part: share(totals.kcal, goals.kcal),
+    },
+    {
+      name: t.today.food.protein,
+      value: t.food.grams(totals.protein),
+      part: share(totals.protein, goals.protein),
+    },
+    {
+      name: t.today.food.water,
+      value: t.food.glasses(totals.water, goals.water),
+      part: share(totals.water, goals.water),
+    },
+  ];
   return (
     <Panel style={styles.grow}>
       <PanelTitle icon="bowl">{t.desk.foodTitle}</PanelTitle>
-      {bars.map((name) => (
-        <View key={name} style={styles.bar}>
+      {bars.map((bar) => (
+        <View key={bar.name} style={styles.bar}>
           <View style={styles.barText}>
-            <ThemedText type="label">{name}</ThemedText>
+            <ThemedText type="label">{bar.name}</ThemedText>
             <ThemedText type="label" themeColor="textSecondary">
-              —
+              {food.started ? bar.value : '—'}
             </ThemedText>
           </View>
-          <View style={[styles.track, { backgroundColor: theme.border }]} />
+          <View style={[styles.track, { backgroundColor: theme.border }]}>
+            <View
+              style={[
+                styles.foodFill,
+                { width: `${bar.part * 100}%`, backgroundColor: theme.accent },
+              ]}
+            />
+          </View>
         </View>
       ))}
-      <SetUpLink text={t.today.food.setUpText} action={t.today.food.action} href="/food" />
+      {food.started ? (
+        <PressScale
+          accessibilityRole="button"
+          onPress={() => void drink(1)}
+          style={[styles.choreLine, { borderColor: theme.border }]}
+        >
+          <Icon name="drop" size={18} color={theme.accent} />
+          <ThemedText style={styles.choreName}>{t.food.addGlass}</ThemedText>
+        </PressScale>
+      ) : (
+        <SetUpLink text={t.today.food.setUpText} action={t.today.food.action} href="/food" />
+      )}
     </Panel>
   );
 }
@@ -553,6 +591,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   choreName: { flex: 1 },
+  foodFill: { height: '100%', borderRadius: 4 },
   page: { flexGrow: 1, paddingHorizontal: 32, paddingVertical: 28, gap: 18 },
   header: {
     flexDirection: 'row',

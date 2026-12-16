@@ -240,6 +240,55 @@ export interface Strings {
     suggestions: { name: string; everyDays: number }[];
     shortDays: [string, string, string, string, string, string, string];
   };
+  food: {
+    title: string;
+    subtitle: (kcal: string, protein: string) => string;
+    noGoals: string;
+    tabs: { meals: string; pantry: string; groceries: string };
+    soFar: string;
+    energy: string;
+    protein: string;
+    water: string;
+    ofGoal: (value: string, goal: string) => string;
+    kcal: (n: number) => string;
+    grams: (n: number) => string;
+    glasses: (n: number, goal: number) => string;
+    addGlass: string;
+    removeGlass: string;
+    addFood: string;
+    foodName: string;
+    foodPlaceholder: string;
+    kcalLabel: string;
+    proteinLabel: string;
+    add: string;
+    again: string;
+    eaten: string;
+    nothingEaten: string;
+    remove: (name: string) => string;
+    goals: string;
+    goalsHint: string;
+    kcalGoal: string;
+    proteinGoal: string;
+    waterGoal: string;
+    saveGoals: string;
+    ideas: string;
+    ideasEmpty: string;
+    uses: (have: number, of: number) => string;
+    minutes: (n: number) => string;
+    pantryHint: string;
+    stock: { have: string; low: string; out: string };
+    addPantry: string;
+    pantryPlaceholder: string;
+    pantryEmpty: string;
+    groceries: string;
+    groceriesEmpty: string;
+    why: { out: string; low: string; added: string };
+    addGrocery: string;
+    groceryPlaceholder: string;
+    bought: (name: string) => string;
+    scanLater: string;
+    mealIdeas: { name: string; needs: string[][]; protein: number; minutes: number }[];
+  };
   me: { title: string; subtitle: string };
   reminder: {
     title: string;
@@ -840,6 +889,136 @@ const en: Strings = {
       { name: 'Bins', everyDays: 3 },
     ],
     shortDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  },
+  food: {
+    title: 'Food',
+    subtitle: (kcal, protein) => `${kcal} · ${protein} a day`,
+    noGoals: 'Your own goals, only if you want them',
+    tabs: { meals: 'Meals', pantry: 'Pantry', groceries: 'Groceries' },
+    soFar: 'So far today',
+    energy: 'Energy',
+    protein: 'Protein',
+    water: 'Water',
+    ofGoal: (value, goal) => `${value} of ${goal}`,
+    kcal: (n) => `${n} kcal`,
+    grams: (n) => `${n} g`,
+    glasses: (n, goal) => `${n} of ${goal} glasses`,
+    addGlass: '+ Glass',
+    removeGlass: 'One glass less',
+    addFood: 'Add food',
+    foodName: 'What',
+    foodPlaceholder: 'e.g. omelette, skyr, pasta…',
+    kcalLabel: 'kcal (optional)',
+    proteinLabel: 'Protein g (optional)',
+    add: 'Add',
+    again: 'Again',
+    eaten: 'Eaten today',
+    nothingEaten: 'Nothing logged yet. A rough guess is enough.',
+    remove: (name) => `Remove ${name}`,
+    goals: 'Your goals',
+    goalsHint: 'Leave empty to just keep track without a target.',
+    kcalGoal: 'kcal a day',
+    proteinGoal: 'Protein g a day',
+    waterGoal: 'Glasses of water',
+    saveGoals: 'Save goals',
+    ideas: 'What to eat next',
+    ideasEmpty: 'Add what you have in the Pantry and ideas will come from it.',
+    uses: (have, of) => `uses ${have} of ${of} things you have`,
+    minutes: (n) => `${n} min`,
+    pantryHint:
+      'Tap once when it runs low, again when it is used up: it goes on the grocery list by itself.',
+    stock: { have: 'have', low: 'running low', out: 'used up' },
+    addPantry: 'Add',
+    pantryPlaceholder: 'Something you have',
+    pantryEmpty: 'Nothing here yet. Add what is in your cupboards and fridge.',
+    groceries: 'Grocery list',
+    groceriesEmpty: 'Nothing to buy. Things you mark used up land here.',
+    why: { out: 'used up', low: 'running low', added: 'added' },
+    addGrocery: 'Add',
+    groceryPlaceholder: 'Something to buy',
+    bought: (name) => `${name}: bought`,
+    scanLater: 'Barcode and receipt scanning come with the iPhone app.',
+    mealIdeas: [
+      {
+        name: 'Cheese omelette',
+        needs: [
+          ['egg', 'oeuf', 'œuf'],
+          ['cheese', 'fromage', 'feta', 'emmental'],
+        ],
+        protein: 25,
+        minutes: 10,
+      },
+      {
+        name: 'Egg fried rice',
+        needs: [
+          ['rice', 'riz'],
+          ['egg', 'oeuf', 'œuf'],
+          ['spinach', 'épinard', 'frozen veg', 'légume'],
+        ],
+        protein: 20,
+        minutes: 15,
+      },
+      {
+        name: 'Lentil and tomato soup',
+        needs: [
+          ['lentil', 'lentille'],
+          ['onion', 'oignon'],
+          ['tomato', 'tomate'],
+        ],
+        protein: 18,
+        minutes: 30,
+      },
+      {
+        name: 'Yogurt, oats and fruit',
+        needs: [
+          ['yogurt', 'yaourt', 'skyr'],
+          ['oat', 'avoine', 'granola'],
+          ['banana', 'banane', 'fruit', 'berries'],
+        ],
+        protein: 17,
+        minutes: 3,
+      },
+      {
+        name: 'Tuna tomato pasta',
+        needs: [
+          ['pasta', 'pâtes', 'pates'],
+          ['tuna', 'thon'],
+          ['tomato', 'tomate'],
+        ],
+        protein: 28,
+        minutes: 15,
+      },
+      {
+        name: 'Chicken, rice and vegetables',
+        needs: [
+          ['chicken', 'poulet'],
+          ['rice', 'riz', 'potato', 'pomme de terre'],
+          ['carrot', 'carotte', 'broccoli', 'brocoli', 'légume'],
+        ],
+        protein: 35,
+        minutes: 25,
+      },
+      {
+        name: 'Avocado toast with egg',
+        needs: [
+          ['bread', 'pain'],
+          ['avocado', 'avocat'],
+          ['egg', 'oeuf', 'œuf'],
+        ],
+        protein: 15,
+        minutes: 8,
+      },
+      {
+        name: 'Chickpea wraps',
+        needs: [
+          ['chickpea', 'pois chiche'],
+          ['wrap', 'tortilla', 'pain'],
+          ['salad', 'salade', 'cucumber', 'concombre'],
+        ],
+        protein: 16,
+        minutes: 10,
+      },
+    ],
   },
   me: { title: 'Me', subtitle: 'Your settings. Everything here can be turned off.' },
   reminder: {
@@ -1549,6 +1728,136 @@ const fr: Strings = {
       { name: 'Poubelles', everyDays: 3 },
     ],
     shortDays: ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'],
+  },
+  food: {
+    title: 'Alimentation',
+    subtitle: (kcal, protein) => `${kcal} · ${protein} par jour`,
+    noGoals: 'Tes propres objectifs, seulement si tu en veux',
+    tabs: { meals: 'Repas', pantry: 'Placard', groceries: 'Courses' },
+    soFar: 'Aujourd’hui jusqu’ici',
+    energy: 'Énergie',
+    protein: 'Protéines',
+    water: 'Eau',
+    ofGoal: (value, goal) => `${value} sur ${goal}`,
+    kcal: (n) => `${n} kcal`,
+    grams: (n) => `${n} g`,
+    glasses: (n, goal) => `${n} verres sur ${goal}`,
+    addGlass: '+ Verre',
+    removeGlass: 'Un verre de moins',
+    addFood: 'Ajouter un aliment',
+    foodName: 'Quoi',
+    foodPlaceholder: 'ex. omelette, skyr, pâtes…',
+    kcalLabel: 'kcal (facultatif)',
+    proteinLabel: 'Protéines g (facultatif)',
+    add: 'Ajouter',
+    again: 'Encore',
+    eaten: 'Mangé aujourd’hui',
+    nothingEaten: 'Rien de noté pour l’instant. Une estimation suffit.',
+    remove: (name) => `Retirer ${name}`,
+    goals: 'Tes objectifs',
+    goalsHint: 'Laisse vide pour simplement suivre, sans cible.',
+    kcalGoal: 'kcal par jour',
+    proteinGoal: 'Protéines g par jour',
+    waterGoal: 'Verres d’eau',
+    saveGoals: 'Enregistrer',
+    ideas: 'Quoi manger ensuite',
+    ideasEmpty: 'Ajoute ce que tu as dans le Placard et les idées viendront de là.',
+    uses: (have, of) => `utilise ${have} des ${of} choses que tu as`,
+    minutes: (n) => `${n} min`,
+    pantryHint:
+      'Touche une fois quand ça baisse, encore quand c’est fini : ça va tout seul sur la liste de courses.',
+    stock: { have: 'en stock', low: 'bientôt fini', out: 'fini' },
+    addPantry: 'Ajouter',
+    pantryPlaceholder: 'Quelque chose que tu as',
+    pantryEmpty: 'Rien pour l’instant. Ajoute ce qu’il y a dans tes placards et ton frigo.',
+    groceries: 'Liste de courses',
+    groceriesEmpty: 'Rien à acheter. Ce que tu marques fini arrive ici.',
+    why: { out: 'fini', low: 'bientôt fini', added: 'ajouté' },
+    addGrocery: 'Ajouter',
+    groceryPlaceholder: 'Quelque chose à acheter',
+    bought: (name) => `${name} : acheté`,
+    scanLater: 'Le scan des codes-barres et des tickets arrive avec l’app iPhone.',
+    mealIdeas: [
+      {
+        name: 'Omelette au fromage',
+        needs: [
+          ['egg', 'oeuf', 'œuf'],
+          ['cheese', 'fromage', 'feta', 'emmental'],
+        ],
+        protein: 25,
+        minutes: 10,
+      },
+      {
+        name: 'Riz sauté aux œufs',
+        needs: [
+          ['rice', 'riz'],
+          ['egg', 'oeuf', 'œuf'],
+          ['spinach', 'épinard', 'frozen veg', 'légume'],
+        ],
+        protein: 20,
+        minutes: 15,
+      },
+      {
+        name: 'Soupe lentilles tomate',
+        needs: [
+          ['lentil', 'lentille'],
+          ['onion', 'oignon'],
+          ['tomato', 'tomate'],
+        ],
+        protein: 18,
+        minutes: 30,
+      },
+      {
+        name: 'Yaourt, flocons et fruit',
+        needs: [
+          ['yogurt', 'yaourt', 'skyr'],
+          ['oat', 'avoine', 'granola'],
+          ['banana', 'banane', 'fruit', 'berries'],
+        ],
+        protein: 17,
+        minutes: 3,
+      },
+      {
+        name: 'Pâtes thon tomate',
+        needs: [
+          ['pasta', 'pâtes', 'pates'],
+          ['tuna', 'thon'],
+          ['tomato', 'tomate'],
+        ],
+        protein: 28,
+        minutes: 15,
+      },
+      {
+        name: 'Poulet, riz et légumes',
+        needs: [
+          ['chicken', 'poulet'],
+          ['rice', 'riz', 'potato', 'pomme de terre'],
+          ['carrot', 'carotte', 'broccoli', 'brocoli', 'légume'],
+        ],
+        protein: 35,
+        minutes: 25,
+      },
+      {
+        name: 'Tartine avocat et œuf',
+        needs: [
+          ['bread', 'pain'],
+          ['avocado', 'avocat'],
+          ['egg', 'oeuf', 'œuf'],
+        ],
+        protein: 15,
+        minutes: 8,
+      },
+      {
+        name: 'Wraps aux pois chiches',
+        needs: [
+          ['chickpea', 'pois chiche'],
+          ['wrap', 'tortilla', 'pain'],
+          ['salad', 'salade', 'cucumber', 'concombre'],
+        ],
+        protein: 16,
+        minutes: 10,
+      },
+    ],
   },
   me: { title: 'Moi', subtitle: 'Tes réglages. Tout peut être désactivé.' },
   reminder: {
