@@ -99,6 +99,7 @@ const SHAPES = {
     </>
   ),
   check: <Path d="M5 12.5l4.5 4.5L19 7.5" />,
+  dot: <Circle cx="12" cy="12" r="3" />,
   sparkle: <Path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />,
 } as const;
 

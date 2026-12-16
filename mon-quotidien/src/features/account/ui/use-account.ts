@@ -4,6 +4,9 @@ import { Platform } from 'react-native';
 
 import { onAnyLocalChange } from '@/lib/kv-store';
 
+import { failuresStore } from '../data/failures-store';
+import { normalizeEmail, passwordOk, recordFailure, waitBeforeNextTry } from '../domain';
+
 import { accountsConfigured, supabase, supabaseCloud } from '../data/supabase';
 import { pushOne, syncAll } from '../data/sync';
 
@@ -64,47 +67,102 @@ function backHere(): string | undefined {
   return Platform.OS === 'web' ? window.location.origin + window.location.pathname : undefined;
 }
 
-export type SignInResult = 'ok' | 'wrong' | 'unconfirmed' | 'failed';
+export type SignInResult = 'ok' | 'wrong' | 'unconfirmed' | 'failed' | 'wait';
 
-/** Signs in with email and password. */
+/** Milliseconds this device must still wait before trying a password again. */
+export async function signInWait(now = Date.now()): Promise<number> {
+  await failuresStore.load();
+  return waitBeforeNextTry(failuresStore.getSnapshot().value, now);
+}
+
+/**
+ * Signs in with email and password. After 5 wrong passwords in a row this device waits
+ * (30 s, then longer); the server has its own limits on top.
+ */
 export async function signInWithPassword(email: string, password: string): Promise<SignInResult> {
-  const { error } = await supabase().auth.signInWithPassword({ email: email.trim(), password });
-  if (!error) return 'ok';
+  if ((await signInWait()) > 0) return 'wait';
+  const { error } = await supabase().auth.signInWithPassword({
+    email: normalizeEmail(email),
+    password,
+  });
+  if (!error) {
+    await failuresStore.update(() => []);
+    return 'ok';
+  }
   if (error.code === 'email_not_confirmed') return 'unconfirmed';
-  if (error.code === 'invalid_credentials' || error.status === 400) return 'wrong';
+  if (error.code === 'invalid_credentials' || error.status === 400) {
+    await failuresStore.update((list) => recordFailure(list, Date.now()));
+    return 'wrong';
+  }
   return 'failed';
 }
 
-export type SignUpResult = 'signedIn' | 'confirm' | 'exists' | 'failed';
+export type SignUpResult = 'signedIn' | 'sent' | 'weak' | 'failed';
 
-/** Creates an account. When email confirmation is on, a confirmation email is sent first. */
+/**
+ * Creates an account. A weak password is refused here before anything is sent. Whether the
+ * email already has an account is never told (that would let anyone test addresses):
+ * both cases answer "a link is on its way".
+ */
 export async function signUp(email: string, password: string): Promise<SignUpResult> {
+  const address = normalizeEmail(email);
+  if (!passwordOk(password, address)) return 'weak';
   const { data, error } = await supabase().auth.signUp({
-    email: email.trim(),
+    email: address,
     password,
     options: { emailRedirectTo: backHere() },
   });
-  if (error) return error.code === 'user_already_exists' ? 'exists' : 'failed';
-  // Supabase answers an existing address with a user that has no identity (so as not to leak it).
-  if (data.user && data.user.identities?.length === 0) return 'exists';
-  return data.session ? 'signedIn' : 'confirm';
+  if (error) return error.code === 'user_already_exists' ? 'sent' : 'failed';
+  return data.session ? 'signedIn' : 'sent';
 }
 
 /** Emails a link to choose a new password (also for accounts made with a link, without one). */
 export async function sendPasswordReset(email: string): Promise<boolean> {
-  const { error } = await supabase().auth.resetPasswordForEmail(email.trim(), {
+  const { error } = await supabase().auth.resetPasswordForEmail(normalizeEmail(email), {
     redirectTo: backHere(),
   });
   return !error;
 }
 
 /** Saves the new password after a reset link, and goes on to the app. */
-export async function setNewPassword(password: string): Promise<boolean> {
+export async function setNewPassword(password: string): Promise<'ok' | 'weak' | 'failed'> {
+  if (!passwordOk(password, state.email ?? '')) return 'weak';
   const { error } = await supabase().auth.updateUser({ password });
-  if (!error) setState({ ...state, recovering: false });
-  return !error;
+  if (error) return 'failed';
+  setState({ ...state, recovering: false });
+  return 'ok';
+}
+
+/** Changes the password from Me: the current one is checked first. */
+export async function changePassword(
+  current: string,
+  next: string,
+): Promise<'ok' | 'wrongCurrent' | 'weak' | 'wait' | 'failed'> {
+  const email = state.email;
+  if (!email) return 'failed';
+  if (!passwordOk(next, email)) return 'weak';
+  const check = await signInWithPassword(email, current);
+  if (check === 'wrong') return 'wrongCurrent';
+  if (check === 'wait') return 'wait';
+  if (check !== 'ok') return 'failed';
+  const { error } = await supabase().auth.updateUser({ password: next });
+  return error ? 'failed' : 'ok';
 }
 
 export async function signOut(): Promise<void> {
   await supabase().auth.signOut();
+}
+
+/** Ends every session of this account (phone, computer…), this one too. */
+export async function signOutEverywhere(): Promise<boolean> {
+  const { error } = await supabase().auth.signOut({ scope: 'global' });
+  return !error;
+}
+
+/** Deletes the account and everything saved in it on the server (supabase/migrations). */
+export async function deleteAccount(): Promise<boolean> {
+  const { error } = await supabase().rpc('delete_my_account');
+  if (error) return false;
+  await supabase().auth.signOut({ scope: 'local' });
+  return true;
 }

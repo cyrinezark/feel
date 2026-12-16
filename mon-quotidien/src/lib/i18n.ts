@@ -161,9 +161,41 @@ export interface Strings {
     title: string;
     signedInAs: (email: string) => string;
     signOut: string;
+    signOutEverywhere: string;
+    signedOutEverywhere: string;
+    changePassword: string;
+    currentPassword: string;
+    newPassword: string;
+    savePassword: string;
+    passwordChanged: string;
+    wrongCurrent: string;
+    deleteAccount: string;
+    deleteWarning: string;
+    deleteConfirm: string;
+    deleteTypeHint: (word: string) => string;
+    deleteWord: string;
+    cancel: string;
+    failed: string;
+    securityTitle: string;
   };
   welcome: {
     tagline: string;
+    promises: { title: string; text: string }[];
+    safety: string;
+    confirmPassword: string;
+    mismatch: string;
+    strength: [string, string, string, string, string];
+    strengthLabel: (level: string) => string;
+    rules: {
+      long: (n: number) => string;
+      lettersAndDigits: string;
+      notCommon: string;
+      notEmail: string;
+    };
+    weak: string;
+    wait: (time: string) => string;
+    busy: string;
+    sentNeutral: (email: string) => string;
     signIn: string;
     signUp: string;
     email: string;
@@ -584,9 +616,53 @@ const en: Strings = {
     title: 'Account',
     signedInAs: (email) => `Signed in as ${email}. Your settings are saved in your account.`,
     signOut: 'Sign out',
+    signOutEverywhere: 'Sign out on every device',
+    signedOutEverywhere: 'Signed out everywhere. Sign in again on the devices you use.',
+    changePassword: 'Change password',
+    currentPassword: 'Current password',
+    newPassword: 'New password',
+    savePassword: 'Save the new password',
+    passwordChanged: 'Password changed.',
+    wrongCurrent: 'The current password is not right.',
+    deleteAccount: 'Delete my account',
+    deleteWarning:
+      'Deletes your account and everything saved in it, for good. What is on this device stays until you remove the app.',
+    deleteConfirm: 'Delete for good',
+    deleteTypeHint: (word) => `Type ${word} to confirm.`,
+    deleteWord: 'DELETE',
+    cancel: 'Cancel',
+    failed: 'That did not work. Check your connection and try again.',
+    securityTitle: 'Security',
   },
   welcome: {
     tagline: 'Plans your day around how you feel.',
+    promises: [
+      {
+        title: 'Your day, your energy',
+        text: 'Plans built around when you got up and how you feel.',
+      },
+      {
+        title: 'Private by design',
+        text: 'Health answers stay on your phone. Never sold, never shared.',
+      },
+      { title: 'Only what you need', text: 'Every part can be turned off. Nothing is assumed.' },
+    ],
+    safety: 'Encrypted connection · health answers stay on this device',
+    confirmPassword: 'Type it again',
+    mismatch: 'The two passwords are not the same.',
+    strength: ['Very weak', 'Weak', 'Okay', 'Strong', 'Very strong'],
+    strengthLabel: (level) => `Password strength: ${level}`,
+    rules: {
+      long: (n) => `At least ${n} characters`,
+      lettersAndDigits: 'Letters and at least one number',
+      notCommon: 'Not a common or easy-to-guess password',
+      notEmail: 'Does not contain your email',
+    },
+    weak: 'Choose a stronger password: follow the list under it.',
+    wait: (time) => `Too many tries on this device. Try again in ${time}.`,
+    busy: 'One moment…',
+    sentNeutral: (email) =>
+      `If ${email} can be used, a link is on its way. Tap it to confirm: you come back here signed in. Already have an account? Sign in, or use "Forgot your password?".`,
     signIn: 'Sign in',
     signUp: 'Create an account',
     email: 'Email',
@@ -594,7 +670,7 @@ const en: Strings = {
     newPassword: 'New password',
     show: 'Show',
     hide: 'Hide',
-    passwordHint: 'At least 8 characters.',
+    passwordHint: 'At least 10 characters, with letters and a number.',
     signInAction: 'Sign in',
     signUpAction: 'Create my account',
     forgot: 'Forgot your password?',
@@ -614,7 +690,7 @@ const en: Strings = {
     unconfirmed: 'Confirm your email first: tap the link we sent you.',
     exists: 'This email already has an account. Sign in, or use "Forgot your password?".',
     failed: 'That did not work. Check your connection and try again.',
-    tooShort: 'The password needs at least 8 characters.',
+    tooShort: 'The password needs at least 10 characters.',
     badEmail: 'Check the email address.',
   },
   onboarding: {
@@ -1095,12 +1171,58 @@ const fr: Strings = {
   language: { title: 'Langue', auto: 'Comme mon téléphone', en: 'English', fr: 'Français' },
   account: {
     title: 'Compte',
-    signedInAs: (email) =>
-      `Connecté·e avec ${email}. Tes réglages sont enregistrés dans ton compte.`,
+    signedInAs: (email) => `Compte : ${email}. Tes réglages sont enregistrés dans ton compte.`,
     signOut: 'Se déconnecter',
+    signOutEverywhere: 'Se déconnecter sur tous les appareils',
+    signedOutEverywhere: 'Déconnexion partout. Reconnecte-toi sur les appareils que tu utilises.',
+    changePassword: 'Changer de mot de passe',
+    currentPassword: 'Mot de passe actuel',
+    newPassword: 'Nouveau mot de passe',
+    savePassword: 'Enregistrer le nouveau mot de passe',
+    passwordChanged: 'Mot de passe changé.',
+    wrongCurrent: 'Le mot de passe actuel n’est pas le bon.',
+    deleteAccount: 'Supprimer mon compte',
+    deleteWarning:
+      'Supprime ton compte et tout ce qui y est enregistré, définitivement. Ce qui est sur cet appareil reste jusqu’à ce que tu supprimes l’app.',
+    deleteConfirm: 'Supprimer définitivement',
+    deleteTypeHint: (word) => `Tape ${word} pour confirmer.`,
+    deleteWord: 'SUPPRIMER',
+    cancel: 'Annuler',
+    failed: 'Ça n’a pas marché. Vérifie ta connexion et réessaie.',
+    securityTitle: 'Sécurité',
   },
   welcome: {
     tagline: 'Organise ta journée selon comment tu te sens.',
+    promises: [
+      {
+        title: 'Ta journée, ton énergie',
+        text: 'Un plan construit autour de ton réveil et de ton état.',
+      },
+      {
+        title: 'Privé dès le départ',
+        text: 'Tes réponses santé restent sur ton téléphone. Jamais vendues, jamais partagées.',
+      },
+      {
+        title: 'Seulement ce qu’il te faut',
+        text: 'Chaque partie peut être désactivée. Rien n’est supposé.',
+      },
+    ],
+    safety: 'Connexion chiffrée · réponses santé gardées sur cet appareil',
+    confirmPassword: 'Tape-le encore une fois',
+    mismatch: 'Les deux mots de passe ne sont pas identiques.',
+    strength: ['Très faible', 'Faible', 'Correct', 'Solide', 'Très solide'],
+    strengthLabel: (level) => `Solidité du mot de passe : ${level}`,
+    rules: {
+      long: (n) => `Au moins ${n} caractères`,
+      lettersAndDigits: 'Des lettres et au moins un chiffre',
+      notCommon: 'Pas un mot de passe courant ou facile à deviner',
+      notEmail: 'Ne contient pas ton e-mail',
+    },
+    weak: 'Choisis un mot de passe plus solide : suis la liste en dessous.',
+    wait: (time) => `Trop d’essais sur cet appareil. Réessaie dans ${time}.`,
+    busy: 'Un instant…',
+    sentNeutral: (email) =>
+      `Si ${email} peut être utilisé, un lien arrive. Touche-le pour confirmer : tu reviens ici avec ton compte ouvert. Déjà un compte ? Connecte-toi, ou utilise « Mot de passe oublié ? ».`,
     signIn: 'Connexion',
     signUp: 'Créer un compte',
     email: 'E-mail',
@@ -1108,7 +1230,7 @@ const fr: Strings = {
     newPassword: 'Nouveau mot de passe',
     show: 'Afficher',
     hide: 'Masquer',
-    passwordHint: 'Au moins 8 caractères.',
+    passwordHint: 'Au moins 10 caractères, avec des lettres et un chiffre.',
     signInAction: 'Me connecter',
     signUpAction: 'Créer mon compte',
     forgot: 'Mot de passe oublié ?',
@@ -1119,7 +1241,7 @@ const fr: Strings = {
     backToSignIn: 'Retour à la connexion',
     sentTitle: 'Regarde tes e-mails',
     confirmText: (email) =>
-      `On a envoyé un lien à ${email}. Touche-le pour confirmer ton compte : tu reviens ici connecté·e.`,
+      `On a envoyé un lien à ${email}. Touche-le pour confirmer ton compte : tu reviens ici avec ton compte ouvert.`,
     resetText: (email) =>
       `On a envoyé un lien à ${email}. Touche-le pour choisir ton nouveau mot de passe.`,
     newPasswordTitle: 'Choisis un nouveau mot de passe',
@@ -1129,7 +1251,7 @@ const fr: Strings = {
     unconfirmed: 'Confirme d’abord ton e-mail : touche le lien qu’on t’a envoyé.',
     exists: 'Cet e-mail a déjà un compte. Connecte-toi, ou utilise « Mot de passe oublié ? ».',
     failed: 'Ça n’a pas marché. Vérifie ta connexion et réessaie.',
-    tooShort: 'Le mot de passe doit faire au moins 8 caractères.',
+    tooShort: 'Le mot de passe doit faire au moins 10 caractères.',
     badEmail: 'Vérifie l’adresse e-mail.',
   },
   onboarding: {

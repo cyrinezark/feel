@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   StyleSheet,
   TextInput,
+  useWindowDimensions,
   View,
   type TextInputProps,
 } from 'react-native';
@@ -20,7 +21,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { Button } from '@/components/button';
-import { Icon } from '@/components/icon';
+import { Icon, type IconName } from '@/components/icon';
 import { PressScale } from '@/components/press-scale';
 import { RiseIn } from '@/components/rise-in';
 import { ThemedText } from '@/components/themed-text';
@@ -28,11 +29,24 @@ import { Spacing } from '@/constants/theme';
 import { useStrings } from '@/features/language/ui/use-strings';
 import { useTheme } from '@/hooks/use-theme';
 
-import { sendPasswordReset, setNewPassword, signInWithPassword, signUp } from './use-account';
+import {
+  isEmail,
+  MIN_PASSWORD_LENGTH,
+  passwordChecks,
+  passwordOk,
+  passwordStrength,
+  type PasswordChecks,
+} from '../domain';
+import {
+  sendPasswordReset,
+  setNewPassword,
+  signInWait,
+  signInWithPassword,
+  signUp,
+} from './use-account';
 
-const looksLikeEmail = (text: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text.trim());
-const MIN_PASSWORD = 8;
 const GLOW = 360;
+const PROMISE_ICONS: IconName[] = ['sun', 'shield', 'sparkle'];
 
 type Step =
   | { kind: 'signIn' }
@@ -45,19 +59,42 @@ interface WelcomeScreenProps {
   recovering?: boolean;
 }
 
-/** The first screen when nobody is signed in: sign in, create an account, or reset a password. */
+/** m:ss for a wait in milliseconds. */
+const waitText = (ms: number) => {
+  const seconds = Math.ceil(ms / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+};
+
+/**
+ * The first screen when nobody is signed in: sign in, create an account, or reset a password
+ * (spec 032). On a computer, the brand panel on the left and the form on the right.
+ */
 export function WelcomeScreen({ recovering = false }: WelcomeScreenProps) {
   const { t } = useStrings();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const wide = width >= 900;
   const [step, setStep] = useState<Step>({ kind: 'signIn' });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [again, setAgain] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [waitUntil, setWaitUntil] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
+
+  // Counts down while this device must wait after too many wrong passwords.
+  useEffect(() => {
+    if (waitUntil <= now) return;
+    const timer = setTimeout(() => setNow(Date.now()), 1000);
+    return () => clearTimeout(timer);
+  }, [now, waitUntil]);
+  const waiting = waitUntil > now ? waitUntil - now : 0;
 
   const go = (next: Step) => {
     setProblem(null);
+    setAgain('');
     setStep(next);
   };
 
@@ -70,32 +107,48 @@ export function WelcomeScreen({ recovering = false }: WelcomeScreenProps) {
       return;
     }
     setBusy(true);
+    setProblem(null);
     const result = await request();
     setBusy(false);
     setProblem(result);
   };
 
-  const checkEmail = () => (looksLikeEmail(email) ? null : t.welcome.badEmail);
-  const checkBoth = () =>
-    checkEmail() ?? (password.length < MIN_PASSWORD ? t.welcome.tooShort : null);
+  const checkEmail = () => (isEmail(email) ? null : t.welcome.badEmail);
+  const checkNew = (value: string) =>
+    !passwordOk(value, email) ? t.welcome.weak : value !== again ? t.welcome.mismatch : null;
+
+  const startWait = async () => {
+    const ms = await signInWait();
+    setNow(Date.now());
+    setWaitUntil(Date.now() + ms);
+  };
 
   const submitSignIn = () =>
-    run(checkBoth, async () => {
-      const result = await signInWithPassword(email, password);
-      if (result === 'ok') return null;
-      if (result === 'wrong') return t.welcome.wrong;
-      if (result === 'unconfirmed') return t.welcome.unconfirmed;
-      return t.welcome.failed;
-    });
+    run(
+      () => checkEmail() ?? (password.length === 0 ? t.welcome.wrong : null),
+      async () => {
+        const result = await signInWithPassword(email, password);
+        if (result === 'ok') return null;
+        if (result === 'wrong' || result === 'wait') {
+          await startWait();
+          return result === 'wrong' ? t.welcome.wrong : null;
+        }
+        if (result === 'unconfirmed') return t.welcome.unconfirmed;
+        return t.welcome.failed;
+      },
+    );
 
   const submitSignUp = () =>
-    run(checkBoth, async () => {
-      const result = await signUp(email, password);
-      if (result === 'confirm') setStep({ kind: 'sent', email: email.trim(), why: 'confirm' });
-      if (result === 'exists') return t.welcome.exists;
-      if (result === 'failed') return t.welcome.failed;
-      return null;
-    });
+    run(
+      () => checkEmail() ?? checkNew(password),
+      async () => {
+        const result = await signUp(email, password);
+        if (result === 'sent') setStep({ kind: 'sent', email: email.trim(), why: 'confirm' });
+        if (result === 'weak') return t.welcome.weak;
+        if (result === 'failed') return t.welcome.failed;
+        return null;
+      },
+    );
 
   const submitForgot = () =>
     run(checkEmail, async () => {
@@ -106,39 +159,58 @@ export function WelcomeScreen({ recovering = false }: WelcomeScreenProps) {
 
   const submitNewPassword = () =>
     run(
-      () => (password.length < MIN_PASSWORD ? t.welcome.tooShort : null),
-      async () => ((await setNewPassword(password)) ? null : t.welcome.failed),
+      () => checkNew(password),
+      async () => {
+        const result = await setNewPassword(password);
+        return result === 'ok' ? null : result === 'weak' ? t.welcome.weak : t.welcome.failed;
+      },
     );
 
   const emailField = (
     <Field
       label={t.welcome.email}
+      icon="mail"
       value={email}
       onChangeText={setEmail}
       placeholder="name@example.com"
       keyboardType="email-address"
       autoCapitalize="none"
+      autoCorrect={false}
       autoComplete="email"
       textContentType="emailAddress"
       returnKeyType="next"
+      maxLength={254}
     />
   );
 
-  let body: React.ReactNode;
+  const newPasswordFields = (label: string, onSubmit: () => void) => (
+    <>
+      <PasswordField label={label} value={password} onChangeText={setPassword} isNew />
+      <StrengthMeter password={password} email={email} />
+      <PasswordField
+        label={t.welcome.confirmPassword}
+        value={again}
+        onChangeText={setAgain}
+        onSubmitEditing={onSubmit}
+        isNew
+      />
+      {again.length > 0 && again !== password ? (
+        <ThemedText type="label" themeColor="accent" accessibilityLiveRegion="polite">
+          {t.welcome.mismatch}
+        </ThemedText>
+      ) : null}
+    </>
+  );
+
+  let form: ReactNode;
   if (recovering) {
-    body = (
+    form = (
       <>
         <Heading title={t.welcome.newPasswordTitle} text={t.welcome.newPasswordText} />
-        <RiseIn delay={160} style={styles.form}>
-          <PasswordField
-            label={t.welcome.newPassword}
-            value={password}
-            onChangeText={setPassword}
-            onSubmitEditing={() => void submitNewPassword()}
-            isNew
-          />
+        <RiseIn delay={120} style={styles.form}>
+          {newPasswordFields(t.welcome.newPassword, () => void submitNewPassword())}
           <Button
-            title={t.welcome.save}
+            title={busy ? t.welcome.busy : t.welcome.save}
             variant="primary"
             onPress={() => void submitNewPassword()}
           />
@@ -146,7 +218,7 @@ export function WelcomeScreen({ recovering = false }: WelcomeScreenProps) {
       </>
     );
   } else if (step.kind === 'sent') {
-    body = (
+    form = (
       <RiseIn style={styles.sent}>
         <View style={[styles.mail, { backgroundColor: theme.backgroundSelected }]}>
           <Icon name="mail" size={40} color={theme.accent} />
@@ -156,20 +228,20 @@ export function WelcomeScreen({ recovering = false }: WelcomeScreenProps) {
         </ThemedText>
         <ThemedText themeColor="textSecondary" style={styles.center}>
           {step.why === 'confirm'
-            ? t.welcome.confirmText(step.email)
+            ? t.welcome.sentNeutral(step.email)
             : t.welcome.resetText(step.email)}
         </ThemedText>
         <Button title={t.welcome.backToSignIn} onPress={() => go({ kind: 'signIn' })} />
       </RiseIn>
     );
   } else if (step.kind === 'forgot') {
-    body = (
+    form = (
       <>
         <Heading title={t.welcome.forgotTitle} text={t.welcome.forgotText} />
-        <RiseIn delay={160} style={styles.form}>
+        <RiseIn delay={120} style={styles.form}>
           {emailField}
           <Button
-            title={t.welcome.sendReset}
+            title={busy ? t.welcome.busy : t.welcome.sendReset}
             variant="primary"
             onPress={() => void submitForgot()}
           />
@@ -180,41 +252,51 @@ export function WelcomeScreen({ recovering = false }: WelcomeScreenProps) {
   } else {
     const signingUp = step.kind === 'signUp';
     const submit = signingUp ? submitSignUp : submitSignIn;
-    body = (
+    const blocked = !signingUp && waiting > 0;
+    form = (
       <>
-        <RiseIn style={styles.hero}>
-          <Logo />
-          <ThemedText style={styles.brand} accessibilityRole="header">
-            Feel
-          </ThemedText>
-          <ThemedText themeColor="textSecondary" style={styles.tagline}>
-            {t.welcome.tagline}
-          </ThemedText>
-        </RiseIn>
-        <RiseIn delay={160} style={styles.form}>
+        {wide ? null : <Brand compact />}
+        <RiseIn delay={wide ? 0 : 120} style={styles.form}>
           <Tabs
             options={[t.welcome.signIn, t.welcome.signUp]}
             selected={signingUp ? 1 : 0}
             onSelect={(i) => go({ kind: i === 1 ? 'signUp' : 'signIn' })}
           />
           {emailField}
-          <PasswordField
-            label={t.welcome.password}
-            value={password}
-            onChangeText={setPassword}
-            onSubmitEditing={() => void submit()}
-            isNew={signingUp}
-          />
           {signingUp ? (
-            <ThemedText type="label" themeColor="textSecondary">
-              {t.welcome.passwordHint}
-            </ThemedText>
+            newPasswordFields(t.welcome.password, () => void submit())
+          ) : (
+            <PasswordField
+              label={t.welcome.password}
+              value={password}
+              onChangeText={setPassword}
+              onSubmitEditing={() => void submit()}
+              isNew={false}
+            />
+          )}
+          {blocked ? (
+            <View style={[styles.waitBox, { backgroundColor: theme.backgroundSelected }]}>
+              <Icon name="clock" size={18} color={theme.accent} />
+              <ThemedText themeColor="accent" style={styles.flex} accessibilityLiveRegion="polite">
+                {t.welcome.wait(waitText(waiting))}
+              </ThemedText>
+            </View>
           ) : null}
-          <Button
-            title={signingUp ? t.welcome.signUpAction : t.welcome.signInAction}
-            variant="primary"
+          <PressScale
+            accessibilityRole="button"
+            accessibilityState={{ disabled: blocked || busy, busy }}
+            disabled={blocked || busy}
             onPress={() => void submit()}
-          />
+            style={[
+              styles.primary,
+              { backgroundColor: theme.accent },
+              (blocked || busy) && styles.dim,
+            ]}
+          >
+            <ThemedText themeColor="onAccent" style={styles.primaryText}>
+              {busy ? t.welcome.busy : signingUp ? t.welcome.signUpAction : t.welcome.signInAction}
+            </ThemedText>
+          </PressScale>
           {signingUp ? null : (
             <View style={styles.centerSelf}>
               <Button title={t.welcome.forgot} onPress={() => go({ kind: 'forgot' })} />
@@ -225,30 +307,100 @@ export function WelcomeScreen({ recovering = false }: WelcomeScreenProps) {
     );
   }
 
+  const formColumn = (
+    <View style={styles.inner}>
+      {form}
+      {problem ? (
+        <ThemedText themeColor="accent" accessibilityLiveRegion="polite" style={styles.problem}>
+          {problem}
+        </ThemedText>
+      ) : null}
+      <View style={styles.safety}>
+        <Icon name="lock" size={14} color={theme.textSecondary} />
+        <ThemedText type="label" themeColor="textSecondary">
+          {t.welcome.safety}
+        </ThemedText>
+      </View>
+    </View>
+  );
+
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={[styles.screen, { backgroundColor: theme.background }]}
+      style={[styles.screen, wide && styles.row, { backgroundColor: theme.background }]}
     >
-      <Glow id="glowTop" color={theme.accent} style={styles.glowTop} />
-      <Glow id="glowLeft" color={theme.period} style={styles.glowLeft} delay={1500} />
-      <ScrollView
-        contentContainerStyle={[
-          styles.content,
-          { paddingTop: insets.top + Spacing.five, paddingBottom: insets.bottom + Spacing.five },
-        ]}
-        keyboardShouldPersistTaps="handled"
-      >
-        <View style={styles.inner}>
-          {body}
-          {problem ? (
-            <ThemedText themeColor="accent" accessibilityLiveRegion="polite" style={styles.problem}>
-              {problem}
-            </ThemedText>
-          ) : null}
-        </View>
-      </ScrollView>
+      {wide ? <BrandPanel /> : null}
+      <View style={styles.flex}>
+        <Glow id="glowTop" color={theme.accent} style={styles.glowTop} />
+        {wide ? null : (
+          <Glow id="glowLeft" color={theme.period} style={styles.glowLeft} delay={1500} />
+        )}
+        <ScrollView
+          contentContainerStyle={[
+            styles.content,
+            { paddingTop: insets.top + Spacing.five, paddingBottom: insets.bottom + Spacing.five },
+          ]}
+          keyboardShouldPersistTaps="handled"
+        >
+          {formColumn}
+        </ScrollView>
+      </View>
     </KeyboardAvoidingView>
+  );
+}
+
+/** Computer: the wine panel with the brand and three promises. */
+function BrandPanel() {
+  const { t } = useStrings();
+  const theme = useTheme();
+  return (
+    <View style={[styles.panel, { backgroundColor: theme.hero }]}>
+      <Glow id="panelGlow" color={theme.heroInk} style={styles.panelGlow} />
+      <RiseIn style={styles.panelInner}>
+        <View style={styles.brandRow}>
+          <Logo light />
+          <ThemedText style={[styles.brand, { color: theme.heroInk }]} accessibilityRole="header">
+            Feel
+          </ThemedText>
+        </View>
+        <ThemedText style={[styles.panelTagline, { color: theme.heroInk }]}>
+          {t.welcome.tagline}
+        </ThemedText>
+        <View style={styles.promises}>
+          {t.welcome.promises.map((promise, i) => (
+            <RiseIn key={promise.title} delay={120 + i * 80} style={styles.promise}>
+              <View style={[styles.promiseIcon, { borderColor: theme.heroLine }]}>
+                <Icon name={PROMISE_ICONS[i] ?? 'sparkle'} size={20} color={theme.heroInk} />
+              </View>
+              <View style={styles.flex}>
+                <ThemedText style={[styles.promiseTitle, { color: theme.heroInk }]}>
+                  {promise.title}
+                </ThemedText>
+                <ThemedText style={{ color: theme.heroMuted }}>{promise.text}</ThemedText>
+              </View>
+            </RiseIn>
+          ))}
+        </View>
+      </RiseIn>
+    </View>
+  );
+}
+
+/** Phone: logo, name and tagline above the form. */
+function Brand({ compact }: { compact?: boolean }) {
+  const { t } = useStrings();
+  return (
+    <RiseIn style={compact ? styles.heroCompact : styles.hero}>
+      <View style={styles.brandRow}>
+        <Logo />
+        <ThemedText style={styles.brand} accessibilityRole="header">
+          Feel
+        </ThemedText>
+      </View>
+      <ThemedText themeColor="textSecondary" style={styles.tagline}>
+        {t.welcome.tagline}
+      </ThemedText>
+    </RiseIn>
   );
 }
 
@@ -261,6 +413,58 @@ function Heading({ title, text }: { title: string; text: string }) {
       </ThemedText>
       <ThemedText themeColor="textSecondary">{text}</ThemedText>
     </RiseIn>
+  );
+}
+
+/** Four bars that fill with the password's strength, and the checks with ticks. */
+function StrengthMeter({ password, email }: { password: string; email: string }) {
+  const { t } = useStrings();
+  const theme = useTheme();
+  if (password.length === 0) return null;
+  const level = passwordStrength(password, email);
+  const checks = passwordChecks(password, email);
+  const rules: { key: keyof PasswordChecks; text: string }[] = [
+    { key: 'long', text: t.welcome.rules.long(MIN_PASSWORD_LENGTH) },
+    { key: 'lettersAndDigits', text: t.welcome.rules.lettersAndDigits },
+    { key: 'notCommon', text: t.welcome.rules.notCommon },
+    { key: 'notEmail', text: t.welcome.rules.notEmail },
+  ];
+  return (
+    <View style={styles.meter}>
+      <View
+        style={styles.bars}
+        accessible
+        accessibilityRole="progressbar"
+        accessibilityLabel={t.welcome.strengthLabel(t.welcome.strength[level])}
+        accessibilityValue={{ min: 0, max: 4, now: level }}
+      >
+        {[1, 2, 3, 4].map((i) => (
+          <View
+            key={i}
+            style={[styles.bar, { backgroundColor: i <= level ? theme.accent : theme.track }]}
+          />
+        ))}
+      </View>
+      <ThemedText type="label" themeColor={level >= 2 ? 'accent' : 'textSecondary'}>
+        {t.welcome.strength[level]}
+      </ThemedText>
+      {rules.map((rule) => (
+        <View key={rule.key} style={styles.rule}>
+          <Icon
+            name={checks[rule.key] ? 'check' : 'dot'}
+            size={16}
+            color={checks[rule.key] ? theme.accent : theme.textSecondary}
+          />
+          <ThemedText
+            type="label"
+            themeColor={checks[rule.key] ? 'text' : 'textSecondary'}
+            accessibilityState={{ checked: checks[rule.key] }}
+          >
+            {rule.text}
+          </ThemedText>
+        </View>
+      ))}
+    </View>
   );
 }
 
@@ -305,27 +509,40 @@ function Tabs({
   );
 }
 
-function Field({ label, style, ...rest }: TextInputProps & { label: string }) {
+function Field({
+  label,
+  icon,
+  style,
+  ...rest
+}: TextInputProps & { label: string; icon?: IconName }) {
   const theme = useTheme();
   return (
     <View style={styles.fieldBox}>
       <ThemedText type="label" style={styles.fieldLabel}>
         {label}
       </ThemedText>
-      <TextInput
-        accessibilityLabel={label}
-        placeholderTextColor={theme.textSecondary}
-        style={[
-          styles.field,
-          {
-            color: theme.text,
-            backgroundColor: theme.backgroundElement,
-            borderColor: theme.border,
-          },
-          style,
-        ]}
-        {...rest}
-      />
+      <View style={styles.fieldRow}>
+        {icon ? (
+          <View style={styles.fieldIcon} pointerEvents="none">
+            <Icon name={icon} size={18} color={theme.textSecondary} />
+          </View>
+        ) : null}
+        <TextInput
+          accessibilityLabel={label}
+          placeholderTextColor={theme.textSecondary}
+          style={[
+            styles.field,
+            {
+              color: theme.text,
+              backgroundColor: theme.backgroundElement,
+              borderColor: theme.border,
+            },
+            icon ? styles.withIcon : null,
+            style,
+          ]}
+          {...rest}
+        />
+      </View>
     </View>
   );
 }
@@ -341,7 +558,9 @@ function PasswordField({
     <View>
       <Field
         label={label}
+        icon="lock"
         secureTextEntry={!shown}
+        maxLength={128}
         autoCapitalize="none"
         autoCorrect={false}
         autoComplete={isNew ? 'new-password' : 'current-password'}
@@ -365,7 +584,7 @@ function PasswordField({
 }
 
 /** The heart logo, breathing slowly. */
-function Logo() {
+function Logo({ light = false }: { light?: boolean }) {
   const theme = useTheme();
   const still = useReducedMotion();
   const breath = useSharedValue(0);
@@ -377,8 +596,10 @@ function Logo() {
   }, [breath, still]);
   const look = useAnimatedStyle(() => ({ transform: [{ scale: 0.9 + 0.14 * breath.value }] }));
   return (
-    <Animated.View style={[styles.logo, { backgroundColor: theme.hero }, look]}>
-      <Icon name="heart" size={36} color={theme.heroInk} />
+    <Animated.View
+      style={[styles.logo, { backgroundColor: light ? theme.heroInk : theme.hero }, look]}
+    >
+      <Icon name="heart" size={32} color={light ? theme.hero : theme.heroInk} />
     </Animated.View>
   );
 }
@@ -430,11 +651,30 @@ function Glow({
 
 const styles = StyleSheet.create({
   screen: { flex: 1, overflow: 'hidden' },
+  row: { flexDirection: 'row' },
+  flex: { flex: 1 },
   content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: Spacing.four },
   inner: { width: '100%', maxWidth: 420, alignSelf: 'center', gap: Spacing.four },
+  panel: { flex: 1, maxWidth: 640, overflow: 'hidden', justifyContent: 'center', padding: 56 },
+  panelInner: { gap: 22, maxWidth: 460 },
+  panelGlow: { top: -120, left: -120 },
+  panelTagline: { fontSize: 30, lineHeight: 38, fontWeight: 700, letterSpacing: -0.6 },
+  promises: { gap: 22, paddingTop: 12 },
+  promise: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
+  promiseIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  promiseTitle: { fontWeight: 700, fontSize: 17 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   hero: { gap: Spacing.three },
+  heroCompact: { gap: Spacing.two },
   heading: { gap: Spacing.three },
-  brand: { fontSize: 44, lineHeight: 48, fontWeight: 700, letterSpacing: -1 },
+  brand: { fontSize: 44, lineHeight: 50, fontWeight: 700, letterSpacing: -1 },
   tagline: { fontSize: 18, lineHeight: 26 },
   center: { textAlign: 'center' },
   centerSelf: { alignSelf: 'center' },
@@ -447,13 +687,25 @@ const styles = StyleSheet.create({
   tabText: { fontWeight: 600, fontSize: 15 },
   fieldBox: { gap: Spacing.two },
   fieldLabel: { fontSize: 15, fontWeight: 600 },
+  fieldRow: { justifyContent: 'center' },
+  fieldIcon: { position: 'absolute', left: 16, zIndex: 1 },
   field: { height: 56, borderRadius: 18, borderWidth: 1, paddingHorizontal: 18, fontSize: 17 },
+  withIcon: { paddingLeft: 46 },
   passwordInput: { paddingRight: 90 },
   show: { position: 'absolute', right: 18, bottom: 0, height: 56, justifyContent: 'center' },
+  primary: { minHeight: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
+  primaryText: { fontSize: 17, fontWeight: 700 },
+  dim: { opacity: 0.5 },
+  waitBox: { flexDirection: 'row', gap: 10, alignItems: 'center', borderRadius: 16, padding: 14 },
+  meter: { gap: 6 },
+  bars: { flexDirection: 'row', gap: 6 },
+  bar: { flex: 1, height: 6, borderRadius: 3 },
+  rule: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  safety: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   logo: {
-    width: 72,
-    height: 72,
-    borderRadius: 24,
+    width: 64,
+    height: 64,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
   },
