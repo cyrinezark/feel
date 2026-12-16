@@ -144,6 +144,65 @@ export interface Strings {
     account: string;
     fixedCost: string;
   };
+  money: {
+    synced: (time: string) => string;
+    notLinked: string;
+    syncing: string;
+    syncNow: string;
+    syncFailed: string;
+    incomeFound: (date: string) => string;
+    incomeTyped: (date: string) => string;
+    spentIn: (month: string) => string;
+    dayToDay: string;
+    vsLastMonth: (pct: string) => string;
+    sameAsLastMonth: string;
+    daySpent: (date: string, amount: string) => string;
+    whereItGoes: string;
+    nothingYet: string;
+    moveTo: string;
+    moved: string;
+    unusual: string;
+    itsFine: string;
+    gotIt: string;
+    sortThem: string;
+    twiceTitle: string;
+    twiceBody: (amount: string, place: string, date: string) => string;
+    bigTitle: (place: string) => string;
+    bigBody: (amount: string, usual: string) => string;
+    newCosts: (count: number) => string;
+    newCostsBody: string;
+    costLine: (name: string, amount: string, day: number) => string;
+    toSortTitle: (count: number) => string;
+    toSortBody: string;
+    accounts: string;
+    renew: (date: string) => string;
+    renewSoon: (date: string) => string;
+    stillToPay: (date: string) => string;
+    nothingToPay: string;
+    payments: string;
+    pending: string;
+    connectTitle: string;
+    connectBody: string;
+    connect: string;
+    addBank: string;
+    disconnect: string;
+    disconnectConfirm: string;
+    disconnected: string;
+    country: string;
+    searchBank: string;
+    loadingBanks: string;
+    noBanks: string;
+    opening: string;
+    connected: string;
+    refused: string;
+    mismatch: string;
+    failed: string;
+    needsAccount: string;
+    byHand: string;
+    byHandBody: string;
+    countries: Record<string, string>;
+    categories: Record<string, string>;
+  };
   me: { title: string; subtitle: string };
   reminder: {
     title: string;
@@ -571,7 +630,7 @@ const en: Strings = {
   },
   budget: {
     title: 'Money',
-    subtitle: 'Typed in by hand until bank connection.',
+    subtitle: 'Automatic once a bank is connected.',
     leftToSpend: 'Left to spend',
     setUpIntro:
       'Add your accounts and fixed costs once, and this shows what is left until the next CAF payment.',
@@ -598,6 +657,97 @@ const en: Strings = {
     removed: (name) => `Removed ${name}`,
     account: 'account',
     fixedCost: 'fixed cost',
+  },
+  money: {
+    synced: (time) => `Banks synced at ${time}`,
+    notLinked: 'No bank linked yet',
+    syncing: 'Syncing…',
+    syncNow: 'Sync now',
+    syncFailed: 'The bank could not be reached. Showing the last numbers.',
+    incomeFound: (date) => `Next income worked out from your last one (${date}).`,
+    incomeTyped: (date) => `Next income from the date you gave (${date}).`,
+    spentIn: (month) => `Spent in ${month} so far`,
+    dayToDay: 'day-to-day, without rent and bills',
+    vsLastMonth: (pct) => `${pct} vs last month at this date`,
+    sameAsLastMonth: 'Same as last month at this date',
+    daySpent: (date, amount) => `${date}: ${amount}`,
+    whereItGoes: 'Where it goes',
+    nothingYet: 'Nothing spent yet this month.',
+    moveTo: 'Move to… (Feel will remember this place)',
+    moved: 'Moved',
+    unusual: 'Worth a look',
+    itsFine: "It's fine",
+    gotIt: 'Got it',
+    sortThem: 'Sort them',
+    twiceTitle: 'Same payment twice',
+    twiceBody: (amount, place, date) =>
+      `${amount} at ${place}, twice on ${date}. Maybe normal, maybe a double charge.`,
+    bigTitle: (place) => `Bigger than usual at ${place}`,
+    bigBody: (amount, usual) => `${amount}, usually about ${usual}.`,
+    newCosts: (count) => (count === 1 ? '1 monthly cost found' : `${count} monthly costs found`),
+    newCostsBody: 'They come back each month, so they are already taken out of what is left.',
+    costLine: (name, amount, day) => `${name} · ${amount} · around day ${day}`,
+    toSortTitle: (count) => (count === 1 ? '1 payment to sort' : `${count} payments to sort`),
+    toSortBody: 'Feel did not know where to put them. One tap each, then it remembers.',
+    accounts: 'Accounts',
+    renew: (date) =>
+      `Through Enable Banking (EU open banking). Your bank asks to renew access on ${date}.`,
+    renewSoon: (date) => `Access ends on ${date}: connect again to keep it automatic.`,
+    stillToPay: (date) => `Still to pay before ${date}`,
+    nothingToPay: 'Nothing else to pay before then.',
+    payments: 'Latest payments',
+    pending: 'pending',
+    connectTitle: 'Connect your bank',
+    connectBody:
+      'Balances and payments come in by themselves: nothing to type. You log in at your bank; Feel only reads, it can never move money.',
+    connect: 'Connect a bank',
+    addBank: '+ Another bank',
+    disconnect: 'Disconnect banks',
+    disconnectConfirm: 'Stop access and forget the bank data on this device',
+    disconnected: 'Banks disconnected.',
+    country: 'Country',
+    searchBank: 'Search your bank',
+    loadingBanks: 'Loading banks…',
+    noBanks: 'No bank found.',
+    opening: 'Opening your bank…',
+    connected: 'Bank connected. Your numbers are up to date.',
+    refused: 'The bank connection was cancelled. Nothing was shared.',
+    mismatch: 'This link was not started here, so it was ignored.',
+    failed: 'The bank connection did not work. Try again in a moment.',
+    needsAccount: 'Connecting a bank needs a Feel account (sign in first).',
+    byHand: 'Typed by hand',
+    byHandBody: 'Until a bank is connected, you can type balances and monthly costs here.',
+    countries: {
+      FR: 'France',
+      BE: 'Belgium',
+      ES: 'Spain',
+      IT: 'Italy',
+      DE: 'Germany',
+      NL: 'Netherlands',
+      PT: 'Portugal',
+      IE: 'Ireland',
+      LT: 'Lithuania',
+    },
+    categories: {
+      income: 'Income',
+      friends: 'Friends & paybacks',
+      rent: 'Rent',
+      bills: 'Bills',
+      subscriptions: 'Subscriptions',
+      gym: 'Gym',
+      groceries: 'Groceries',
+      'food-out': 'Eating out',
+      transport: 'Transport',
+      shopping: 'Shopping & me',
+      gifts: 'Gifts',
+      health: 'Health',
+      home: 'Home',
+      travel: 'Travel',
+      other: 'Other',
+      uncategorized: 'To sort',
+      savings: 'Savings',
+      internal: 'Between my accounts',
+    },
   },
   me: { title: 'Me', subtitle: 'Your settings. Everything here can be turned off.' },
   reminder: {
@@ -1126,7 +1276,7 @@ const fr: Strings = {
   },
   budget: {
     title: 'Argent',
-    subtitle: 'Saisi à la main en attendant la connexion bancaire.',
+    subtitle: 'Automatique dès qu’une banque est connectée.',
     leftToSpend: 'Reste à dépenser',
     setUpIntro:
       'Ajoute tes comptes et tes frais fixes une fois, et tu verras ce qu’il te reste jusqu’au prochain versement de la CAF.',
@@ -1154,6 +1304,100 @@ const fr: Strings = {
     removed: (name) => `${name} supprimé`,
     account: 'Compte',
     fixedCost: 'Frais fixe',
+  },
+  money: {
+    synced: (time) => `Banques synchronisées à ${time}`,
+    notLinked: 'Aucune banque connectée',
+    syncing: 'Synchronisation…',
+    syncNow: 'Synchroniser',
+    syncFailed: 'La banque ne répond pas. Ce sont les derniers chiffres.',
+    incomeFound: (date) => `Prochain versement déduit du dernier (${date}).`,
+    incomeTyped: (date) => `Prochain versement selon la date donnée (${date}).`,
+    spentIn: (month) => `Dépensé en ${month} pour l’instant`,
+    dayToDay: 'le quotidien, sans loyer ni factures',
+    vsLastMonth: (pct) => `${pct} par rapport au mois dernier à la même date`,
+    sameAsLastMonth: 'Comme le mois dernier à la même date',
+    daySpent: (date, amount) => `${date} : ${amount}`,
+    whereItGoes: 'Où ça part',
+    nothingYet: 'Rien de dépensé ce mois-ci.',
+    moveTo: 'Déplacer vers… (Feel s’en souviendra pour ce lieu)',
+    moved: 'Déplacé',
+    unusual: 'À regarder',
+    itsFine: 'C’est normal',
+    gotIt: 'Compris',
+    sortThem: 'Les trier',
+    twiceTitle: 'Le même paiement deux fois',
+    twiceBody: (amount, place, date) =>
+      `${amount} chez ${place}, deux fois le ${date}. Peut-être normal, peut-être un doublon.`,
+    bigTitle: (place) => `Plus que d’habitude chez ${place}`,
+    bigBody: (amount, usual) => `${amount}, d’habitude environ ${usual}.`,
+    newCosts: (count) =>
+      count === 1 ? '1 frais mensuel trouvé' : `${count} frais mensuels trouvés`,
+    newCostsBody: 'Ils reviennent chaque mois, ils sont donc déjà retirés de ce qui reste.',
+    costLine: (name, amount, day) => `${name} · ${amount} · vers le ${day}`,
+    toSortTitle: (count) => (count === 1 ? '1 paiement à trier' : `${count} paiements à trier`),
+    toSortBody: 'Feel ne savait pas où les mettre. Un geste chacun, ensuite il s’en souvient.',
+    accounts: 'Comptes',
+    renew: (date) =>
+      `Via Enable Banking (open banking européen). Ta banque demande de renouveler l’accès le ${date}.`,
+    renewSoon: (date) =>
+      `L’accès se termine le ${date} : reconnecte-toi pour que tout reste automatique.`,
+    stillToPay: (date) => `Encore à payer avant le ${date}`,
+    nothingToPay: 'Plus rien à payer d’ici là.',
+    payments: 'Derniers paiements',
+    pending: 'en attente',
+    connectTitle: 'Connecte ta banque',
+    connectBody:
+      'Les soldes et paiements arrivent tout seuls : rien à taper. Tu te connectes chez ta banque ; Feel lit seulement, sans jamais pouvoir déplacer d’argent.',
+    connect: 'Connecter une banque',
+    addBank: '+ Une autre banque',
+    disconnect: 'Déconnecter les banques',
+    disconnectConfirm: 'Arrêter l’accès et oublier les données bancaires sur cet appareil',
+    disconnected: 'Banques déconnectées.',
+    country: 'Pays',
+    searchBank: 'Cherche ta banque',
+    loadingBanks: 'Chargement des banques…',
+    noBanks: 'Aucune banque trouvée.',
+    opening: 'Ouverture de ta banque…',
+    connected: 'Banque connectée. Tes chiffres sont à jour.',
+    refused: 'La connexion a été annulée. Rien n’a été partagé.',
+    mismatch: 'Ce lien n’a pas été lancé ici, il a été ignoré.',
+    failed: 'La connexion à la banque n’a pas marché. Réessaie dans un moment.',
+    needsAccount: 'Pour connecter une banque, il faut un compte Feel (connecte-toi d’abord).',
+    byHand: 'Saisi à la main',
+    byHandBody:
+      'Tant qu’aucune banque n’est connectée, tu peux taper ici les soldes et les frais mensuels.',
+    countries: {
+      FR: 'France',
+      BE: 'Belgique',
+      ES: 'Espagne',
+      IT: 'Italie',
+      DE: 'Allemagne',
+      NL: 'Pays-Bas',
+      PT: 'Portugal',
+      IE: 'Irlande',
+      LT: 'Lituanie',
+    },
+    categories: {
+      income: 'Revenus',
+      friends: 'Proches & remboursements',
+      rent: 'Loyer',
+      bills: 'Factures',
+      subscriptions: 'Abonnements',
+      gym: 'Sport',
+      groceries: 'Courses',
+      'food-out': 'Repas dehors',
+      transport: 'Transports',
+      shopping: 'Shopping & moi',
+      gifts: 'Cadeaux',
+      health: 'Santé',
+      home: 'Maison',
+      travel: 'Voyages',
+      other: 'Autre',
+      uncategorized: 'À trier',
+      savings: 'Épargne',
+      internal: 'Entre mes comptes',
+    },
   },
   me: { title: 'Moi', subtitle: 'Tes réglages. Tout peut être désactivé.' },
   reminder: {

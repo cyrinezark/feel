@@ -5,3 +5,5 @@ export * from './balance';
 export * from './month-summary';
 export * from './left-to-spend';
 export * from './left-to-spend-text';
+export * from './bank';
+export * from './insights';

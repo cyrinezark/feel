@@ -25,8 +25,14 @@ export function supabase(): SupabaseClient {
       },
       autoRefreshToken: true,
       persistSession: true,
-      // The sign-in link opens the web app with the session in the address.
-      detectSessionInUrl: Platform.OS === 'web',
+      // The sign-in link opens the web app with the session in the address. A return from the
+      // bank (it carries `state`) is not a sign-in, even when it has an error_description.
+      detectSessionInUrl:
+        Platform.OS === 'web'
+          ? (url, params) =>
+              !url.searchParams.has('state') &&
+              Boolean(params.access_token || params.error_description)
+          : false,
     },
   });
   return client;

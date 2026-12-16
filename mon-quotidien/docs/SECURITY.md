@@ -39,3 +39,27 @@ Supabase dashboard (spec 032).
    plan offers it (checks new passwords against known leaks, without sending them).
 5. **SQL Editor**: run `supabase/migrations/20261216130000_delete_my_account.sql` if
    migrations are not applied automatically, so "Delete my account" works.
+
+## Bank connection (spec 016, by hand, once)
+
+The bank key is only on the server: a Supabase Edge Function (`supabase/functions/bank`).
+
+1. **Table**: Supabase → SQL Editor → paste and run
+   `supabase/migrations/20261216140000_bank_sessions.sql` (skip if migrations run by themselves).
+2. **Function**, from this folder (the key file never leaves the computer except to Supabase):
+   ```bash
+   npx supabase login
+   npx supabase functions deploy bank --project-ref <project-ref>
+   npx supabase secrets set --project-ref <project-ref> ENABLE_BANKING_APP_ID=<app id>
+   npx supabase secrets set --project-ref <project-ref> ENABLE_BANKING_PRIVATE_KEY="$(cat <path to the .pem>)"
+   ```
+   `<project-ref>` is the part before `.supabase.co` in the project URL.
+3. **Enable Banking** control panel (enablebanking.com/cp/applications): the application's
+   redirect URLs must include `https://cyrinezark.github.io/feel/budget` (and
+   `http://localhost:8081/budget` to try it locally). For personal use, "Activate by linking
+   accounts" puts the application in restricted production: it can only read the accounts
+   linked there.
+
+What the server keeps: only the session id, bank name and expiry (`bank_sessions`, readable by
+its owner only). Balances and payments go straight to the device and are never stored on the
+server or synced to the account.

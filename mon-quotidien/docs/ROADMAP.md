@@ -23,7 +23,7 @@ copy `specs/TEMPLATE.md` to start one. Order agreed with Cyrine on 15-12-2026; i
 | 013  | Health app link: Apple Health / Health Connect (sleep, steps, workouts, cycle)                                | health     | Idea        |
 | 014  | Advice engine: suggestions that take sleep, cycle, emotions and calendar into account                         | insights   | Idea        |
 | 015  | Money goals: savings goals and progress                                                                       | budget     | Idea        |
-| 016  | Bank connection (Enable Banking) instead of typing statements                                                 | budget     | Idea        |
+| 016  | Bank connection (Enable Banking) instead of typing statements                                                 | budget     | Done        |
 | 017  | Home: chores that repeat every N days (laundry, tidying), with gentle reminders                               | home       | Idea        |
 | 018  | Goals: weight and routine goals                                                                               | goals      | Idea        |
 | 019  | Accounts: sign-in, several users, encrypted sync                                                              | accounts   | Idea        |
