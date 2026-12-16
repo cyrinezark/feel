@@ -32,6 +32,7 @@ import { MoneyPart } from './money-part';
 import { MoodPart } from './mood-part';
 import { OverviewPart } from './overview-part';
 import { PartWheel } from './part-wheel';
+import { PART_LOOK } from './parts';
 import { useMood, useNow, useWake } from './use-today';
 
 /**
@@ -187,8 +188,11 @@ export function TodayScreen() {
       <View style={{ paddingBottom: insets.bottom + (wide ? Spacing.three : tabBarInset) }}>
         <PartWheel
           key={partsKey}
-          parts={parts}
-          labels={t.today.parts}
+          items={parts.map((part) => ({
+            key: part,
+            label: t.today.parts[part],
+            icon: PART_LOOK[part].icon,
+          }))}
           label={t.today.partsLabel}
           current={current}
           progress={progress}

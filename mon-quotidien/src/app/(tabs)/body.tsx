@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/features/modules/ui/coming-soon';
+import { BodyScreen } from '@/features/body/ui/body-screen';
 
 export default function BodyRoute() {
-  return <ComingSoon module="body" />;
+  return <BodyScreen />;
 }

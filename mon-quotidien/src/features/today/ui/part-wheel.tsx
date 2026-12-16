@@ -2,23 +2,28 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
-import { Icon } from '@/components/icon';
+import { Icon, type IconName } from '@/components/icon';
 import { PressScale } from '@/components/press-scale';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/hooks/use-theme';
 import { withAlpha } from '@/lib/colors';
 
-import { wheelOffset, wheelOpacity, type TodayPart } from '../domain';
-import { PART_LOOK } from './parts';
+import { wheelOffset, wheelOpacity } from '../domain';
 
 const RADIUS = 420;
 const TOP = 30;
 const STEP = (12 * Math.PI) / 180;
 export const WHEEL_HEIGHT = 104;
 
+/** One stop on the wheel. */
+export interface WheelStop {
+  key: string;
+  label: string;
+  icon: IconName;
+}
+
 interface PartWheelProps {
-  parts: readonly TodayPart[];
-  labels: Record<TodayPart, string>;
+  items: readonly WheelStop[];
   label: string;
   current: number;
   progress: SharedValue<number>;
@@ -32,8 +37,7 @@ interface PartWheelProps {
  * both sides along a circle. It turns with the finger while swiping between parts.
  */
 export function PartWheel({
-  parts,
-  labels,
+  items,
   label,
   current,
   progress,
@@ -60,14 +64,14 @@ export function PartWheel({
           strokeLinecap="round"
         />
       </Svg>
-      {parts.map((part, i) => (
+      {items.map((item, i) => (
         <WheelItem
-          key={part}
+          key={item.key}
           index={i}
-          count={parts.length}
+          count={items.length}
           cx={cx}
-          part={part}
-          text={labels[part]}
+          icon={item.icon}
+          text={item.label}
           selected={i === current}
           progress={progress}
           onPress={() => onPick(i)}
@@ -81,14 +85,14 @@ interface WheelItemProps {
   index: number;
   count: number;
   cx: number;
-  part: TodayPart;
+  icon: IconName;
   text: string;
   selected: boolean;
   progress: SharedValue<number>;
   onPress: () => void;
 }
 
-function WheelItem({ index, count, cx, part, text, selected, progress, onPress }: WheelItemProps) {
+function WheelItem({ index, count, cx, icon, text, selected, progress, onPress }: WheelItemProps) {
   const theme = useTheme();
   const place = useAnimatedStyle(() => {
     const offset = wheelOffset(index, progress.value, count);
@@ -123,11 +127,7 @@ function WheelItem({ index, count, cx, part, text, selected, progress, onPress }
               : { backgroundColor: withAlpha(theme.backgroundElement, 0.8) },
           ]}
         >
-          <Icon
-            name={PART_LOOK[part].icon}
-            size={24}
-            color={selected ? theme.onAccent : theme.textSecondary}
-          />
+          <Icon name={icon} size={24} color={selected ? theme.onAccent : theme.textSecondary} />
         </View>
         <ThemedText
           type="label"

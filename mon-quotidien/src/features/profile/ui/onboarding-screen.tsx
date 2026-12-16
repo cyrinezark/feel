@@ -18,6 +18,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
+import { Chip, Chips, Stepper } from '@/components/choice';
 import { Icon, type IconName } from '@/components/icon';
 import { PressScale } from '@/components/press-scale';
 import { RiseIn } from '@/components/rise-in';
@@ -599,103 +600,6 @@ function Field({
       ]}
       {...rest}
     />
-  );
-}
-
-function Chip({
-  label,
-  on,
-  onPress,
-  role = 'radio',
-}: {
-  label: string;
-  on: boolean;
-  onPress: () => void;
-  role?: 'radio' | 'checkbox';
-}) {
-  const theme = useTheme();
-  return (
-    <PressScale
-      accessibilityRole={role}
-      accessibilityState={{ checked: on }}
-      onPress={onPress}
-      depth={0.92}
-      style={[
-        styles.chip,
-        {
-          borderColor: on ? theme.accent : theme.border,
-          backgroundColor: on ? theme.accent : theme.background,
-        },
-      ]}
-    >
-      <ThemedText style={[styles.chipText, { color: on ? theme.onAccent : theme.text }]}>
-        {`${on && role === 'checkbox' ? '✓ ' : ''}${label}`}
-      </ThemedText>
-    </PressScale>
-  );
-}
-
-/** One choice among a few; tapping the chosen one again clears it. */
-function Chips<K extends string>({
-  options,
-  labels,
-  selected,
-  onPick,
-}: {
-  options: readonly K[];
-  labels: Record<K, string>;
-  selected: K | null;
-  onPick: (value: K | null) => void;
-}) {
-  return (
-    <View accessibilityRole="radiogroup" style={styles.chips}>
-      {options.map((option) => (
-        <Chip
-          key={option}
-          label={labels[option]}
-          on={selected === option}
-          onPress={() => onPick(selected === option ? null : option)}
-        />
-      ))}
-    </View>
-  );
-}
-
-function Stepper({
-  value,
-  less,
-  more,
-  onLess,
-  onMore,
-}: {
-  value: string;
-  less: string;
-  more: string;
-  onLess: () => void;
-  onMore: () => void;
-}) {
-  const theme = useTheme();
-  const round = [styles.round, { borderColor: theme.border, backgroundColor: theme.background }];
-  return (
-    <View style={styles.stepper}>
-      <PressScale
-        accessibilityRole="button"
-        accessibilityLabel={less}
-        onPress={onLess}
-        style={round}
-      >
-        <ThemedText style={styles.bold}>−</ThemedText>
-      </PressScale>
-      <ThemedText style={styles.stepValue}>{value}</ThemedText>
-      <PressScale
-        accessibilityRole="button"
-        accessibilityLabel={more}
-        onPress={onMore}
-        style={round}
-      >
-        <ThemedText style={styles.bold}>+</ThemedText>
-      </PressScale>
-    </View>
   );
 }
 

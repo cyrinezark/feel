@@ -1,0 +1,96 @@
+import { fireEvent, render as rtlRender, screen } from '@testing-library/react-native';
+import type { ReactElement } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import BodyRoute from '@/app/(tabs)/body';
+import { startsStore, symptomStore } from '@/features/cycle/data/cycle-store';
+import { languageStore } from '@/features/language/data/language-store';
+import { healthStore, profileStore } from '@/features/profile/data/profile-store';
+import { wakeStore } from '@/features/today/data/wake-store';
+
+const metrics = {
+  frame: { x: 0, y: 0, width: 390, height: 844 },
+  insets: { top: 47, left: 0, right: 0, bottom: 34 },
+};
+const render = (ui: ReactElement) =>
+  rtlRender(<SafeAreaProvider initialMetrics={metrics}>{ui}</SafeAreaProvider>);
+
+const mockSaved = new Map<string, string>();
+jest.mock('expo-sqlite/kv-store', () => ({
+  __esModule: true,
+  default: {
+    getItemAsync: async (key: string) => mockSaved.get(key) ?? null,
+    setItemAsync: async (key: string, value: string) => {
+      mockSaved.set(key, value);
+    },
+  },
+}));
+jest.mock('expo-router', () => ({ router: { navigate: jest.fn(), push: jest.fn() } }));
+
+const saved = (key: string): unknown => JSON.parse(mockSaved.get(key) ?? 'null');
+
+beforeEach(() => {
+  jest.useFakeTimers({ now: new Date(2026, 11, 16, 9, 0), doNotFake: ['queueMicrotask'] });
+  mockSaved.clear();
+  for (const store of [
+    languageStore,
+    profileStore,
+    healthStore,
+    startsStore,
+    symptomStore,
+    wakeStore,
+  ]) {
+    store.resetForTests();
+  }
+});
+
+afterEach(() => jest.useRealTimers());
+
+describe('Body › Cycle (spec 008)', () => {
+  it('asks the two answers first, then shows the day', async () => {
+    await render(<BodyRoute />);
+    expect(await screen.findByText('Set up your cycle')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Yes'));
+    await fireEvent.changeText(screen.getByLabelText('Last period started'), '27-11-2026');
+    await fireEvent.press(screen.getByText('Save'));
+
+    expect(await screen.findByText('Day 20')).toBeTruthy();
+    expect(screen.getByText('Period in about 9 days')).toBeTruthy();
+    expect(saved('profile.health.v1')).toMatchObject({ cycle: 'yes', lastPeriod: '2026-11-27' });
+  });
+
+  it('logs a period start, learns the length, and can take it back', async () => {
+    mockSaved.set(
+      'profile.health.v1',
+      '{"cycle":"yes","cycleLength":28,"lastPeriod":"2026-11-17"}',
+    );
+    await render(<BodyRoute />);
+    expect(await screen.findByText('Day 30')).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('My period started today'));
+    expect(await screen.findByText('Day 1')).toBeTruthy();
+    expect(screen.getByText(/Learned from your cycles: 29 days/)).toBeTruthy();
+    expect(saved('cycle.starts.v1')).toEqual(['2026-11-17', '2026-12-16']);
+
+    await fireEvent.press(screen.getByText('Started today ✓ (tap to undo)'));
+    expect(await screen.findByText('Day 30')).toBeTruthy();
+  });
+
+  it("notes today's symptoms on the phone", async () => {
+    mockSaved.set(
+      'profile.health.v1',
+      '{"cycle":"yes","cycleLength":28,"lastPeriod":"2026-11-27"}',
+    );
+    await render(<BodyRoute />);
+    await fireEvent.press(await screen.findByRole('checkbox', { name: /Cramps/ }));
+    expect(saved('cycle.symptoms.v1')).toEqual({ '2026-12-16': ['cramps'] });
+  });
+
+  it('shows tonight in the Sleep section', async () => {
+    await render(<BodyRoute />);
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Sleep' }));
+    expect(await screen.findByText('Tonight')).toBeTruthy();
+    expect(screen.getByText('07:00')).toBeTruthy();
+    expect(screen.getByText('23:00')).toBeTruthy();
+  });
+});

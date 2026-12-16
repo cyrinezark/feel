@@ -107,3 +107,15 @@ export function daysBetween(a: IsoDate, b: IsoDate): number {
   const toUtc = (d: IsoDate) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
   return Math.round((toUtc(b) - toUtc(a)) / 86_400_000);
 }
+
+/** The date a number of days later (or earlier, when negative). */
+export function addDays(date: IsoDate, days: number): IsoDate {
+  const d = new Date(Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10) + days));
+  return d.toISOString().slice(0, 10);
+}
+
+/** Day of the week, Monday = 0 … Sunday = 6. */
+export function weekdayOf(date: IsoDate): number {
+  const d = new Date(Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10)));
+  return (d.getUTCDay() + 6) % 7;
+}

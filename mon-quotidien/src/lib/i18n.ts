@@ -72,6 +72,7 @@ export interface Strings {
     cycle: {
       day: string;
       title: string;
+      whole: string;
       setUpText: string;
       action: string;
       phases: [string, string, string, string];
@@ -263,6 +264,51 @@ export interface Strings {
     taken: (done: number, total: number) => string;
   };
   greetingWithName: (greeting: string, name: string) => string;
+  body: {
+    title: string;
+    sections: { cycle: string; sleep: string; gym: string };
+    sectionsLabel: string;
+  };
+  cycle: {
+    day: (n: number) => string;
+    phases: Record<'period' | 'follicular' | 'ovulation' | 'luteal', string>;
+    untilPeriod: (days: number) => string;
+    late: string;
+    started: string;
+    startedToday: string;
+    usual: (days: number) => string;
+    learned: (days: number) => string;
+    phaseTitle: (phase: string) => string;
+    mayFeel: string;
+    eat: string;
+    move: string;
+    advice: Record<
+      'period' | 'follicular' | 'ovulation' | 'luteal',
+      { feel: string; eat: string; move: string }
+    >;
+    adviceNote: string;
+    todayTitle: (date: string) => string;
+    symptoms: Record<
+      'cramps' | 'headache' | 'tired' | 'bloated' | 'lowMood' | 'spotting' | 'acne' | 'cravings',
+      string
+    >;
+    pastTitle: string;
+    pastEmpty: string;
+    setUpTitle: string;
+    setUpText: string;
+    save: string;
+    edit: string;
+    wheelLabel: (day: number, phase: string, until: string) => string;
+  };
+  sleep: {
+    title: string;
+    bedBy: string;
+    windDown: string;
+    wake: string;
+    fromToday: string;
+    fromUsual: string;
+    comingSoon: string;
+  };
 }
 
 const en: Strings = {
@@ -366,6 +412,7 @@ const en: Strings = {
     cycle: {
       day: 'Day',
       title: 'Your cycle',
+      whole: 'Whole cycle',
       setUpText:
         'Only if you have one: tell Feel when your last period started to see your phases.',
       action: 'Set up the cycle',
@@ -616,6 +663,85 @@ const en: Strings = {
     taken: (done, total) => `${done} of ${total}`,
   },
   greetingWithName: (greeting, name) => `${greeting}, ${name}`,
+  body: {
+    title: 'Body',
+    sections: { cycle: 'Cycle', sleep: 'Sleep', gym: 'Gym' },
+    sectionsLabel: 'Sections of Body',
+  },
+  cycle: {
+    day: (n) => `Day ${n}`,
+    phases: {
+      period: 'Period',
+      follicular: 'Follicular',
+      ovulation: 'Ovulation',
+      luteal: 'Luteal',
+    },
+    untilPeriod: (days) =>
+      days === 0
+        ? 'Period expected today'
+        : days === 1
+          ? 'Period in about 1 day'
+          : `Period in about ${days} days`,
+    late: 'Later than usual. That happens: tap below when it starts.',
+    started: 'My period started today',
+    startedToday: 'Started today ✓ (tap to undo)',
+    usual: (days) => `Usual length ${days} days.`,
+    learned: (days) => `Learned from your cycles: ${days} days.`,
+    phaseTitle: (phase) => `${phase} phase`,
+    mayFeel: 'You may feel',
+    eat: 'Eat more',
+    move: 'Move',
+    advice: {
+      period: {
+        feel: 'tired, crampy, wanting to stay in.',
+        eat: 'iron (lentils, spinach, red meat if you eat it), warm meals, water.',
+        move: 'gentle walks, stretching, rest without guilt.',
+      },
+      follicular: {
+        feel: 'more energy and a lighter mood as the days go on.',
+        eat: 'protein and fresh food to build on the energy.',
+        move: 'a good time for harder sessions and trying new things.',
+      },
+      ovulation: {
+        feel: 'social and strong; some feel a small pain on one side.',
+        eat: 'fibre and colourful vegetables.',
+        move: 'strength and intense sessions feel easier.',
+      },
+      luteal: {
+        feel: 'slower, more sensitive, hungrier near the end.',
+        eat: 'complex carbs, magnesium (nuts, dark chocolate), regular meals.',
+        move: 'keep the weights, rest a little longer between sets.',
+      },
+    },
+    adviceNote: 'Everyone is different: this is a guide, not a rule.',
+    todayTitle: (date) => `Today, ${date}`,
+    symptoms: {
+      cramps: 'Cramps',
+      headache: 'Headache',
+      tired: 'Tired',
+      bloated: 'Bloated',
+      lowMood: 'Low mood',
+      spotting: 'Spotting',
+      acne: 'Acne',
+      cravings: 'Cravings',
+    },
+    pastTitle: 'Past cycles',
+    pastEmpty: 'Your cycles appear here once you log when your period starts.',
+    setUpTitle: 'Set up your cycle',
+    setUpText: 'Only if you have one. Two answers, and Feel shows where you are each day.',
+    save: 'Save',
+    edit: 'Edit',
+    wheelLabel: (day, phase, until) => `Cycle day ${day}, ${phase} phase. ${until}.`,
+  },
+  sleep: {
+    title: 'Tonight',
+    bedBy: 'Bed by',
+    windDown: 'Wind down from',
+    wake: 'Up at',
+    fromToday: 'From when you got up today.',
+    fromUsual: 'From your usual wake-up. Tap "I\'m up" on Today to plan from the real time.',
+    comingSoon: 'Night notes and Apple Health are coming next.',
+  },
 };
 
 const fr: Strings = {
@@ -719,6 +845,7 @@ const fr: Strings = {
     cycle: {
       day: 'Jour',
       title: 'Ton cycle',
+      whole: 'Tout le cycle',
       setUpText:
         'Seulement si tu en as un : indique le début de tes dernières règles pour voir tes phases.',
       action: 'Configurer le cycle',
@@ -976,6 +1103,86 @@ const fr: Strings = {
     taken: (done, total) => `${done} sur ${total}`,
   },
   greetingWithName: (greeting, name) => `${greeting}, ${name}`,
+  body: {
+    title: 'Corps',
+    sections: { cycle: 'Cycle', sleep: 'Sommeil', gym: 'Sport' },
+    sectionsLabel: 'Parties de Corps',
+  },
+  cycle: {
+    day: (n) => `Jour ${n}`,
+    phases: {
+      period: 'Règles',
+      follicular: 'Folliculaire',
+      ovulation: 'Ovulation',
+      luteal: 'Lutéale',
+    },
+    untilPeriod: (days) =>
+      days === 0
+        ? 'Règles prévues aujourd’hui'
+        : days === 1
+          ? 'Règles dans environ 1 jour'
+          : `Règles dans environ ${days} jours`,
+    late: 'Plus tard que d’habitude. Ça arrive : touche ci-dessous quand elles commencent.',
+    started: 'Mes règles ont commencé aujourd’hui',
+    startedToday: 'Commencées aujourd’hui ✓ (toucher pour annuler)',
+    usual: (days) => `Durée habituelle ${days} jours.`,
+    learned: (days) => `Apprise de tes cycles : ${days} jours.`,
+    phaseTitle: (phase) => `Phase ${phase.toLowerCase()}`,
+    mayFeel: 'Ce que tu peux ressentir',
+    eat: 'Mange plus de',
+    move: 'Bouge',
+    advice: {
+      period: {
+        feel: 'de la fatigue, des crampes, l’envie de rester chez toi.',
+        eat: 'fer (lentilles, épinards, viande rouge si tu en manges), repas chauds, eau.',
+        move: 'marche douce, étirements, repos sans culpabilité.',
+      },
+      follicular: {
+        feel: 'plus d’énergie et une humeur plus légère au fil des jours.',
+        eat: 'protéines et produits frais pour suivre l’énergie.',
+        move: 'un bon moment pour des séances plus dures et essayer des choses.',
+      },
+      ovulation: {
+        feel: 'envie de voir du monde, beaucoup d’énergie ; parfois une petite douleur d’un côté.',
+        eat: 'fibres et légumes de toutes les couleurs.',
+        move: 'la force et les séances intenses passent mieux.',
+      },
+      luteal: {
+        feel: 'moins d’énergie, plus de sensibilité, plus de faim vers la fin.',
+        eat: 'glucides complexes, magnésium (noix, chocolat noir), repas réguliers.',
+        move: 'garde les charges, repose-toi un peu plus entre les séries.',
+      },
+    },
+    adviceNote: 'Chaque corps est différent : c’est un repère, pas une règle.',
+    todayTitle: (date) => `Aujourd’hui, ${date}`,
+    symptoms: {
+      cramps: 'Crampes',
+      headache: 'Mal de tête',
+      tired: 'Fatigue',
+      bloated: 'Ballonnements',
+      lowMood: 'Moral bas',
+      spotting: 'Saignements légers',
+      acne: 'Acné',
+      cravings: 'Envies',
+    },
+    pastTitle: 'Cycles passés',
+    pastEmpty: 'Tes cycles s’affichent ici quand tu notes le début de tes règles.',
+    setUpTitle: 'Configurer ton cycle',
+    setUpText: 'Seulement si tu en as un. Deux réponses, et Feel montre où tu en es chaque jour.',
+    save: 'Enregistrer',
+    edit: 'Modifier',
+    wheelLabel: (day, phase, until) => `Jour ${day} du cycle, phase ${phase}. ${until}.`,
+  },
+  sleep: {
+    title: 'Ce soir',
+    bedBy: 'Au lit à',
+    windDown: 'Ralentir dès',
+    wake: 'Debout à',
+    fromToday: 'Calculé depuis ton lever aujourd’hui.',
+    fromUsual:
+      'Calculé depuis ton réveil habituel. Touche « Je suis debout » dans Aujourd’hui pour l’heure réelle.',
+    comingSoon: 'Les notes de nuit et Apple Health arrivent ensuite.',
+  },
 };
 
 const STRINGS: Record<Lang, Strings> = { en, fr };

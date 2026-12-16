@@ -15,7 +15,7 @@ copy `specs/TEMPLATE.md` to start one. Order agreed with Cyrine on 15-12-2026; i
 | 005  | Calendars: read Apple and Google calendars on the phone for work hours                                   | calendar   | Idea        |
 | 006  | Medication: list, schedule, "taken" check on Today, gentle reminders                                     | meds       | In progress |
 | 007  | Emotions: log anxiety, crises, crying, conflicts; emotion cards; DBT skills; crisis help                 | emotions   | Idea        |
-| 008  | Cycle: whole-cycle view, length set once, daily symptoms, patterns worth a doctor's look                 | cycle      | Idea        |
+| 008  | [Cycle](specs/008-cycle.md): whole-cycle view, length learned, daily symptoms                            | cycle      | Done        |
 | 009  | Food: daily macros on Today, "what to eat next", pantry → grocery lists, several lists                   | food       | Idea        |
 | 010  | Receipt scan: photo of the receipt fills the grocery spend and pantry                                    | food       | Idea        |
 | 011  | Gym: sessions, exercises (sets, reps, weight), calendar, progress, workout dashboard                     | gym        | Idea        |
