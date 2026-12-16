@@ -109,6 +109,6 @@ describe('Today on a computer (spec 031)', () => {
   it('opens "Something happened?" in Mind', async () => {
     await render(<TodayDesk />);
     await fireEvent.press(await screen.findByText('Something happened?'));
-    expect(mockNavigate).toHaveBeenCalledWith('/mind');
+    expect(mockNavigate).toHaveBeenCalledWith('/mind?log=1');
   });
 });

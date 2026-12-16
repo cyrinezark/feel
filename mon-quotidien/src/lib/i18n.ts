@@ -289,6 +289,64 @@ export interface Strings {
     scanLater: string;
     mealIdeas: { name: string; needs: string[][]; protein: number; minutes: number }[];
   };
+  mind: {
+    title: string;
+    subtitle: (count: number) => string;
+    helpLine: string;
+    helpTitle: string;
+    help3114: string;
+    help112: string;
+    notTherapy: string;
+    logMoment: string;
+    whatKind: string;
+    howStrong: string;
+    level: (n: number) => string;
+    lighter: string;
+    stronger: string;
+    note: string;
+    notePlaceholder: string;
+    save: string;
+    cancel: string;
+    kinds: Record<
+      'anxiety' | 'crisis' | 'crying' | 'conflict' | 'anger' | 'empty' | 'overwhelm' | 'good',
+      string
+    >;
+    tryNow: string;
+    didItHelp: string;
+    helped: string;
+    today: string;
+    nothingToday: string;
+    yesterday: (count: number, strongest: number) => string;
+    week: string;
+    weekHint: string;
+    helpedMost: string;
+    helpedNone: string;
+    times: (n: number) => string;
+    talkCard: string;
+    remove: string;
+    tabs: { moments: string; skills: string; calm: string };
+    skills: Record<
+      | 'tipp'
+      | 'stop'
+      | 'breathing'
+      | 'selfSoothe'
+      | 'opposite'
+      | 'accepts'
+      | 'checkFacts'
+      | 'dearMan'
+      | 'radical'
+      | 'wiseMind',
+      { name: string; short: string; steps: string[] }
+    >;
+    breatheIn: string;
+    breatheOut: string;
+    breathing: string;
+    start: string;
+    stop: string;
+    bubbles: string;
+    newSheet: string;
+    popped: (n: number) => string;
+  };
   me: { title: string; subtitle: string };
   reminder: {
     title: string;
@@ -1019,6 +1077,171 @@ const en: Strings = {
         minutes: 10,
       },
     ],
+  },
+  mind: {
+    title: 'Mind',
+    subtitle: (count) =>
+      count === 0
+        ? 'Nothing logged today'
+        : count === 1
+          ? '1 moment today'
+          : `${count} moments today`,
+    helpLine: 'Need to talk now? 3114 · free, 24/7',
+    helpTitle: 'You are not alone with this',
+    help3114: 'Call 3114 — suicide prevention, free, 24/7',
+    help112: 'Call 112 — emergency',
+    notTherapy: 'Feel offers general tools, not care. In danger, call 112.',
+    logMoment: 'Log a moment',
+    whatKind: 'What is it?',
+    howStrong: 'How strong?',
+    level: (n) => `${n}/10`,
+    lighter: 'Lighter',
+    stronger: 'Stronger',
+    note: 'What happened (optional)',
+    notePlaceholder: 'A few words are enough',
+    save: 'Save',
+    cancel: 'Cancel',
+    kinds: {
+      anxiety: 'Anxiety',
+      crisis: 'Crisis',
+      crying: 'Crying',
+      conflict: 'Conflict',
+      anger: 'Anger',
+      empty: 'Emptiness',
+      overwhelm: 'Overwhelmed',
+      good: 'Good moment',
+    },
+    tryNow: 'Try now',
+    didItHelp: 'What helped? (tap)',
+    helped: 'helped',
+    today: 'Today',
+    nothingToday: 'Nothing logged. That is fine too.',
+    yesterday: (count, strongest) =>
+      `Yesterday · ${count} ${count === 1 ? 'moment' : 'moments'} · strongest ${strongest}/10`,
+    week: 'The last 7 days',
+    weekHint: 'Strongest hard moment of each day.',
+    helpedMost: 'What helps you',
+    helpedNone: 'Tap what helped after a moment, and it will show here.',
+    times: (n) => (n === 1 ? 'once' : `${n} times`),
+    talkCard:
+      'Several hard days in a row. It may help to talk with someone you trust, a doctor or a therapist.',
+    remove: 'Remove',
+    tabs: { moments: 'Moments', skills: 'Skills', calm: 'Calm' },
+    skills: {
+      tipp: {
+        name: 'TIPP',
+        short: 'Bring the body down fast when the emotion is very strong.',
+        steps: [
+          'Temperature: cold water on your face for 30 seconds, or hold something cold.',
+          'Intense movement: a few minutes of fast walking or jumping.',
+          'Paced breathing: breathe out longer than you breathe in.',
+          'Paired relaxation: tense a muscle as you breathe in, let go as you breathe out.',
+        ],
+      },
+      stop: {
+        name: 'STOP',
+        short: 'Pause before acting on an urge.',
+        steps: [
+          'Stop: freeze for a moment.',
+          'Take a step back: breathe.',
+          'Observe: what is happening, inside and around you?',
+          'Proceed mindfully: what would help, right now?',
+        ],
+      },
+      breathing: {
+        name: 'Paced breathing',
+        short: 'In for 4, out for 6, for two minutes.',
+        steps: [
+          'Breathe in through the nose for 4.',
+          'Breathe out slowly for 6.',
+          'Keep going for about two minutes.',
+        ],
+      },
+      selfSoothe: {
+        name: 'Self-soothe',
+        short: 'Be gentle with yourself through the five senses.',
+        steps: [
+          'See: something calm or pretty.',
+          'Hear: music or a sound you like.',
+          'Smell: a soft scent.',
+          'Taste: something warm.',
+          'Touch: a blanket, a shower, a pet.',
+        ],
+      },
+      opposite: {
+        name: 'Opposite action',
+        short: 'When the emotion does not fit the facts, do the opposite of its urge.',
+        steps: [
+          'Name the emotion and its urge (hide, attack, stay in bed…).',
+          'Does it fit the facts? If not:',
+          'Do the opposite, all the way: reach out, be kind, get up.',
+        ],
+      },
+      accepts: {
+        name: 'ACCEPTS',
+        short: 'Get through the moment without making it worse.',
+        steps: [
+          'Activities: do something that takes attention.',
+          'Contributing: help someone.',
+          'Comparisons: remember a time you got through.',
+          'Emotions: watch something that brings another feeling.',
+          'Pushing away: put it aside for now.',
+          'Thoughts: count, name colours, a puzzle.',
+          'Sensations: ice, a strong taste, a shower.',
+        ],
+      },
+      checkFacts: {
+        name: 'Check the facts',
+        short: 'See if the emotion fits what really happened.',
+        steps: [
+          'What exactly happened?',
+          'What am I adding (guesses, meanings)?',
+          'Is there a threat? How likely, how bad?',
+          'Does the emotion and its strength fit the facts?',
+        ],
+      },
+      dearMan: {
+        name: 'DEAR MAN',
+        short: 'Ask for what you need, calmly.',
+        steps: [
+          'Describe the facts.',
+          'Express how you feel.',
+          'Assert what you want, clearly.',
+          'Reinforce: why it helps them too.',
+          'Mindful: stay on your point.',
+          'Appear confident.',
+          'Negotiate: be open to another way.',
+        ],
+      },
+      radical: {
+        name: 'Radical acceptance',
+        short: 'Stop fighting what cannot be changed right now.',
+        steps: [
+          'Notice the fight with reality ("it should not be").',
+          'Remind yourself: this is how it is, right now.',
+          'Breathe, open your hands, soften your face.',
+          'Accepting is not agreeing.',
+        ],
+      },
+      wiseMind: {
+        name: 'Wise mind',
+        short: 'Find the place where feeling and reason meet.',
+        steps: [
+          'Breathe in and out slowly a few times.',
+          'Notice the emotion, and the facts.',
+          'Ask inside: what does wise mind say?',
+          'Wait for the answer, without pushing.',
+        ],
+      },
+    },
+    breatheIn: 'Breathe in',
+    breatheOut: 'Breathe out',
+    breathing: 'Breathing',
+    start: 'Start',
+    stop: 'Stop',
+    bubbles: 'Bubble wrap',
+    newSheet: 'New sheet',
+    popped: (n) => `${n} popped`,
   },
   me: { title: 'Me', subtitle: 'Your settings. Everything here can be turned off.' },
   reminder: {
@@ -1858,6 +2081,171 @@ const fr: Strings = {
         minutes: 10,
       },
     ],
+  },
+  mind: {
+    title: 'Esprit',
+    subtitle: (count) =>
+      count === 0
+        ? 'Rien de noté aujourd’hui'
+        : count === 1
+          ? '1 moment aujourd’hui'
+          : `${count} moments aujourd’hui`,
+    helpLine: 'Besoin de parler maintenant ? 3114 · gratuit, 24 h/24',
+    helpTitle: 'Tu n’as pas à traverser ça sans aide',
+    help3114: 'Appeler le 3114 — prévention du suicide, gratuit, 24 h/24',
+    help112: 'Appeler le 112 — urgences',
+    notTherapy: 'Feel propose des outils généraux, pas des soins. En danger, appelle le 112.',
+    logMoment: 'Noter un moment',
+    whatKind: 'C’est quoi ?',
+    howStrong: 'Quelle intensité ?',
+    level: (n) => `${n}/10`,
+    lighter: 'Plus léger',
+    stronger: 'Plus fort',
+    note: 'Ce qui s’est passé (facultatif)',
+    notePlaceholder: 'Quelques mots suffisent',
+    save: 'Enregistrer',
+    cancel: 'Annuler',
+    kinds: {
+      anxiety: 'Anxiété',
+      crisis: 'Crise',
+      crying: 'Pleurs',
+      conflict: 'Conflit',
+      anger: 'Colère',
+      empty: 'Vide',
+      overwhelm: 'Débordement',
+      good: 'Bon moment',
+    },
+    tryNow: 'À essayer maintenant',
+    didItHelp: 'Ce qui a aidé ? (touche)',
+    helped: 'a aidé',
+    today: 'Aujourd’hui',
+    nothingToday: 'Rien de noté. C’est bien aussi.',
+    yesterday: (count, strongest) =>
+      `Hier · ${count} moment${count === 1 ? '' : 's'} · le plus fort ${strongest}/10`,
+    week: 'Les 7 derniers jours',
+    weekHint: 'Le moment difficile le plus fort de chaque jour.',
+    helpedMost: 'Ce qui t’aide',
+    helpedNone: 'Touche ce qui a aidé après un moment, et ça apparaîtra ici.',
+    times: (n) => (n === 1 ? 'une fois' : `${n} fois`),
+    talkCard:
+      'Plusieurs jours difficiles d’affilée. En parler à une personne de confiance, à ton médecin ou à un thérapeute peut aider.',
+    remove: 'Retirer',
+    tabs: { moments: 'Moments', skills: 'Compétences', calm: 'Apaiser' },
+    skills: {
+      tipp: {
+        name: 'TIPP',
+        short: 'Faire redescendre le corps vite quand l’émotion est très forte.',
+        steps: [
+          'Température : de l’eau froide sur le visage 30 secondes, ou tenir quelque chose de froid.',
+          'Mouvement intense : quelques minutes de marche rapide ou de sauts.',
+          'Respiration rythmée : expirer plus longtemps qu’inspirer.',
+          'Relaxation : contracter un muscle en inspirant, relâcher en expirant.',
+        ],
+      },
+      stop: {
+        name: 'STOP',
+        short: 'Faire une pause avant d’agir sur une impulsion.',
+        steps: [
+          'Stop : se figer un instant.',
+          'Prendre du recul : respirer.',
+          'Observer : que se passe-t-il, dedans et autour ?',
+          'Poursuivre en conscience : qu’est-ce qui aiderait, là maintenant ?',
+        ],
+      },
+      breathing: {
+        name: 'Respiration rythmée',
+        short: 'Inspirer sur 4, expirer sur 6, pendant deux minutes.',
+        steps: [
+          'Inspirer par le nez sur 4.',
+          'Expirer lentement sur 6.',
+          'Continuer environ deux minutes.',
+        ],
+      },
+      selfSoothe: {
+        name: 'Se réconforter',
+        short: 'Être doux avec soi par les cinq sens.',
+        steps: [
+          'Voir : quelque chose de calme ou de beau.',
+          'Entendre : une musique ou un son aimé.',
+          'Sentir : une odeur douce.',
+          'Goûter : quelque chose de chaud.',
+          'Toucher : une couverture, une douche, un animal.',
+        ],
+      },
+      opposite: {
+        name: 'Action opposée',
+        short: 'Quand l’émotion ne colle pas aux faits, faire l’inverse de son envie.',
+        steps: [
+          'Nommer l’émotion et son envie (se cacher, attaquer, rester au lit…).',
+          'Colle-t-elle aux faits ? Sinon :',
+          'Faire l’inverse, à fond : aller vers les autres, être doux, se lever.',
+        ],
+      },
+      accepts: {
+        name: 'ACCEPTS',
+        short: 'Traverser le moment sans l’aggraver.',
+        steps: [
+          'Activités : faire quelque chose qui occupe l’attention.',
+          'Contribuer : aider quelqu’un.',
+          'Comparer : se rappeler une fois où on s’en est sorti.',
+          'Émotions : regarder quelque chose qui apporte un autre ressenti.',
+          'Mettre de côté : pour l’instant.',
+          'Pensées : compter, nommer des couleurs, un casse-tête.',
+          'Sensations : glaçon, goût fort, douche.',
+        ],
+      },
+      checkFacts: {
+        name: 'Vérifier les faits',
+        short: 'Voir si l’émotion correspond à ce qui s’est vraiment passé.',
+        steps: [
+          'Que s’est-il passé exactement ?',
+          'Qu’est-ce que j’ajoute (suppositions, interprétations) ?',
+          'Y a-t-il une menace ? Probable ? Grave ?',
+          'L’émotion et son intensité collent-elles aux faits ?',
+        ],
+      },
+      dearMan: {
+        name: 'DEAR MAN',
+        short: 'Demander ce dont tu as besoin, calmement.',
+        steps: [
+          'Décrire les faits.',
+          'Exprimer ce que tu ressens.',
+          'Affirmer ce que tu veux, clairement.',
+          'Renforcer : en quoi ça aide l’autre aussi.',
+          'Rester sur ton point.',
+          'Parler avec assurance.',
+          'Négocier : accepter d’autres solutions.',
+        ],
+      },
+      radical: {
+        name: 'Acceptation radicale',
+        short: 'Arrêter de lutter contre ce qui ne peut pas changer maintenant.',
+        steps: [
+          'Remarquer la lutte avec la réalité (« ça ne devrait pas être »).',
+          'Se rappeler : c’est comme ça, maintenant.',
+          'Respirer, ouvrir les mains, détendre le visage.',
+          'Accepter n’est pas approuver.',
+        ],
+      },
+      wiseMind: {
+        name: 'Esprit sage',
+        short: 'Trouver l’endroit où ressenti et raison se rejoignent.',
+        steps: [
+          'Respirer lentement quelques fois.',
+          'Remarquer l’émotion, et les faits.',
+          'Demander à l’intérieur : que dit l’esprit sage ?',
+          'Attendre la réponse, sans forcer.',
+        ],
+      },
+    },
+    breatheIn: 'Inspire',
+    breatheOut: 'Expire',
+    breathing: 'Respiration',
+    start: 'Commencer',
+    stop: 'Arrêter',
+    bubbles: 'Papier bulle',
+    newSheet: 'Nouvelle feuille',
+    popped: (n) => `${n} éclatée${n === 1 ? '' : 's'}`,
   },
   me: { title: 'Moi', subtitle: 'Tes réglages. Tout peut être désactivé.' },
   reminder: {

@@ -14,7 +14,7 @@ copy `specs/TEMPLATE.md` to start one. Order agreed with Cyrine on 15-12-2026; i
 | 004  | Sleep plan from wake time + work hours (bedtime, wind-down)                                                   | sleep      | Idea        |
 | 005  | Calendars: read Apple and Google calendars on the phone for work hours                                        | calendar   | Idea        |
 | 006  | Medication: list, schedule, "taken" check on Today, gentle reminders                                          | meds       | In progress |
-| 007  | Emotions: log anxiety, crises, crying, conflicts; emotion cards; DBT skills; crisis help                      | emotions   | Idea        |
+| 007  | Emotions: log anxiety, crises, crying, conflicts; emotion cards; DBT skills; crisis help                      | emotions   | Done        |
 | 008  | [Cycle](specs/008-cycle.md): whole-cycle view, length learned, daily symptoms                                 | cycle      | Done        |
 | 009  | Food: daily macros on Today, "what to eat next", pantry → grocery lists, several lists                        | food       | Done        |
 | 010  | Receipt scan: photo of the receipt fills the grocery spend and pantry                                         | food       | Idea        |

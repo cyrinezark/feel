@@ -88,7 +88,7 @@ export function TodayDesk() {
         </View>
         <PressScale
           accessibilityRole="link"
-          onPress={() => router.navigate('/mind')}
+          onPress={() => router.navigate('/mind?log=1')}
           style={[styles.primary, { backgroundColor: theme.accent }]}
         >
           <Icon name="plus" size={18} color={theme.onAccent} />
