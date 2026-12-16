@@ -19,7 +19,9 @@ import { useTabBarInset, useWide } from '@/hooks/use-layout';
 import { useStrings } from '@/features/language/ui/use-strings';
 import { useTheme } from '@/hooks/use-theme';
 
-import { TODAY_PARTS, type TodayPart } from '../domain';
+import { useProfile } from '@/features/profile/ui/use-profile';
+
+import { visibleParts, type TodayPart } from '../domain';
 import { Backdrop } from './backdrop';
 import { CyclePart } from './cycle-part';
 import { FoodPart } from './food-part';
@@ -48,12 +50,16 @@ export function TodayScreen() {
   const now = useNow();
   const mood = useMood();
   const { wake, start, loaded } = useWake();
+  const { profile, on } = useProfile();
+  const parts = visibleParts(on);
+  const partsKey = parts.join(',');
+  const index = (part: TodayPart) => Math.max(0, parts.indexOf(part));
 
   // The pager's own width (narrower than the window next to the computer sidebar).
   const [width, setWidth] = useState(window.width);
   const pager = useAnimatedRef<Animated.ScrollView>();
-  const progress = useSharedValue(TODAY_PARTS.indexOf(start));
-  const [current, setCurrent] = useState(TODAY_PARTS.indexOf(start));
+  const progress = useSharedValue(index(start));
+  const [current, setCurrent] = useState(index(start));
   const opened = useRef(false);
 
   const goTo = useCallback(
@@ -69,9 +75,19 @@ export function TodayScreen() {
   useEffect(() => {
     if (!loaded || opened.current) return;
     opened.current = true;
-    const index = TODAY_PARTS.indexOf(start);
-    requestAnimationFrame(() => goTo(index, false));
+    const first = Math.max(0, parts.indexOf(start));
+    requestAnimationFrame(() => goTo(first, false));
+    // Only once, when the wake time is first read.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [goTo, loaded, start]);
+
+  // Parts turned on or off: go back to the first part rather than land between two.
+  const shownKey = useRef(partsKey);
+  useEffect(() => {
+    if (shownKey.current === partsKey) return;
+    shownKey.current = partsKey;
+    goTo(0, false);
+  }, [goTo, partsKey]);
 
   // Keep the same part in view when the window is resized.
   useEffect(() => {
@@ -90,17 +106,35 @@ export function TodayScreen() {
     },
   );
 
-  const open = (part: TodayPart) => goTo(TODAY_PARTS.indexOf(part), true);
+  const open = (part: TodayPart) => goTo(index(part), true);
   const room = Math.min(width, 560) - Spacing.four * 2;
 
   const partFor = (part: TodayPart, active: boolean): ReactNode => {
     switch (part) {
       case 'overview':
-        return <OverviewPart wake={wake} mood={mood} active={active} width={room} onOpen={open} />;
+        return (
+          <OverviewPart
+            wake={wake}
+            mood={mood}
+            name={profile.name}
+            parts={parts}
+            active={active}
+            width={room}
+            onOpen={open}
+          />
+        );
       case 'hello':
-        return <HelloPart now={now} wake={wake} active={active} />;
+        return (
+          <HelloPart
+            now={now}
+            wake={wake}
+            usualWake={profile.wake}
+            name={profile.name}
+            active={active}
+          />
+        );
       case 'mood':
-        return <MoodPart active={active} />;
+        return <MoodPart active={active} showMood={on('mind')} showMeds={on('meds')} />;
       case 'food':
         return <FoodPart active={active} />;
       case 'cycle':
@@ -119,7 +153,7 @@ export function TodayScreen() {
       style={[styles.screen, { backgroundColor: theme.background }]}
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
     >
-      <Backdrop progress={progress} width={width} />
+      <Backdrop key={partsKey} progress={progress} parts={parts} width={width} />
 
       <View style={[styles.header, { paddingTop: insets.top + Spacing.two }]}>
         {wide ? null : <MeButton />}
@@ -134,7 +168,7 @@ export function TodayScreen() {
         scrollEventThrottle={16}
         style={styles.pager}
       >
-        {TODAY_PARTS.map((part, i) => (
+        {parts.map((part, i) => (
           <ScrollView
             key={part}
             style={{ width }}
@@ -152,7 +186,8 @@ export function TodayScreen() {
 
       <View style={{ paddingBottom: insets.bottom + (wide ? Spacing.three : tabBarInset) }}>
         <PartWheel
-          parts={TODAY_PARTS}
+          key={partsKey}
+          parts={parts}
           labels={t.today.parts}
           label={t.today.partsLabel}
           current={current}

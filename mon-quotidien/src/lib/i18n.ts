@@ -168,6 +168,101 @@ export interface Strings {
     tooShort: string;
     badEmail: string;
   };
+  onboarding: {
+    step: (n: number, total: number) => string;
+    back: string;
+    start: string;
+    next: string;
+    finish: string;
+    skip: string;
+    openToday: string;
+    friend: string;
+    welcomeTitle: string;
+    welcomeText: string;
+    nameQ: string;
+    namePlaceholder: string;
+    aboutTitle: (name: string) => string;
+    aboutText: string;
+    gender: string;
+    genders: Record<
+      'woman' | 'man' | 'nonBinary' | 'transWoman' | 'transMan' | 'describe' | 'notSaid',
+      string
+    >;
+    describePlaceholder: string;
+    pronouns: string;
+    pronounOptions: Record<'she' | 'he' | 'they' | 'other' | 'name', string>;
+    bodyTitle: string;
+    cycleQ: string;
+    cycleOptions: Record<'yes' | 'irregular' | 'no' | 'notSaid', string>;
+    usualLength: string;
+    days: (n: number) => string;
+    shorter: string;
+    longer: string;
+    lastPeriod: string;
+    datePlaceholder: string;
+    badDate: string;
+    cycleNote: string;
+    hormonesTitle: string;
+    hormonesQ: string;
+    optional: string;
+    hormoneOptions: Record<'no' | 'testosterone' | 'oestrogen' | 'notSaid', string>;
+    adapt: Record<'testosterone' | 'oestrogen' | 'noCycle' | 'neutral' | 'default', string>;
+    daysTitle: string;
+    usualWake: string;
+    earlier: string;
+    later: string;
+    workDays: string;
+    dayNames: [string, string, string, string, string, string, string];
+    from: string;
+    to: string;
+    habitsTitle: string;
+    habitsText: string;
+    coffeeQ: string;
+    coffeeOptions: Record<'no' | 'some' | 'more', string>;
+    coffeeNoNote: string;
+    coffeeYesNote: string;
+    alcoholQ: string;
+    alcoholOptions: Record<'no' | 'some' | 'more', string>;
+    medsTitle: string;
+    medsQ: string;
+    yes: string;
+    no: string;
+    medsNote: string;
+    modulesTitle: string;
+    modulesText: string;
+    moduleNames: Record<
+      'sleep' | 'food' | 'cycle' | 'gym' | 'mind' | 'meds' | 'home' | 'money',
+      string
+    >;
+    mindTitle: string;
+    mindText: string;
+    mindOptions: Record<'adhd' | 'autism' | 'bpd' | 'anxiety' | 'depression' | 'addiction', string>;
+    lastTitle: string;
+    morning: string;
+    off: string;
+    lastText: string;
+    doneTitle: (name: string) => string;
+    summary: (parts: string, count: number, noCoffee: boolean, morning: string | null) => string;
+  };
+  profileCard: {
+    title: string;
+    name: string;
+    redo: string;
+    modulesTitle: string;
+    modulesText: string;
+  };
+  medsCard: {
+    title: string;
+    intro: string;
+    empty: string;
+    name: string;
+    namePlaceholder: string;
+    time: string;
+    add: string;
+    removed: (name: string) => string;
+    taken: (done: number, total: number) => string;
+  };
+  greetingWithName: (greeting: string, name: string) => string;
 }
 
 const en: Strings = {
@@ -376,6 +471,151 @@ const en: Strings = {
     tooShort: 'The password needs at least 8 characters.',
     badEmail: 'Check the email address.',
   },
+  onboarding: {
+    step: (n, total) => `${n} of ${total}`,
+    back: 'Back',
+    start: 'Start',
+    next: 'Next',
+    finish: 'Finish',
+    skip: 'Skip this',
+    openToday: 'Open Today',
+    friend: 'friend',
+    welcomeTitle: 'Welcome',
+    welcomeText:
+      'A few questions, two minutes. Skip anything you want: you can change every answer later.',
+    nameQ: 'What should we call you?',
+    namePlaceholder: 'First name or nickname',
+    aboutTitle: (name) => `About you, ${name}`,
+    aboutText: 'Used for the words we use and for health advice that fits you. Never shared.',
+    gender: 'Gender',
+    genders: {
+      woman: 'Woman',
+      man: 'Man',
+      nonBinary: 'Non-binary',
+      transWoman: 'Trans woman',
+      transMan: 'Trans man',
+      describe: 'Let me describe',
+      notSaid: 'Prefer not to say',
+    },
+    describePlaceholder: 'In your own words',
+    pronouns: 'Pronouns',
+    pronounOptions: {
+      she: 'she/her',
+      he: 'he/him',
+      they: 'they/them',
+      other: 'Other',
+      name: 'Just my name',
+    },
+    bodyTitle: 'Your body',
+    cycleQ: 'Do you have a menstrual cycle?',
+    cycleOptions: {
+      yes: 'Yes',
+      irregular: 'Not regularly',
+      no: 'No',
+      notSaid: 'Prefer not to say',
+    },
+    usualLength: 'Usual length',
+    days: (n) => `${n} days`,
+    shorter: 'Shorter',
+    longer: 'Longer',
+    lastPeriod: 'Last period started',
+    datePlaceholder: 'DD-MM-YYYY',
+    badDate: 'Type the date as DD-MM-YYYY.',
+    cycleNote: 'Set once. Feel learns your real length from what you log.',
+    hormonesTitle: 'Hormones',
+    hormonesQ: 'Hormone therapy',
+    optional: '(optional)',
+    hormoneOptions: {
+      no: 'No',
+      testosterone: 'Testosterone',
+      oestrogen: 'Oestrogen',
+      notSaid: 'Prefer not to say',
+    },
+    adapt: {
+      testosterone:
+        'Testosterone can make periods lighter or stop them. Cycle tracking becomes optional, and energy and gym advice follow your own logs instead of cycle phases.',
+      oestrogen:
+        'With oestrogen, Feel can track mood and energy patterns over your own rhythm, without assuming a period.',
+      noCycle:
+        'No cycle tracking. Energy, food and gym advice will use your sleep, mood and logs instead.',
+      neutral:
+        'Words stay neutral unless you choose otherwise. Body advice follows what you tell us, not a gender.',
+      default:
+        'Feel never guesses from gender. Cycle tracking, words and advice follow your answers here.',
+    },
+    daysTitle: 'Your days',
+    usualWake: 'Usual wake-up',
+    earlier: 'Earlier',
+    later: 'Later',
+    workDays: 'Work or study days',
+    dayNames: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    from: 'From',
+    to: 'To',
+    habitsTitle: 'Habits',
+    habitsText: "So advice fits your life, not someone else's.",
+    coffeeQ: 'Do you drink coffee?',
+    coffeeOptions: { no: 'No', some: 'Yes, 1–2 a day', more: 'Yes, more' },
+    coffeeNoNote: 'Got it: Feel will never talk about coffee.',
+    coffeeYesNote: 'Feel will suggest a last-cup time from your bedtime.',
+    alcoholQ: 'Alcohol?',
+    alcoholOptions: { no: 'No', some: 'Sometimes', more: 'Often' },
+    medsTitle: 'Meds & supplements',
+    medsQ: 'Do you take any every day?',
+    yes: 'Yes',
+    no: 'No',
+    medsNote: 'Add, change or remove them any time in Me.',
+    modulesTitle: 'What should Feel help with?',
+    modulesText: 'Parts that are off stay hidden. Change this any time in Me.',
+    moduleNames: {
+      sleep: 'Sleep',
+      food: 'Food',
+      cycle: 'Cycle',
+      gym: 'Gym',
+      mind: 'Mind',
+      meds: 'Meds',
+      home: 'Home',
+      money: 'Money',
+    },
+    mindTitle: 'Anything Mind should adapt to?',
+    mindText: 'Optional. Changes the words, cards and skills in Mind. Never shared.',
+    mindOptions: {
+      adhd: 'ADHD',
+      autism: 'Autism',
+      bpd: 'BPD',
+      anxiety: 'Anxiety',
+      depression: 'Depression',
+      addiction: 'Addiction',
+    },
+    lastTitle: 'Last thing',
+    morning: 'Morning notification',
+    off: 'Off',
+    lastText:
+      'Health answers stay on this phone. You can add up to 2 people later, and they only see what you choose.',
+    doneTitle: (name) => `You're set, ${name}`,
+    summary: (parts, count, noCoffee, morning) =>
+      `${count} parts on: ${parts}. ${noCoffee ? 'No coffee talk. ' : ''}${
+        morning === null ? 'No morning notification.' : `See you at ${morning}.`
+      }`,
+  },
+  profileCard: {
+    title: 'About you',
+    name: 'Name',
+    redo: 'Go through the first questions again',
+    modulesTitle: 'Parts of Feel',
+    modulesText: 'Parts that are off are hidden from Today and the bar.',
+  },
+  medsCard: {
+    title: 'Meds',
+    intro: 'Ticked off on Today. Kept on this phone only.',
+    empty: 'No meds yet.',
+    name: 'Name',
+    namePlaceholder: 'e.g. Vitamin D',
+    time: 'Time',
+    add: 'Add',
+    removed: (name) => `${name} removed`,
+    taken: (done, total) => `${done} of ${total}`,
+  },
+  greetingWithName: (greeting, name) => `${greeting}, ${name}`,
 };
 
 const fr: Strings = {
@@ -590,6 +830,152 @@ const fr: Strings = {
     tooShort: 'Le mot de passe doit faire au moins 8 caractères.',
     badEmail: 'Vérifie l’adresse e-mail.',
   },
+  onboarding: {
+    step: (n, total) => `${n} sur ${total}`,
+    back: 'Retour',
+    start: 'Commencer',
+    next: 'Suivant',
+    finish: 'Terminer',
+    skip: 'Passer',
+    openToday: "Ouvrir Aujourd'hui",
+    friend: 'toi',
+    welcomeTitle: 'Bienvenue',
+    welcomeText:
+      'Quelques questions, deux minutes. Passe ce que tu veux : chaque réponse se change plus tard.',
+    nameQ: 'Comment veux-tu qu’on t’appelle ?',
+    namePlaceholder: 'Prénom ou surnom',
+    aboutTitle: (name) => `À propos de toi, ${name}`,
+    aboutText:
+      'Sert aux mots qu’on utilise et à des conseils santé qui te correspondent. Jamais partagé.',
+    gender: 'Genre',
+    genders: {
+      woman: 'Femme',
+      man: 'Homme',
+      nonBinary: 'Non-binaire',
+      transWoman: 'Femme trans',
+      transMan: 'Homme trans',
+      describe: 'Je décris',
+      notSaid: 'Je préfère ne pas dire',
+    },
+    describePlaceholder: 'Avec tes mots',
+    pronouns: 'Pronoms',
+    pronounOptions: {
+      she: 'elle',
+      he: 'il',
+      they: 'iel',
+      other: 'Autre',
+      name: 'Juste mon prénom',
+    },
+    bodyTitle: 'Ton corps',
+    cycleQ: 'As-tu un cycle menstruel ?',
+    cycleOptions: {
+      yes: 'Oui',
+      irregular: 'Pas régulier',
+      no: 'Non',
+      notSaid: 'Je préfère ne pas dire',
+    },
+    usualLength: 'Durée habituelle',
+    days: (n) => `${n} jours`,
+    shorter: 'Plus court',
+    longer: 'Plus long',
+    lastPeriod: 'Début des dernières règles',
+    datePlaceholder: 'JJ-MM-AAAA',
+    badDate: 'Écris la date en JJ-MM-AAAA.',
+    cycleNote: 'Réglé une fois. Feel apprend ta vraie durée à partir de ce que tu notes.',
+    hormonesTitle: 'Hormones',
+    hormonesQ: 'Traitement hormonal',
+    optional: '(facultatif)',
+    hormoneOptions: {
+      no: 'Non',
+      testosterone: 'Testostérone',
+      oestrogen: 'Œstrogènes',
+      notSaid: 'Je préfère ne pas dire',
+    },
+    adapt: {
+      testosterone:
+        'La testostérone peut alléger ou arrêter les règles. Le suivi du cycle devient facultatif, et les conseils d’énergie et de sport suivent tes propres notes.',
+      oestrogen:
+        'Avec des œstrogènes, Feel peut suivre ton humeur et ton énergie sur ton propre rythme, sans supposer de règles.',
+      noCycle:
+        'Pas de suivi du cycle. Les conseils d’énergie, de repas et de sport utiliseront ton sommeil, ton humeur et tes notes.',
+      neutral:
+        'Les mots restent neutres sauf si tu choisis autrement. Les conseils suivent ce que tu dis, pas un genre.',
+      default:
+        'Feel ne devine jamais à partir du genre. Le suivi du cycle, les mots et les conseils suivent tes réponses ici.',
+    },
+    daysTitle: 'Tes journées',
+    usualWake: 'Réveil habituel',
+    earlier: 'Plus tôt',
+    later: 'Plus tard',
+    workDays: 'Jours de travail ou d’études',
+    dayNames: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
+    from: 'De',
+    to: 'À',
+    habitsTitle: 'Habitudes',
+    habitsText: 'Pour que les conseils collent à ta vie, pas à celle de quelqu’un d’autre.',
+    coffeeQ: 'Bois-tu du café ?',
+    coffeeOptions: { no: 'Non', some: 'Oui, 1 ou 2 par jour', more: 'Oui, plus' },
+    coffeeNoNote: 'Compris : Feel ne parlera jamais de café.',
+    coffeeYesNote: 'Feel proposera une heure de dernière tasse selon ton coucher.',
+    alcoholQ: 'Alcool ?',
+    alcoholOptions: { no: 'Non', some: 'Parfois', more: 'Souvent' },
+    medsTitle: 'Médicaments et compléments',
+    medsQ: 'En prends-tu tous les jours ?',
+    yes: 'Oui',
+    no: 'Non',
+    medsNote: 'Ajoute, change ou retire-les quand tu veux dans Moi.',
+    modulesTitle: 'Pour quoi Feel doit-il t’aider ?',
+    modulesText: 'Les parties désactivées restent cachées. Ça se change dans Moi.',
+    moduleNames: {
+      sleep: 'Sommeil',
+      food: 'Repas',
+      cycle: 'Cycle',
+      gym: 'Sport',
+      mind: 'Esprit',
+      meds: 'Médicaments',
+      home: 'Maison',
+      money: 'Argent',
+    },
+    mindTitle: 'Esprit doit-il s’adapter à quelque chose ?',
+    mindText: 'Facultatif. Change les mots, les cartes et les outils dans Esprit. Jamais partagé.',
+    mindOptions: {
+      adhd: 'TDAH',
+      autism: 'Autisme',
+      bpd: 'TPL (borderline)',
+      anxiety: 'Anxiété',
+      depression: 'Dépression',
+      addiction: 'Addiction',
+    },
+    lastTitle: 'Dernière chose',
+    morning: 'Notification du matin',
+    off: 'Non',
+    lastText:
+      'Les réponses santé restent sur ce téléphone. Tu pourras ajouter jusqu’à 2 personnes, et elles ne verront que ce que tu choisis.',
+    doneTitle: (name) => `C’est prêt, ${name}`,
+    summary: (parts, count, noCoffee, morning) =>
+      `${count} parties activées : ${parts}. ${noCoffee ? 'Pas de café. ' : ''}${
+        morning === null ? 'Pas de notification le matin.' : `À ${morning} demain matin.`
+      }`,
+  },
+  profileCard: {
+    title: 'À propos de toi',
+    name: 'Prénom',
+    redo: 'Refaire les premières questions',
+    modulesTitle: 'Parties de Feel',
+    modulesText: 'Les parties désactivées sont cachées d’Aujourd’hui et de la barre.',
+  },
+  medsCard: {
+    title: 'Médicaments',
+    intro: 'À cocher dans Aujourd’hui. Gardés sur ce téléphone seulement.',
+    empty: 'Pas encore de médicaments.',
+    name: 'Nom',
+    namePlaceholder: 'ex. Vitamine D',
+    time: 'Heure',
+    add: 'Ajouter',
+    removed: (name) => `${name} retiré`,
+    taken: (done, total) => `${done} sur ${total}`,
+  },
+  greetingWithName: (greeting, name) => `${greeting}, ${name}`,
 };
 
 const STRINGS: Record<Lang, Strings> = { en, fr };

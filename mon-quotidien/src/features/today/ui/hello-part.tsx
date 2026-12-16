@@ -15,15 +15,19 @@ import { clearUp, markUp, minutesNow } from './use-today';
 interface HelloPartProps {
   now: Date;
   wake: number | null;
+  /** Usual wake-up from the first-launch questions: the day's shape before "I'm up". */
+  usualWake: number;
+  name: string;
   active: boolean;
 }
 
 /** Hello: greeting, the big clock, the shape of the day, and "I'm up". */
-export function HelloPart({ now, wake, active }: HelloPartProps) {
+export function HelloPart({ now, wake, usualWake, name, active }: HelloPartProps) {
   const { t } = useStrings();
   const up = wake !== null;
   const start = wake ?? minutesNow(now);
-  const day = dayEnergy(start);
+  const day = dayEnergy(wake ?? usualWake);
+  const greeting = t.today.greeting[greetingFor(now.getHours())];
   const marks = [
     { label: t.today.bestFocus, time: clockText(day.focus) },
     { label: t.today.energyDip, time: clockText(day.dip) },
@@ -34,7 +38,7 @@ export function HelloPart({ now, wake, active }: HelloPartProps) {
     <View style={partStyles.part}>
       <RiseIn active={active}>
         <ThemedText themeColor="textSecondary" style={styles.over} accessibilityRole="header">
-          {up ? t.today.upAtLabel : t.today.greeting[greetingFor(now.getHours())]}
+          {up ? t.today.upAtLabel : name ? t.greetingWithName(greeting, name) : greeting}
         </ThemedText>
       </RiseIn>
       <RiseIn active={active} delay={80}>

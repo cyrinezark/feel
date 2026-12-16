@@ -10,7 +10,7 @@ import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { useTheme } from '@/hooks/use-theme';
 import { mixColors } from '@/lib/colors';
 
-import { TODAY_PARTS } from '../domain';
+import { TODAY_PARTS, type TodayPart } from '../domain';
 import { PART_LOOK } from './parts';
 
 const ORB = 420;
@@ -21,9 +21,12 @@ const ORB = 420;
  */
 export function Backdrop({
   progress,
+  parts = TODAY_PARTS,
   width: given,
 }: {
   progress: SharedValue<number>;
+  /** The parts shown, in order. */
+  parts?: readonly TodayPart[];
   /** Width of the page; the window's width when not given. */
   width?: number;
 }) {
@@ -31,11 +34,11 @@ export function Backdrop({
   const window = useWindowDimensions();
   const width = given ?? window.width;
   const height = window.height;
-  const steps = TODAY_PARTS.map((_, i) => i);
-  const tints = TODAY_PARTS.map((p) => mixColors(PART_LOOK[p].tint(theme), theme.background, 0.3));
-  const glows = TODAY_PARTS.map((p) => PART_LOOK[p].glow(theme));
-  const xs = TODAY_PARTS.map((p) => width / 2 - ORB / 2 + PART_LOOK[p].light[0] * width);
-  const ys = TODAY_PARTS.map((p) => height / 3 - ORB / 2 + PART_LOOK[p].light[1] * height);
+  const steps = parts.map((_, i) => i);
+  const tints = parts.map((p) => mixColors(PART_LOOK[p].tint(theme), theme.background, 0.3));
+  const glows = parts.map((p) => PART_LOOK[p].glow(theme));
+  const xs = parts.map((p) => width / 2 - ORB / 2 + PART_LOOK[p].light[0] * width);
+  const ys = parts.map((p) => height / 3 - ORB / 2 + PART_LOOK[p].light[1] * height);
 
   const page = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(progress.value, steps, tints),

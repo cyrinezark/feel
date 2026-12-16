@@ -9,11 +9,11 @@ copy `specs/TEMPLATE.md` to start one. Order agreed with Cyrine on 15-12-2026; i
 | 000  | [Project foundation](specs/000-foundation.md)                                                            | —          | Done        |
 | 001  | [Left to spend](specs/001-left-to-spend.md)                                                              | budget     | Done        |
 | 002  | [Morning reminder](specs/002-morning-reminder.md)                                                        | reminders  | Done        |
-| 003  | Onboarding: first-launch questions (name, gender and pronouns, cycle, coffee, work hours, meds, modules) | onboarding | Idea        |
+| 003  | [Onboarding: first-launch questions](specs/003-onboarding.md) (name, gender, cycle, habits, meds, parts) | onboarding | Done        |
 | 003b | Today dashboard: one screen, no scroll, every tile opens its details; "I'm up" wake time                 | today      | Idea        |
 | 004  | Sleep plan from wake time + work hours (bedtime, wind-down)                                              | sleep      | Idea        |
 | 005  | Calendars: read Apple and Google calendars on the phone for work hours                                   | calendar   | Idea        |
-| 006  | Medication: list, schedule, "taken" check on Today, gentle reminders                                     | meds       | Idea        |
+| 006  | Medication: list, schedule, "taken" check on Today, gentle reminders                                     | meds       | In progress |
 | 007  | Emotions: log anxiety, crises, crying, conflicts; emotion cards; DBT skills; crisis help                 | emotions   | Idea        |
 | 008  | Cycle: whole-cycle view, length set once, daily symptoms, patterns worth a doctor's look                 | cycle      | Idea        |
 | 009  | Food: daily macros on Today, "what to eat next", pantry → grocery lists, several lists                   | food       | Idea        |

@@ -1,5 +1,5 @@
 import { isMoodToday, moodOfToday, thingsLeftToday } from '../mood';
-import { TODAY_PARTS } from '../wake';
+import { TODAY_PARTS, visibleParts } from '../wake';
 
 const today = '2026-12-16';
 
@@ -37,5 +37,18 @@ describe('Today parts', () => {
       'money',
       'home',
     ]);
+  });
+});
+
+describe('visible parts', () => {
+  it('always keeps Overview and Hello, and hides parts whose modules are off', () => {
+    expect(visibleParts(() => false)).toEqual(['overview', 'hello']);
+    expect(visibleParts((m) => m === 'meds' || m === 'money')).toEqual([
+      'overview',
+      'hello',
+      'mood',
+      'money',
+    ]);
+    expect(visibleParts(() => true)).toEqual(TODAY_PARTS);
   });
 });

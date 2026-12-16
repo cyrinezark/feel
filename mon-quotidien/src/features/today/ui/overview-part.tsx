@@ -22,6 +22,10 @@ import { useTheme } from '@/hooks/use-theme';
 import { withAlpha } from '@/lib/colors';
 
 import { thingsLeftToday, type MoodLevel, type TodayPart } from '../domain';
+import { useProfile } from '@/features/profile/ui/use-profile';
+import { countTaken } from '@/features/meds/domain';
+import { useMeds } from '@/features/meds/ui/use-meds';
+
 import { clockText } from './clock';
 import { partStyles } from './part-bits';
 
@@ -43,6 +47,9 @@ interface BubbleSpec {
 interface OverviewPartProps {
   wake: number | null;
   mood: MoodLevel | null;
+  name: string;
+  /** The parts shown: bubbles of hidden parts are left out. */
+  parts: readonly TodayPart[];
   active: boolean;
   /** Room available for the bubbles. */
   width: number;
@@ -50,11 +57,22 @@ interface OverviewPartProps {
 }
 
 /** Overview: one floating circle per part; its ring shows how far along it is. */
-export function OverviewPart({ wake, mood, active, width, onOpen }: OverviewPartProps) {
+export function OverviewPart({
+  wake,
+  mood,
+  name,
+  parts,
+  active,
+  width,
+  onOpen,
+}: OverviewPartProps) {
   const { t, lang } = useStrings();
   const { result, hasAccounts } = useLeftToSpend();
   const setUp = t.today.setUp;
   const money = result !== null && hasAccounts;
+  const { on } = useProfile();
+  const { meds, taken } = useMeds();
+  const done = countTaken(meds, taken);
 
   const bubbles: BubbleSpec[] = [
     {
@@ -102,20 +120,28 @@ export function OverviewPart({ wake, mood, active, width, onOpen }: OverviewPart
     },
     { part: 'home', icon: 'home', value: '—', label: setUp, share: 0, d: 88, cx: 272, cy: 296 },
   ];
+  // Keep the prototype's places, in order, for the bubbles that are shown.
+  const slots = bubbles.map(({ d, cx, cy }) => ({ d, cx, cy }));
+  const shown = bubbles
+    .filter((b) => parts.includes(b.part))
+    .filter((b) => (b.icon === 'pill' ? on('meds') : b.icon === 'heart' ? on('mind') : true))
+    .map((b, i) => ({ ...b, ...(slots[i] ?? slots[0]) }));
   const k = Math.min(1.15, Math.max(0.7, width / BOX_W));
 
   return (
     <View style={partStyles.part}>
       <RiseIn active={active} style={styles.heading}>
         <ThemedText style={partStyles.big} accessibilityRole="header">
-          {t.today.helloAgain}
+          {name ? t.greetingWithName(t.today.helloAgain, name) : t.today.helloAgain}
         </ThemedText>
         <ThemedText themeColor="textSecondary" style={styles.left}>
-          {t.today.thingsLeft(thingsLeftToday(wake, mood))}
+          {t.today.thingsLeft(
+            thingsLeftToday(wake, on('mind') ? mood : 0) + Math.max(0, meds.length - done),
+          )}
         </ThemedText>
       </RiseIn>
       <View style={{ width: BOX_W * k, height: BOX_H * k }}>
-        {bubbles.map((b, i) => (
+        {shown.map((b, i) => (
           <Bubble
             key={b.icon}
             spec={b}

@@ -12,6 +12,7 @@ import { Pressable, View, StyleSheet } from 'react-native';
 import { MaxContentWidth } from '@/constants/theme';
 import { SIDEBAR_WIDTH, useWide } from '@/hooks/use-layout';
 import { useStrings } from '@/features/language/ui/use-strings';
+import { useProfile } from '@/features/profile/ui/use-profile';
 import { useTheme } from '@/hooks/use-theme';
 import { withAlpha } from '@/lib/colors';
 
@@ -22,6 +23,7 @@ import { ThemedText } from './themed-text';
 /** Bottom tab bar for the web preview. Keep the same tabs as app-tabs.tsx. */
 export default function AppTabs() {
   const { t } = useStrings();
+  const { on } = useProfile();
   const wide = useWide();
   return (
     <Tabs>
@@ -32,19 +34,29 @@ export default function AppTabs() {
             <TabButton icon="sun">{t.tabs.today}</TabButton>
           </TabTrigger>
           <TabTrigger name="food" href="/food" asChild>
-            <TabButton icon="bowl">{t.tabs.food}</TabButton>
+            <TabButton icon="bowl" hidden={!on('food')}>
+              {t.tabs.food}
+            </TabButton>
           </TabTrigger>
           <TabTrigger name="body" href="/body" asChild>
-            <TabButton icon="wave">{t.tabs.body}</TabButton>
+            <TabButton icon="wave" hidden={!(on('sleep') || on('cycle') || on('gym'))}>
+              {t.tabs.body}
+            </TabButton>
           </TabTrigger>
           <TabTrigger name="mind" href="/mind" asChild>
-            <TabButton icon="heart">{t.tabs.mind}</TabButton>
+            <TabButton icon="heart" hidden={!on('mind')}>
+              {t.tabs.mind}
+            </TabButton>
           </TabTrigger>
           <TabTrigger name="home" href="/home" asChild>
-            <TabButton icon="home">{t.tabs.home}</TabButton>
+            <TabButton icon="home" hidden={!on('home')}>
+              {t.tabs.home}
+            </TabButton>
           </TabTrigger>
           <TabTrigger name="budget" href="/budget" asChild>
-            <TabButton icon="wallet">{t.tabs.budget}</TabButton>
+            <TabButton icon="wallet" hidden={!on('money')}>
+              {t.tabs.budget}
+            </TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>
@@ -53,13 +65,15 @@ export default function AppTabs() {
 }
 
 type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> &
-  Pick<ComponentProps<typeof Pressable>, 'ref'> & { icon: IconName };
+  Pick<ComponentProps<typeof Pressable>, 'ref'> & { icon: IconName; hidden?: boolean };
 
-export function TabButton({ children, isFocused, icon, ...props }: TabButtonProps) {
+export function TabButton({ children, isFocused, icon, hidden, ...props }: TabButtonProps) {
   const theme = useTheme();
   const wide = useWide();
   const [hovered, setHovered] = useState(false);
   const color = isFocused ? theme.accent : theme.textSecondary;
+  // A part that is turned off keeps its route but has no button.
+  if (hidden) return null;
   return (
     <Pressable
       {...props}
