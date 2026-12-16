@@ -1,8 +1,10 @@
 /**
  * Feel design tokens: minimal and neutral.
  *
- * Greys do almost all the work; there is one accent colour, used sparingly for things
- * you can tap. No red or green for money: amounts are information, not judgement.
+ * The wine palette of the design prototype (spec 031). Each part of the app has its own
+ * colour (tint1–4, hero), mixed into the page so the whole screen changes with the part.
+ * One accent colour for things you can tap. No red or green for money: amounts are
+ * information, not judgement.
  * Text colours keep at least 4.5:1 contrast on their backgrounds.
  */
 
@@ -12,24 +14,37 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#111111',
-    textSecondary: '#6B6B6B',
+    text: '#1A0E11',
+    textSecondary: '#76656A',
     background: '#FFFFFF',
-    backgroundElement: '#F3F3F3',
-    backgroundSelected: '#E6E6E6',
-    border: '#E2E2E2',
-    accent: '#2F5BEA',
+    backgroundElement: '#F7F0F1',
+    backgroundSelected: '#F8E6EB',
+    border: '#EADCDF',
+    accent: '#8E1B3A',
     onAccent: '#FFFFFF',
+    /** Part colours, from light to strong. Mixed into the page for full-screen backgrounds. */
+    tint1: '#F0CCD6',
+    tint2: '#DE9AAE',
+    tint3: '#C2607E',
+    tint4: '#A3304F',
+    hero: '#590D22',
+    track: '#D8CACD',
   },
   dark: {
-    text: '#F5F5F5',
-    textSecondary: '#A1A1A6',
-    background: '#0B0B0C',
-    backgroundElement: '#1C1C1E',
-    backgroundSelected: '#2C2C2E',
-    border: '#2C2C2E',
-    accent: '#8AA4FF',
-    onAccent: '#0B0B0C',
+    text: '#F6EDEF',
+    textSecondary: '#A8959A',
+    background: '#0E0809',
+    backgroundElement: '#1C1013',
+    backgroundSelected: '#3A1520',
+    border: '#35222A',
+    accent: '#F2A7B8',
+    onAccent: '#0E0809',
+    tint1: '#4A1F2B',
+    tint2: '#7A3448',
+    tint3: '#B45C75',
+    tint4: '#E08BA0',
+    hero: '#590D22',
+    track: '#3A2A30',
   },
 } as const;
 

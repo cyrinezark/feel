@@ -3,29 +3,36 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { BottomTabInset, MaxContentWidth, Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { mixColors } from '@/lib/colors';
 
 interface ScreenProps {
   title: string;
   /** Small grey line under the title (e.g. today's date). */
   subtitle?: string;
+  /** The screen's own colour, mixed into the whole background (spec 031). */
+  tint?: ThemeColor;
+  /** Leave room for the bottom bar (false for screens opened on top, like Me). */
+  tabBar?: boolean;
   children: ReactNode;
 }
 
 /** Standard screen: scrollable, safe-area aware, centred and width-limited on large screens. */
-export function Screen({ title, subtitle, children }: ScreenProps) {
+export function Screen({ title, subtitle, tint, tabBar = true, children }: ScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
     <ScrollView
-      style={{ backgroundColor: theme.background }}
+      style={{
+        backgroundColor: tint ? mixColors(theme[tint], theme.background, 0.3) : theme.background,
+      }}
       contentContainerStyle={[
         styles.content,
         {
           paddingTop: insets.top + Spacing.four,
-          paddingBottom: insets.bottom + BottomTabInset + Spacing.five,
+          paddingBottom: insets.bottom + (tabBar ? BottomTabInset : 0) + Spacing.five,
         },
       ]}
       keyboardShouldPersistTaps="handled"

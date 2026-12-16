@@ -4,7 +4,10 @@ import { useColorScheme } from 'react-native';
 import { Colors } from '@/constants/theme';
 import { useStrings } from '@/features/language/ui/use-strings';
 
-/** Bottom tab bar (iPhone and Android). Keep the same tabs as app-tabs.web.tsx. */
+/**
+ * Bottom tab bar (iPhone and Android). Keep the same tabs as app-tabs.web.tsx.
+ * Order as modules arrive (spec 031): Today, Food, Body, Mind, Home, Money. Me opens from Today.
+ */
 export default function AppTabs() {
   const scheme = useColorScheme();
   const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
@@ -13,8 +16,9 @@ export default function AppTabs() {
   return (
     <NativeTabs
       backgroundColor={colors.background}
-      indicatorColor={colors.backgroundElement}
-      labelStyle={{ selected: { color: colors.text } }}
+      indicatorColor={colors.backgroundSelected}
+      labelStyle={{ selected: { color: colors.accent } }}
+      iconColor={{ selected: colors.accent }}
     >
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>{t.tabs.today}</NativeTabs.Trigger.Label>
@@ -24,16 +28,8 @@ export default function AppTabs() {
       <NativeTabs.Trigger name="budget">
         <NativeTabs.Trigger.Label>{t.tabs.budget}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          sf={{ default: 'eurosign.circle', selected: 'eurosign.circle.fill' }}
-          md="euro"
-        />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="settings">
-        <NativeTabs.Trigger.Label>{t.tabs.me}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          sf={{ default: 'person.crop.circle', selected: 'person.crop.circle.fill' }}
-          md="person"
+          sf={{ default: 'wallet.bifold', selected: 'wallet.bifold.fill' }}
+          md="account_balance_wallet"
         />
       </NativeTabs.Trigger>
     </NativeTabs>

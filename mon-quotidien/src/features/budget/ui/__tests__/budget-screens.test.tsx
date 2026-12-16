@@ -2,11 +2,11 @@ import { fireEvent, render as rtlRender, screen } from '@testing-library/react-n
 import type { ReactElement } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import BudgetScreen from '@/app/budget';
-import TodayScreen from '@/app/index';
+import BudgetScreen from '@/app/(tabs)/budget';
 import type { BudgetSettings } from '../../data/budget-settings';
 import { languageStore } from '@/features/language/data/language-store';
 import { resetBudgetStoreForTests, updateBudget } from '../../data/budget-store';
+import { LeftToSpendCard } from '../left-to-spend-card';
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -47,11 +47,10 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-describe('Today', () => {
+describe('Left to spend (Money part of Today)', () => {
   it('invites to set up the budget when there are no accounts', async () => {
-    await render(<TodayScreen />);
+    await render(<LeftToSpendCard />);
     expect(await screen.findByText('Set up budget')).toBeTruthy();
-    expect(screen.getByText('16-12-2026')).toBeTruthy();
     await fireEvent.press(screen.getByText('Set up budget'));
     expect(mockNavigate).toHaveBeenCalledWith('/budget');
   });
@@ -62,7 +61,7 @@ describe('Today', () => {
       fixedCosts: [],
       lastIncomeDate: '2026-12-05',
     });
-    await render(<TodayScreen />);
+    await render(<LeftToSpendCard />);
     expect(await screen.findByText('€600.01')).toBeTruthy();
     expect(screen.getByText('About €30.00 a day until 05-01-2027')).toBeTruthy();
   });
@@ -73,7 +72,7 @@ describe('Today', () => {
       fixedCosts: [],
       lastIncomeDate: '2026-12-05',
     });
-    await render(<TodayScreen />);
+    await render(<LeftToSpendCard />);
     expect(await screen.findByText('€12.00 over')).toBeTruthy();
     expect(screen.queryByText(/a day until/)).toBeNull();
   });
@@ -131,7 +130,7 @@ describe('French', () => {
       fixedCosts: [],
       lastIncomeDate: '2026-12-05',
     });
-    await render(<TodayScreen />);
+    await render(<LeftToSpendCard />);
     expect(await screen.findByText('Reste à dépenser')).toBeTruthy();
     expect(screen.getByText(/^Environ .* par jour jusqu’au 05-01-2027$/)).toBeTruthy();
 

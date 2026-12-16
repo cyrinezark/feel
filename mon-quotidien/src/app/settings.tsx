@@ -8,7 +8,7 @@ import { MorningReminderCard } from '@/features/reminders/ui/morning-reminder-ca
 export default function SettingsScreen() {
   const { t } = useStrings();
   return (
-    <Screen title={t.me.title} subtitle={t.me.subtitle}>
+    <Screen title={t.me.title} subtitle={t.me.subtitle} tint="tint1" tabBar={false}>
       <AccountCard />
       <MorningReminderCard />
       <LanguageCard />

@@ -29,7 +29,7 @@ export default function BudgetScreen() {
 
   return (
     <View style={styles.container}>
-      <Screen title={t.budget.title} subtitle={t.budget.subtitle}>
+      <Screen title={t.budget.title} subtitle={t.budget.subtitle} tint="hero">
         {loaded ? (
           <>
             <AccountsSection accounts={settings.accounts} onRemoved={setRemoved} />

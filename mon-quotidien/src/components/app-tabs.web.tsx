@@ -9,11 +9,13 @@ import {
 import type { ComponentProps } from 'react';
 import { Pressable, View, StyleSheet } from 'react-native';
 
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { MaxContentWidth } from '@/constants/theme';
 import { useStrings } from '@/features/language/ui/use-strings';
+import { useTheme } from '@/hooks/use-theme';
+import { withAlpha } from '@/lib/colors';
 
+import { Icon, type IconName } from './icon';
 import { ThemedText } from './themed-text';
-import { ThemedView } from './themed-view';
 
 /** Bottom tab bar for the web preview. Keep the same tabs as app-tabs.tsx. */
 export default function AppTabs() {
@@ -24,13 +26,10 @@ export default function AppTabs() {
       <TabList asChild>
         <CustomTabList>
           <TabTrigger name="index" href="/" asChild>
-            <TabButton>{t.tabs.today}</TabButton>
+            <TabButton icon="sun">{t.tabs.today}</TabButton>
           </TabTrigger>
           <TabTrigger name="budget" href="/budget" asChild>
-            <TabButton>{t.tabs.budget}</TabButton>
-          </TabTrigger>
-          <TabTrigger name="settings" href="/settings" asChild>
-            <TabButton>{t.tabs.me}</TabButton>
+            <TabButton icon="wallet">{t.tabs.budget}</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>
@@ -39,65 +38,55 @@ export default function AppTabs() {
 }
 
 type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> &
-  Pick<ComponentProps<typeof Pressable>, 'ref'>;
+  Pick<ComponentProps<typeof Pressable>, 'ref'> & { icon: IconName };
 
-export function TabButton({ children, isFocused, ...props }: TabButtonProps) {
+export function TabButton({ children, isFocused, icon, ...props }: TabButtonProps) {
+  const theme = useTheme();
+  const color = isFocused ? theme.accent : theme.textSecondary;
   return (
-    <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
-      <ThemedView
-        type={isFocused ? 'backgroundSelected' : 'backgroundElement'}
-        style={styles.tabButtonView}
-      >
-        <ThemedText type="label" themeColor={isFocused ? 'text' : 'textSecondary'}>
-          {children}
-        </ThemedText>
-      </ThemedView>
+    <Pressable
+      {...props}
+      style={({ pressed }) => [styles.tab, pressed && styles.pressed]}
+      accessibilityState={{ selected: isFocused }}
+    >
+      <Icon name={icon} size={24} color={color} />
+      <ThemedText type="label" style={[styles.tabLabel, { color }]}>
+        {children}
+      </ThemedText>
     </Pressable>
   );
 }
 
 export function CustomTabList(props: TabListProps) {
+  const theme = useTheme();
   return (
-    <View {...props} style={styles.tabListContainer}>
-      <ThemedView type="backgroundElement" style={styles.innerContainer}>
-        <ThemedText type="label" style={styles.brandText}>
-          Feel
-        </ThemedText>
-        {props.children}
-      </ThemedView>
+    <View
+      {...props}
+      style={[
+        styles.bar,
+        {
+          backgroundColor: withAlpha(theme.background, 0.55),
+          borderTopColor: withAlpha(theme.border, 0.5),
+        },
+      ]}
+    >
+      <View style={styles.inner}>{props.children}</View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  tabListContainer: {
+  bar: {
     position: 'absolute',
     bottom: 0,
     width: '100%',
-    padding: Spacing.three,
-    justifyContent: 'center',
+    borderTopWidth: 1,
+    paddingTop: 6,
+    paddingBottom: 14,
     alignItems: 'center',
-    flexDirection: 'row',
   },
-  innerContainer: {
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.five,
-    borderRadius: Spacing.five,
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexGrow: 1,
-    gap: Spacing.two,
-    maxWidth: MaxContentWidth,
-  },
-  brandText: {
-    marginRight: 'auto',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  tabButtonView: {
-    paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Spacing.three,
-  },
+  inner: { flexDirection: 'row', width: '100%', maxWidth: MaxContentWidth },
+  tab: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 6 },
+  tabLabel: { fontSize: 11, lineHeight: 14 },
+  pressed: { opacity: 0.7 },
 });

@@ -10,7 +10,24 @@ export type LangChoice = Lang | 'auto';
 export interface Strings {
   tabs: { today: string; budget: string; me: string };
   common: { undo: string; remove: string; removeNamed: (name: string) => string };
-  today: { title: string };
+  today: {
+    title: string;
+    parts: { overview: string; hello: string; money: string };
+    partsLabel: string;
+    greeting: { morning: string; afternoon: string; evening: string; night: string };
+    helloAgain: string;
+    up: string;
+    upAt: (time: string) => string;
+    notYet: string;
+    notUpYet: string;
+    upHint: string;
+    focus: (time: string) => string;
+    dip: (time: string) => string;
+    secondWind: (time: string) => string;
+    bed: (time: string) => string;
+    openMoney: string;
+    openSettings: string;
+  };
   budget: {
     title: string;
     subtitle: string;
@@ -67,11 +84,33 @@ export interface Strings {
 }
 
 const en: Strings = {
-  tabs: { today: 'Today', budget: 'Budget', me: 'Me' },
+  tabs: { today: 'Today', budget: 'Money', me: 'Me' },
   common: { undo: 'Undo', remove: 'Remove', removeNamed: (name) => `Remove ${name}` },
-  today: { title: 'Today' },
+  today: {
+    title: 'Today',
+    parts: { overview: 'Overview', hello: 'Hello', money: 'Money' },
+    partsLabel: 'Parts of today',
+    greeting: {
+      morning: 'Good morning',
+      afternoon: 'Good afternoon',
+      evening: 'Good evening',
+      night: 'Hello',
+    },
+    helloAgain: 'Hello again',
+    up: "I'm up",
+    upAt: (time) => `Up at ${time}`,
+    notYet: 'Not yet',
+    notUpYet: 'Not up yet',
+    upHint: 'Tap when you are up: your day plan appears here.',
+    focus: (time) => `Most awake around ${time}`,
+    dip: (time) => `A dip around ${time}`,
+    secondWind: (time) => `A second wind around ${time}`,
+    bed: (time) => `Bed around ${time}`,
+    openMoney: 'Open Money',
+    openSettings: 'Settings',
+  },
   budget: {
-    title: 'Budget',
+    title: 'Money',
     subtitle: 'Typed in by hand until bank connection.',
     leftToSpend: 'Left to spend',
     setUpIntro:
@@ -129,11 +168,33 @@ const en: Strings = {
 };
 
 const fr: Strings = {
-  tabs: { today: "Aujourd'hui", budget: 'Budget', me: 'Moi' },
+  tabs: { today: "Aujourd'hui", budget: 'Argent', me: 'Moi' },
   common: { undo: 'Annuler', remove: 'Supprimer', removeNamed: (name) => `Supprimer ${name}` },
-  today: { title: "Aujourd'hui" },
+  today: {
+    title: "Aujourd'hui",
+    parts: { overview: 'Résumé', hello: 'Bonjour', money: 'Argent' },
+    partsLabel: 'Parties de la journée',
+    greeting: {
+      morning: 'Bonjour',
+      afternoon: 'Bon après-midi',
+      evening: 'Bonsoir',
+      night: 'Salut',
+    },
+    helloAgain: 'Re-bonjour',
+    up: 'Je suis debout',
+    upAt: (time) => `Debout à ${time}`,
+    notYet: 'Pas encore',
+    notUpYet: 'Pas encore debout',
+    upHint: 'Touche quand tu es debout : le plan de ta journée apparaît ici.',
+    focus: (time) => `Le plus en forme vers ${time}`,
+    dip: (time) => `Un creux vers ${time}`,
+    secondWind: (time) => `Un regain vers ${time}`,
+    bed: (time) => `Au lit vers ${time}`,
+    openMoney: "Ouvrir l'argent",
+    openSettings: 'Réglages',
+  },
   budget: {
-    title: 'Budget',
+    title: 'Argent',
     subtitle: 'Saisi à la main en attendant la connexion bancaire.',
     leftToSpend: 'Reste à dépenser',
     setUpIntro:

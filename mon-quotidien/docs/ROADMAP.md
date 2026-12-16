@@ -37,6 +37,7 @@ copy `specs/TEMPLATE.md` to start one. Order agreed with Cyrine on 15-12-2026; i
 | 028  | Fidgets: small calming toys on the phone (bubbles, sliders…)                                             | mind       | Idea        |
 | 029  | [Online test version](TESTING-ONLINE.md): web app on GitHub Pages, installable on the home screen        | —          | In progress |
 | 030  | Accounts (Supabase, EU): sign-in, sharing lists and chores with up to 2 people                           | accounts   | In progress |
+| 031  | [New look and Today wheel](specs/031-new-look-and-today.md): prototype colours, parts, curved wheel      | today      | In progress |
 
 Why this order: 003–008 work with data typed on the phone only, so they can be built and used
 now. 013, 016 and 019–020 need outside services, accounts or a paid Apple developer account
