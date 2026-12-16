@@ -59,8 +59,6 @@ export interface Strings {
     email: string;
     send: string;
     sent: (email: string) => string;
-    code: string;
-    verify: string;
     otherEmail: string;
     failed: string;
     signedInAs: (email: string) => string;
@@ -117,14 +115,14 @@ const en: Strings = {
   language: { title: 'Language', auto: 'Like my phone', en: 'English', fr: 'Français' },
   account: {
     title: 'Account',
-    intro: 'Sign in to keep your settings on every device. No password: we email you a link.',
+    intro:
+      'New or already have an account? Same step: type your email and we send you a sign-in link. No password.',
     email: 'Email',
-    send: 'Email me a sign-in link',
-    sent: (email) => `Sent to ${email}. Tap the link in the email, or type the code from it.`,
-    code: '6-digit code',
-    verify: 'Sign in',
+    send: 'Sign in or create my account',
+    sent: (email) =>
+      `Sent to ${email}. Open the email on this device and tap the link: you will come back here signed in.`,
     otherEmail: 'Use another email',
-    failed: 'That did not work. Check the email address or the code and try again.',
+    failed: 'That did not work. Check the email address and try again.',
     signedInAs: (email) => `Signed in as ${email}. Your settings are saved in your account.`,
     signOut: 'Sign out',
   },
@@ -182,15 +180,13 @@ const fr: Strings = {
   account: {
     title: 'Compte',
     intro:
-      'Connecte-toi pour retrouver tes réglages sur tous tes appareils. Pas de mot de passe : on t’envoie un lien par e-mail.',
+      'Nouveau compte ou compte existant ? Même étape : tape ton e-mail et on t’envoie un lien de connexion. Pas de mot de passe.',
     email: 'E-mail',
-    send: 'Recevoir un lien de connexion',
+    send: 'Me connecter ou créer mon compte',
     sent: (email) =>
-      `Envoyé à ${email}. Touche le lien dans l’e-mail, ou tape le code qu’il contient.`,
-    code: 'Code à 6 chiffres',
-    verify: 'Se connecter',
+      `Envoyé à ${email}. Ouvre l’e-mail sur cet appareil et touche le lien : tu reviendras ici connecté·e.`,
     otherEmail: 'Utiliser un autre e-mail',
-    failed: 'Ça n’a pas marché. Vérifie l’adresse ou le code et réessaie.',
+    failed: 'Ça n’a pas marché. Vérifie l’adresse e-mail et réessaie.',
     signedInAs: (email) =>
       `Connecté·e avec ${email}. Tes réglages sont enregistrés dans ton compte.`,
     signOut: 'Se déconnecter',

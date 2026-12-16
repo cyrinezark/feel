@@ -53,22 +53,13 @@ export function useAccount(): AccountState {
   );
 }
 
-/** Emails a sign-in link (and a 6-digit code). Creates the account the first time. */
+/** Emails a sign-in link. Signs in an existing account, or creates it the first time. */
 export async function sendSignInEmail(email: string): Promise<boolean> {
   const redirect =
     Platform.OS === 'web' ? window.location.origin + window.location.pathname : undefined;
   const { error } = await supabase().auth.signInWithOtp({
     email: email.trim(),
     options: { emailRedirectTo: redirect },
-  });
-  return !error;
-}
-
-export async function signInWithCode(email: string, code: string): Promise<boolean> {
-  const { error } = await supabase().auth.verifyOtp({
-    email: email.trim(),
-    token: code.trim(),
-    type: 'email',
   });
   return !error;
 }

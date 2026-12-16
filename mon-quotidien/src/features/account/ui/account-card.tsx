@@ -9,7 +9,7 @@ import { useStrings } from '@/features/language/ui/use-strings';
 import { useTheme } from '@/hooks/use-theme';
 
 import { accountsConfigured } from '../data/supabase';
-import { sendSignInEmail, signInWithCode, signOut, useAccount } from './use-account';
+import { sendSignInEmail, signOut, useAccount } from './use-account';
 
 /** Me tab: sign in to keep your data on every device. Hidden until accounts are set up. */
 export function AccountCard() {
@@ -17,7 +17,6 @@ export function AccountCard() {
   const theme = useTheme();
   const { email, ready } = useAccount();
   const [typed, setTyped] = useState('');
-  const [code, setCode] = useState('');
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -65,21 +64,6 @@ export function AccountCard() {
       ) : (
         <View style={styles.form}>
           <ThemedText>{t.account.sent(sentTo)}</ThemedText>
-          <TextInput
-            accessibilityLabel={t.account.code}
-            placeholder={t.account.code}
-            placeholderTextColor={theme.textSecondary}
-            value={code}
-            onChangeText={setCode}
-            keyboardType="number-pad"
-            autoComplete="one-time-code"
-            style={input}
-          />
-          <Button
-            title={t.account.verify}
-            variant="primary"
-            onPress={async () => setFailed(!(await signInWithCode(sentTo, code)))}
-          />
           <Button title={t.account.otherEmail} onPress={() => setSentTo(null)} />
         </View>
       )}
