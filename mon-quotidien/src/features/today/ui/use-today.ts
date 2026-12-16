@@ -6,6 +6,7 @@ import { moodStore } from '../data/mood-store';
 import { wakeStore } from '../data/wake-store';
 import {
   moodOfToday,
+  shiftWake,
   startPart,
   wakeToday,
   type ClockMinutes,
@@ -44,6 +45,13 @@ export function useWake() {
 export function markUp(now: Date = new Date()): Promise<void> {
   const saved = { date: todayIso(), minutes: minutesNow(now) };
   return wakeStore.update(() => saved);
+}
+
+/** Moves today's wake time a few minutes earlier or later. */
+export function nudgeUp(by: number): Promise<void> {
+  return wakeStore.update((saved) =>
+    saved === null ? saved : { ...saved, minutes: shiftWake(saved.minutes, by) },
+  );
 }
 
 export function clearUp(): Promise<void> {

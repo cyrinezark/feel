@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { IconName } from '@/components/icon';
 import { MeButton } from '@/components/me-button';
+import { useDeskColumns } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { CycleSection } from '@/features/cycle/ui/cycle-section';
@@ -61,6 +62,35 @@ export function BodyScreen({ open }: { open?: string }) {
   }, [index, progress, still]);
 
   const section = sections[index];
+  const fit = useDeskColumns();
+
+  if (wide) {
+    // On a computer every section shows at once, side by side: no wheel, no empty sides.
+    const columns =
+      sections.length <= fit ? sections.map((s) => [s]) : [sections.slice(0, 1), sections.slice(1)];
+    return (
+      <ScrollView
+        style={{ backgroundColor: mixColors(theme.tint3, theme.background, 0.3) }}
+        contentContainerStyle={styles.desk}
+      >
+        <ThemedText type="title" accessibilityRole="header">
+          {t.body.title}
+        </ThemedText>
+        <View style={styles.deskColumns}>
+          {columns.map((column, i) => (
+            <View key={i} style={styles.deskColumn}>
+              {column.map((s) => (
+                <View key={s.key} style={styles.deskSection}>
+                  <ThemedText type="heading">{t.body.sections[s.key]}</ThemedText>
+                  {s.view()}
+                </View>
+              ))}
+            </View>
+          ))}
+        </View>
+      </ScrollView>
+    );
+  }
 
   return (
     <View
@@ -102,6 +132,10 @@ export function BodyScreen({ open }: { open?: string }) {
 }
 
 const styles = StyleSheet.create({
+  desk: { paddingHorizontal: 32, paddingVertical: 28, gap: 18 },
+  deskColumns: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
+  deskColumn: { flex: 1, gap: 24, minWidth: 0 },
+  deskSection: { gap: 12 },
   screen: { flex: 1 },
   content: { paddingHorizontal: Spacing.four, paddingBottom: Spacing.five },
   inner: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', gap: Spacing.three },

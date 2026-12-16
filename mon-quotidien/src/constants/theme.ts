@@ -30,6 +30,8 @@ export const Colors = {
     hero: '#590D22',
     /** Text on the hero colour. */
     heroInk: '#FFF4F6',
+    heroMuted: '#E6B9C4',
+    heroLine: '#8A3A50',
     /** Period days in the cycle. */
     period: '#D9707F',
     track: '#D8CACD',
@@ -49,6 +51,8 @@ export const Colors = {
     tint4: '#E08BA0',
     hero: '#590D22',
     heroInk: '#FFF4F6',
+    heroMuted: '#E6B9C4',
+    heroLine: '#8A3A50',
     period: '#E07A8C',
     track: '#3A2A30',
   },

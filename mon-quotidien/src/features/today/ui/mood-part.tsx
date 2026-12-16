@@ -126,7 +126,7 @@ function EmptyMeds() {
 }
 
 /** One med: a round tick that fills when taken, with its name and time. */
-function MedTick({
+export function MedTick({
   name,
   time,
   done,
@@ -177,7 +177,7 @@ function MedTick({
   );
 }
 
-function Face({
+export function Face({
   level,
   label,
   selected,

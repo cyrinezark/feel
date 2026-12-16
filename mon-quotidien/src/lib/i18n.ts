@@ -285,6 +285,31 @@ export interface Strings {
     taken: (done: number, total: number) => string;
   };
   greetingWithName: (greeting: string, name: string) => string;
+  desk: {
+    dayLine: (weekday: string, date: string) => string;
+    plan: (bed: string, wind: string, dip: string) => string;
+    earlier: string;
+    later: string;
+    moodNone: string;
+    moodSub: string;
+    gymRest: string;
+    gymToday: string;
+    noData: string;
+    medsTitle: string;
+    tapWhenTaken: string;
+    takenMark: string;
+    foodTitle: string;
+    moodTitle: string;
+    sleepTitle: string;
+    windDown: string;
+    homeTitle: string;
+    cycleTitle: (day: number, phase: string) => string;
+    noteLow: string;
+    noteDip: (time: string) => string;
+    noteBed: (time: string) => string;
+    noteMorning: string;
+    perDayUntil: (amount: string, date: string) => string;
+  };
   gym: {
     thisWeek: string;
     month: string;
@@ -735,6 +760,31 @@ const en: Strings = {
     taken: (done, total) => `${done} of ${total}`,
   },
   greetingWithName: (greeting, name) => `${greeting}, ${name}`,
+  desk: {
+    dayLine: (weekday, date) => `${weekday} · ${date}`,
+    plan: (bed, wind, dip) => `Bed by ${bed} · wind down ${wind} · energy dip ~${dip}`,
+    earlier: '5 minutes earlier',
+    later: '5 minutes later',
+    moodNone: '—',
+    moodSub: 'Pick a face in Mood',
+    gymRest: 'Rest today',
+    gymToday: 'Gym day today',
+    noData: 'Not set up yet',
+    medsTitle: 'Meds',
+    tapWhenTaken: 'tap when taken',
+    takenMark: '✓ taken',
+    foodTitle: 'Food today',
+    moodTitle: 'How are you?',
+    sleepTitle: 'Tonight',
+    windDown: 'Wind down',
+    homeTitle: 'Home',
+    cycleTitle: (day, phase) => `Cycle · day ${day}, ${phase.toLowerCase()}`,
+    noteLow: 'A heavy day. Keep it light: one thing at a time, and bed a little earlier.',
+    noteDip: (time) => `Energy usually dips around ${time}: a short walk or a snack helps.`,
+    noteBed: (time) => `Aim for bed by ${time}. Screens down an hour before.`,
+    noteMorning: "Tap “I'm up” when you get up, and the day plans itself around it.",
+    perDayUntil: (amount, date) => `${amount} a day until ${date}`,
+  },
   gym: {
     thisWeek: 'This week',
     month: 'This month',
@@ -1226,6 +1276,32 @@ const fr: Strings = {
     taken: (done, total) => `${done} sur ${total}`,
   },
   greetingWithName: (greeting, name) => `${greeting}, ${name}`,
+  desk: {
+    dayLine: (weekday, date) => `${weekday} · ${date}`,
+    plan: (bed, wind, dip) => `Au lit à ${bed} · ralentir dès ${wind} · baisse d’énergie ~${dip}`,
+    earlier: '5 minutes plus tôt',
+    later: '5 minutes plus tard',
+    moodNone: '—',
+    moodSub: 'Choisis un visage dans Humeur',
+    gymRest: 'Repos aujourd’hui',
+    gymToday: 'Sport aujourd’hui',
+    noData: 'Pas encore configuré',
+    medsTitle: 'Médicaments',
+    tapWhenTaken: 'toucher une fois pris',
+    takenMark: '✓ pris',
+    foodTitle: 'Repas du jour',
+    moodTitle: 'Comment ça va ?',
+    sleepTitle: 'Ce soir',
+    windDown: 'Ralentir',
+    homeTitle: 'Maison',
+    cycleTitle: (day, phase) => `Cycle · jour ${day}, ${phase.toLowerCase()}`,
+    noteLow: 'Journée lourde. On garde ça léger : une chose à la fois, et au lit un peu plus tôt.',
+    noteDip: (time) =>
+      `L’énergie baisse souvent vers ${time} : une petite marche ou un en-cas aide.`,
+    noteBed: (time) => `Vise le lit vers ${time}. Écrans éteints une heure avant.`,
+    noteMorning: 'Touche « Je suis debout » au réveil, et la journée s’organise autour.',
+    perDayUntil: (amount, date) => `${amount} par jour jusqu’au ${date}`,
+  },
   gym: {
     thisWeek: 'Cette semaine',
     month: 'Ce mois-ci',

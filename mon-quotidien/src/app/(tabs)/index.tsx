@@ -1,6 +1,8 @@
+import { TodayDesk } from '@/features/today/ui/today-desk';
 import { TodayScreen } from '@/features/today/ui/today-screen';
+import { useWide } from '@/hooks/use-layout';
 
-/** Today: the home screen, one part at a time (spec 031). */
+/** Today: one part at a time on a phone (spec 031), the whole dashboard on a computer. */
 export default function TodayRoute() {
-  return <TodayScreen />;
+  return useWide() ? <TodayDesk /> : <TodayScreen />;
 }

@@ -30,13 +30,9 @@ export default function BudgetScreen() {
   return (
     <View style={styles.container}>
       <Screen title={t.budget.title} subtitle={t.budget.subtitle} tint="hero">
-        {loaded ? (
-          <>
-            <AccountsSection accounts={settings.accounts} onRemoved={setRemoved} />
-            <FixedCostsSection costs={settings.fixedCosts} onRemoved={setRemoved} />
-            <IncomeSection lastIncomeDate={settings.lastIncomeDate} />
-          </>
-        ) : null}
+        {loaded ? <AccountsSection accounts={settings.accounts} onRemoved={setRemoved} /> : null}
+        {loaded ? <FixedCostsSection costs={settings.fixedCosts} onRemoved={setRemoved} /> : null}
+        {loaded ? <IncomeSection lastIncomeDate={settings.lastIncomeDate} /> : null}
       </Screen>
 
       {removed ? (
