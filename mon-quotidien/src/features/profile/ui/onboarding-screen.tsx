@@ -18,6 +18,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
+import { DateField } from '@/components/date-field';
 import { Chip, Chips, Stepper } from '@/components/choice';
 import { Icon, type IconName } from '@/components/icon';
 import { PressScale } from '@/components/press-scale';
@@ -29,7 +30,7 @@ import type { Med } from '@/features/meds/domain';
 import { newMedId, setMeds } from '@/features/meds/ui/use-meds';
 import { setMorningEnabled, setMorningTime } from '@/features/reminders/ui/use-reminders';
 import { useTheme } from '@/hooks/use-theme';
-import { formatDate, parseDate } from '@/lib/dates';
+import { todayIso, type IsoDate } from '@/lib/dates';
 
 import {
   adaptNote,
@@ -81,9 +82,7 @@ export function OnboardingScreen() {
   const [step, setStep] = useState(0);
   const [profile, setProfile] = useState<Profile>(saved.profile);
   const [health, setHealth] = useState<HealthProfile>(saved.health);
-  const [periodText, setPeriodText] = useState(
-    saved.health.lastPeriod ? formatDate(saved.health.lastPeriod) : '',
-  );
+  const [lastPeriod, setLastPeriod] = useState<IsoDate | null>(saved.health.lastPeriod);
   const [takesMeds, setTakesMeds] = useState<boolean | null>(null);
   const [meds, setMedRows] = useState<Med[]>([]);
   const [medName, setMedName] = useState('');
@@ -95,7 +94,6 @@ export function OnboardingScreen() {
   const name = profile.name.trim() || o.friend;
 
   const finish = async () => {
-    const lastPeriod = parseDate(periodText);
     await updateHealth({ ...health, lastPeriod: hasCycle(health) ? lastPeriod : null });
     await updateProfile({ ...profile, done: false });
     if (takesMeds && meds.length > 0) await setMeds(meds);
@@ -188,18 +186,12 @@ export function OnboardingScreen() {
                 />
               </Row>
               <Label>{o.lastPeriod}</Label>
-              <Field
-                value={periodText}
-                onChangeText={setPeriodText}
-                placeholder={o.datePlaceholder}
+              <DateField
                 label={o.lastPeriod}
-                keyboardType="numbers-and-punctuation"
+                value={lastPeriod}
+                onChange={setLastPeriod}
+                max={todayIso()}
               />
-              {periodText.trim() !== '' && parseDate(periodText) === null ? (
-                <ThemedText type="label" themeColor="accent">
-                  {o.badDate}
-                </ThemedText>
-              ) : null}
               <ThemedText type="label" themeColor="textSecondary">
                 {o.cycleNote}
               </ThemedText>
@@ -299,11 +291,6 @@ export function OnboardingScreen() {
             selected={health.coffee}
             onPick={(coffee) => h({ coffee })}
           />
-          {health.coffee ? (
-            <ThemedText type="label" themeColor="textSecondary">
-              {health.coffee === 'no' ? o.coffeeNoNote : o.coffeeYesNote}
-            </ThemedText>
-          ) : null}
           <Label>{o.alcoholQ}</Label>
           <Chips
             options={HABIT_LEVELS}
@@ -469,7 +456,6 @@ export function OnboardingScreen() {
             {o.summary(
               modulesOn.map((id) => o.moduleNames[id]).join(', '),
               modulesOn.length,
-              health.coffee === 'no',
               morning === null ? null : clock(morning),
             )}
           </ThemedText>

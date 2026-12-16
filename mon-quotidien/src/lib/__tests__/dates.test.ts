@@ -1,4 +1,6 @@
 import {
+  monthGrid,
+  previousMonth,
   addDays,
   weekdayOf,
   addOneMonth,
@@ -126,5 +128,32 @@ describe('addDays and weekdayOf', () => {
   it('counts Monday as 0 and Sunday as 6', () => {
     expect(weekdayOf('2026-12-14')).toBe(0);
     expect(weekdayOf('2026-12-20')).toBe(6);
+  });
+});
+
+describe('monthGrid', () => {
+  it('starts on the Monday before the 1st and covers 6 weeks', () => {
+    // 01-12-2026 is a Tuesday.
+    const grid = monthGrid('2026-12');
+    expect(grid).toHaveLength(42);
+    expect(grid[0]).toEqual({ date: '2026-11-30', inMonth: false });
+    expect(grid[1]).toEqual({ date: '2026-12-01', inMonth: true });
+    expect(grid.filter((d) => d.inMonth)).toHaveLength(31);
+    expect(grid.at(-1)?.date).toBe('2027-01-10');
+  });
+
+  it('starts on the 1st when the month begins on a Monday', () => {
+    expect(monthGrid('2026-06')[0]?.date).toBe('2026-06-01');
+  });
+
+  it('handles February in a leap year', () => {
+    expect(monthGrid('2028-02').filter((d) => d.inMonth)).toHaveLength(29);
+  });
+});
+
+describe('previousMonth', () => {
+  it('goes back across the year', () => {
+    expect(previousMonth('2027-01')).toBe('2026-12');
+    expect(previousMonth('2026-12')).toBe('2026-11');
   });
 });

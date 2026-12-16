@@ -36,12 +36,15 @@ jest.mock('@/features/reminders/ui/use-reminders', () => ({
 const saved = (key: string): unknown => JSON.parse(mockSaved.get(key) ?? 'null');
 
 beforeEach(() => {
+  jest.useFakeTimers({ now: new Date(2026, 11, 16, 9, 0), doNotFake: ['queueMicrotask'] });
   mockSaved.clear();
   mockMorning.mockClear();
   for (const store of [languageStore, profileStore, healthStore, medsStore]) {
     store.resetForTests();
   }
 });
+
+afterEach(() => jest.useRealTimers());
 
 describe('First launch (spec 003)', () => {
   it('asks a few questions, saves the answers, and ends on "Open Today"', async () => {
@@ -58,7 +61,9 @@ describe('First launch (spec 003)', () => {
     // 2 Body: cycle, length and last period
     await fireEvent.press(await screen.findByText('Yes'));
     await fireEvent.press(screen.getByLabelText('Longer'));
-    await fireEvent.changeText(screen.getByLabelText('Last period started'), '27-11-2026');
+    await fireEvent.press(screen.getByLabelText('Last period started: Pick a date'));
+    await fireEvent.press(screen.getByLabelText('Previous month'));
+    await fireEvent.press(screen.getByLabelText('27-11-2026'));
     await fireEvent.press(screen.getByText('Next'));
 
     // 3 Hormones: skipped
@@ -69,7 +74,7 @@ describe('First launch (spec 003)', () => {
     // 5 Habits
     // Coffee comes first, then alcohol: both have a "No".
     await fireEvent.press((await screen.findAllByText('No'))[0] ?? screen.getByText('Habits'));
-    expect(screen.getByText('Got it: Feel will never talk about coffee.')).toBeTruthy();
+    expect(screen.queryByText(/coffee/i)).toBeTruthy(); // the question only
     await fireEvent.press(screen.getByText('Next'));
     // 6 Meds
     await fireEvent.press(await screen.findByText('Yes'));
@@ -88,7 +93,7 @@ describe('First launch (spec 003)', () => {
 
     expect(await screen.findByText("You're set, Cyrine")).toBeTruthy();
     expect(screen.getByText(/See you at 08:00/)).toBeTruthy();
-    expect(screen.getByText(/No coffee talk/)).toBeTruthy();
+    expect(screen.queryByText(/coffee/i)).toBeNull();
 
     expect(saved('profile.v1')).toMatchObject({
       done: false,

@@ -14,7 +14,12 @@ interface PressScaleProps extends Omit<PressableProps, 'style' | 'children'> {
   children: ReactNode;
 }
 
-/** A button that sinks a little under the finger and springs back. */
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+/**
+ * A button that sinks a little under the finger and springs back. The style goes on the button
+ * itself, so sizes like width: '48%' or flex: 1 are measured against its parent.
+ */
 export function PressScale({
   style,
   depth = 0.94,
@@ -31,7 +36,8 @@ export function PressScale({
   };
 
   return (
-    <Pressable
+    <AnimatedPressable
+      style={[style, look]}
       onPressIn={(e) => {
         to(depth);
         onPressIn?.(e);
@@ -42,7 +48,7 @@ export function PressScale({
       }}
       {...rest}
     >
-      <Animated.View style={[style, look]}>{children}</Animated.View>
-    </Pressable>
+      {children}
+    </AnimatedPressable>
   );
 }

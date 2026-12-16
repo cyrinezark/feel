@@ -26,6 +26,29 @@ export interface Strings {
     home: string[];
   };
   common: { undo: string; remove: string; removeNamed: (name: string) => string };
+  calendar: {
+    pick: string;
+    previous: string;
+    next: string;
+    today: string;
+    close: string;
+    months: [
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+    ];
+    weekdays: [string, string, string, string, string, string, string];
+    dayLabel: (date: string, chosen: boolean) => string;
+  };
   today: {
     title: string;
     parts: Record<
@@ -220,8 +243,6 @@ export interface Strings {
     habitsText: string;
     coffeeQ: string;
     coffeeOptions: Record<'no' | 'some' | 'more', string>;
-    coffeeNoNote: string;
-    coffeeYesNote: string;
     alcoholQ: string;
     alcoholOptions: Record<'no' | 'some' | 'more', string>;
     medsTitle: string;
@@ -243,7 +264,7 @@ export interface Strings {
     off: string;
     lastText: string;
     doneTitle: (name: string) => string;
-    summary: (parts: string, count: number, noCoffee: boolean, morning: string | null) => string;
+    summary: (parts: string, count: number, morning: string | null) => string;
   };
   profileCard: {
     title: string;
@@ -379,6 +400,29 @@ const en: Strings = {
     ],
   },
   common: { undo: 'Undo', remove: 'Remove', removeNamed: (name) => `Remove ${name}` },
+  calendar: {
+    pick: 'Pick a date',
+    previous: 'Previous month',
+    next: 'Next month',
+    today: 'Today',
+    close: 'Close',
+    months: [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ],
+    weekdays: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+    dayLabel: (date, chosen) => (chosen ? `${date}, chosen` : date),
+  },
   today: {
     title: 'Today',
     parts: {
@@ -491,7 +535,7 @@ const en: Strings = {
     dayOfMonth: 'Day of month',
     addFixedCost: '+ Add fixed cost',
     income: 'CAF payment',
-    lastPayment: 'Last payment (DD-MM-YYYY)',
+    lastPayment: 'Last payment',
     nextExpected: (date) => `Next one expected on ${date}`,
     noIncomeYet: 'Until this is set, fixed costs are counted to the end of the month.',
     removed: (name) => `Removed ${name}`,
@@ -629,11 +673,9 @@ const en: Strings = {
     from: 'From',
     to: 'To',
     habitsTitle: 'Habits',
-    habitsText: "So advice fits your life, not someone else's.",
+    habitsText: 'Optional. Advice only talks about what is part of your life.',
     coffeeQ: 'Do you drink coffee?',
     coffeeOptions: { no: 'No', some: 'Yes, 1–2 a day', more: 'Yes, more' },
-    coffeeNoNote: 'Got it: Feel will never talk about coffee.',
-    coffeeYesNote: 'Feel will suggest a last-cup time from your bedtime.',
     alcoholQ: 'Alcohol?',
     alcoholOptions: { no: 'No', some: 'Sometimes', more: 'Often' },
     medsTitle: 'Meds & supplements',
@@ -669,8 +711,8 @@ const en: Strings = {
     lastText:
       'Health answers stay on this phone. You can add up to 2 people later, and they only see what you choose.',
     doneTitle: (name) => `You're set, ${name}`,
-    summary: (parts, count, noCoffee, morning) =>
-      `${count} parts on: ${parts}. ${noCoffee ? 'No coffee talk. ' : ''}${
+    summary: (parts, count, morning) =>
+      `${count} parts on: ${parts}. ${
         morning === null ? 'No morning notification.' : `See you at ${morning}.`
       }`,
   },
@@ -842,6 +884,29 @@ const fr: Strings = {
     ],
   },
   common: { undo: 'Annuler', remove: 'Supprimer', removeNamed: (name) => `Supprimer ${name}` },
+  calendar: {
+    pick: 'Choisir une date',
+    previous: 'Mois précédent',
+    next: 'Mois suivant',
+    today: 'Aujourd’hui',
+    close: 'Fermer',
+    months: [
+      'janvier',
+      'février',
+      'mars',
+      'avril',
+      'mai',
+      'juin',
+      'juillet',
+      'août',
+      'septembre',
+      'octobre',
+      'novembre',
+      'décembre',
+    ],
+    weekdays: ['L', 'M', 'M', 'J', 'V', 'S', 'D'],
+    dayLabel: (date, chosen) => (chosen ? `${date}, choisie` : date),
+  },
   today: {
     title: "Aujourd'hui",
     parts: {
@@ -956,7 +1021,7 @@ const fr: Strings = {
     dayOfMonth: 'Jour du mois',
     addFixedCost: '+ Ajouter un frais fixe',
     income: 'Versement CAF',
-    lastPayment: 'Dernier versement (JJ-MM-AAAA)',
+    lastPayment: 'Dernier versement',
     nextExpected: (date) => `Prochain versement prévu le ${date}`,
     noIncomeYet:
       'Tant que ce n’est pas rempli, les frais fixes sont comptés jusqu’à la fin du mois.',
@@ -1099,11 +1164,9 @@ const fr: Strings = {
     from: 'De',
     to: 'À',
     habitsTitle: 'Habitudes',
-    habitsText: 'Pour que les conseils collent à ta vie, pas à celle de quelqu’un d’autre.',
+    habitsText: 'Facultatif. Les conseils ne parlent que de ce qui fait partie de ta vie.',
     coffeeQ: 'Bois-tu du café ?',
     coffeeOptions: { no: 'Non', some: 'Oui, 1 ou 2 par jour', more: 'Oui, plus' },
-    coffeeNoNote: 'Compris : Feel ne parlera jamais de café.',
-    coffeeYesNote: 'Feel proposera une heure de dernière tasse selon ton coucher.',
     alcoholQ: 'Alcool ?',
     alcoholOptions: { no: 'Non', some: 'Parfois', more: 'Souvent' },
     medsTitle: 'Médicaments et compléments',
@@ -1139,8 +1202,8 @@ const fr: Strings = {
     lastText:
       'Les réponses santé restent sur ce téléphone. Tu pourras ajouter jusqu’à 2 personnes, et elles ne verront que ce que tu choisis.',
     doneTitle: (name) => `C’est prêt, ${name}`,
-    summary: (parts, count, noCoffee, morning) =>
-      `${count} parties activées : ${parts}. ${noCoffee ? 'Pas de café. ' : ''}${
+    summary: (parts, count, morning) =>
+      `${count} parties activées : ${parts}. ${
         morning === null ? 'Pas de notification le matin.' : `À ${morning} demain matin.`
       }`,
   },

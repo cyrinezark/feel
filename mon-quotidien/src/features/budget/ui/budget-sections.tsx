@@ -3,9 +3,10 @@ import { StyleSheet, View } from 'react-native';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { CommitField } from '@/components/commit-field';
+import { DateField } from '@/components/date-field';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { formatDate, parseDate, type IsoDate } from '@/lib/dates';
+import { formatDate, todayIso, type IsoDate } from '@/lib/dates';
 import { centsToInput, formatCents, parseEuros, sumCents } from '@/lib/money';
 import { useStrings } from '@/features/language/ui/use-strings';
 import type { ManualAccount } from '../data/budget-settings';
@@ -156,14 +157,12 @@ export function IncomeSection({ lastIncomeDate }: { lastIncomeDate?: IsoDate }) 
     <View style={styles.section}>
       <SectionHeader title={t.budget.income} />
       <Card>
-        <CommitField<IsoDate | undefined>
+        <ThemedText style={styles.fieldLabel}>{t.budget.lastPayment}</ThemedText>
+        <DateField
           label={t.budget.lastPayment}
-          value={lastIncomeDate}
-          format={(date) => (date ? formatDate(date) : '')}
-          parse={parseDate}
-          onCommit={(date) => date && setLastIncomeDate(date)}
-          placeholder="DD-MM-YYYY"
-          keyboardType="numbers-and-punctuation"
+          value={lastIncomeDate ?? null}
+          onChange={(date) => void setLastIncomeDate(date)}
+          max={todayIso()}
         />
         <ThemedText type="label" themeColor="textSecondary">
           {lastIncomeDate
@@ -176,6 +175,7 @@ export function IncomeSection({ lastIncomeDate }: { lastIncomeDate?: IsoDate }) 
 }
 
 const styles = StyleSheet.create({
+  fieldLabel: { fontWeight: 600 },
   section: {
     gap: Spacing.two,
   },

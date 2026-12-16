@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { DateField } from '@/components/date-field';
 import { CheckChips, Chips, Stepper } from '@/components/choice';
 import { PressScale } from '@/components/press-scale';
 import { RiseIn } from '@/components/rise-in';
@@ -10,7 +11,7 @@ import { ThemedText } from '@/components/themed-text';
 import { useStrings } from '@/features/language/ui/use-strings';
 import { CYCLE_ANSWERS, clampCycleLength, type CycleAnswer } from '@/features/profile/domain';
 import { useTheme } from '@/hooks/use-theme';
-import { formatDate, parseDate, todayIso } from '@/lib/dates';
+import { formatDate, todayIso, type IsoDate } from '@/lib/dates';
 
 import { PHASES, SYMPTOMS } from '../domain';
 import { CycleWheel, usePhaseColors } from './cycle-wheel';
@@ -157,8 +158,7 @@ function CycleSetUp({ onDone }: { onDone: () => void }) {
   const cycle = useCycle();
   const [answer, setAnswer] = useState<CycleAnswer | null>(cycle.answer);
   const [length, setLength] = useState(cycle.usual);
-  const [text, setText] = useState(cycle.last ? formatDate(cycle.last) : '');
-  const date = parseDate(text);
+  const [date, setDate] = useState<IsoDate | null>(cycle.last);
   const has = answer === 'yes' || answer === 'irregular';
 
   return (
@@ -180,23 +180,7 @@ function CycleSetUp({ onDone }: { onDone: () => void }) {
             />
           </View>
           <ThemedText style={styles.bold}>{o.lastPeriod}</ThemedText>
-          <TextInput
-            accessibilityLabel={o.lastPeriod}
-            value={text}
-            onChangeText={setText}
-            placeholder={o.datePlaceholder}
-            placeholderTextColor={theme.textSecondary}
-            keyboardType="numbers-and-punctuation"
-            style={[
-              styles.field,
-              { color: theme.text, borderColor: theme.border, backgroundColor: theme.background },
-            ]}
-          />
-          {text.trim() !== '' && date === null ? (
-            <ThemedText type="label" themeColor="accent">
-              {o.badDate}
-            </ThemedText>
-          ) : null}
+          <DateField label={o.lastPeriod} value={date} onChange={setDate} max={todayIso()} />
         </>
       ) : null}
       <PressScale

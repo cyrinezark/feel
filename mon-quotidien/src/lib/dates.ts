@@ -119,3 +119,21 @@ export function weekdayOf(date: IsoDate): number {
   const d = new Date(Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10)));
   return (d.getUTCDay() + 6) % 7;
 }
+
+/**
+ * The days shown for a month in a calendar, Monday first: always 6 weeks of 7 days, with the
+ * end of the month before and the start of the month after filling the gaps.
+ */
+export function monthGrid(month: YearMonth): { date: IsoDate; inMonth: boolean }[] {
+  const first = `${month}-01`;
+  const start = addDays(first, -weekdayOf(first));
+  return Array.from({ length: 42 }, (_, i) => {
+    const date = addDays(start, i);
+    return { date, inMonth: monthOf(date) === month };
+  });
+}
+
+/** The month before. */
+export function previousMonth(month: YearMonth): YearMonth {
+  return monthOf(addDays(`${month}-01`, -1));
+}

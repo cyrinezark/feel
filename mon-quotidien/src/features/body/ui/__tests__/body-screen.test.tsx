@@ -58,7 +58,9 @@ describe('Body › Cycle (spec 008)', () => {
     await render(<BodyRoute />);
     expect(await screen.findByText('Set up your cycle')).toBeTruthy();
     await fireEvent.press(screen.getByText('Yes'));
-    await fireEvent.changeText(screen.getByLabelText('Last period started'), '27-11-2026');
+    await fireEvent.press(screen.getByLabelText('Last period started: Pick a date'));
+    await fireEvent.press(screen.getByLabelText('Previous month'));
+    await fireEvent.press(screen.getByLabelText('27-11-2026'));
     await fireEvent.press(screen.getByText('Save'));
 
     expect(await screen.findByText('Day 20')).toBeTruthy();

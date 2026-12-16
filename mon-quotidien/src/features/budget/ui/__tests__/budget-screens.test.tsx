@@ -112,13 +112,15 @@ describe('Budget', () => {
     expect(screen.getByDisplayValue('0.00')).toBeTruthy();
   });
 
-  it('reads the CAF date as DD-MM-YYYY and shows the next expected payment', async () => {
+  it('picks the last payment on a calendar and shows the next expected one', async () => {
     await render(<BudgetScreen />);
-    const date = await screen.findByLabelText('Last payment (DD-MM-YYYY)');
-    await fireEvent.changeText(date, '31/01/2027');
-    await fireEvent(date, 'blur');
-    expect(screen.getByDisplayValue('31-01-2027')).toBeTruthy();
-    expect(screen.getByText('Next one expected on 28-02-2027')).toBeTruthy();
+    await fireEvent.press(await screen.findByLabelText('Last payment: Pick a date'));
+    await fireEvent.press(screen.getByLabelText('05-12-2026'));
+    expect(screen.getByLabelText('Last payment: 05-12-2026')).toBeTruthy();
+    expect(screen.getByText('Next one expected on 05-01-2027')).toBeTruthy();
+    // Days after today cannot be picked.
+    await fireEvent.press(screen.getByLabelText('Last payment: 05-12-2026'));
+    expect(screen.getByLabelText('20-12-2026')).toBeDisabled();
   });
 });
 
