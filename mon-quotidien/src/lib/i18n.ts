@@ -203,6 +203,43 @@ export interface Strings {
     countries: Record<string, string>;
     categories: Record<string, string>;
   };
+  homeChores: {
+    title: string;
+    subtitle: (due: number) => string;
+    add: string;
+    thisWeek: string;
+    choresDone: string;
+    days: (n: number) => string;
+    next: string;
+    nothingPlanned: string;
+    today: string;
+    oneAtATime: string;
+    allDone: string;
+    done: string;
+    later: string;
+    undo: string;
+    markedDone: (name: string) => string;
+    week: string;
+    maxPerDay: string;
+    weekNote: string;
+    all: string;
+    tapToMark: string;
+    every: (days: number) => string;
+    lastDone: (date: string) => string;
+    neverDone: string;
+    remove: (name: string) => string;
+    newTask: string;
+    taskLabel: string;
+    taskPlaceholder: string;
+    howOften: string;
+    save: string;
+    cancel: string;
+    rhythmTitle: string;
+    rhythmBody: string;
+    addSuggestions: string;
+    suggestions: { name: string; everyDays: number }[];
+    shortDays: [string, string, string, string, string, string, string];
+  };
   me: { title: string; subtitle: string };
   reminder: {
     title: string;
@@ -748,6 +785,61 @@ const en: Strings = {
       savings: 'Savings',
       internal: 'Between my accounts',
     },
+  },
+  homeChores: {
+    title: 'Home',
+    subtitle: (due) =>
+      due === 0 ? 'Nothing due today' : due === 1 ? '1 thing due today' : `${due} things due today`,
+    add: 'Add a chore',
+    thisWeek: 'This week',
+    choresDone: 'chores done',
+    days: (n) => (n === 1 ? '1 day' : `${n} days`),
+    next: 'Next',
+    nothingPlanned: 'nothing planned',
+    today: 'Today',
+    oneAtATime: 'one at a time is enough',
+    allDone: 'All done for today. Enjoy your space.',
+    done: 'Done',
+    later: 'Later',
+    undo: 'Undo',
+    markedDone: (name) => `${name} done.`,
+    week: 'The next 7 days',
+    maxPerDay: 'max 2 a day',
+    weekNote: 'Chores slide to the next free day by themselves. No red marks.',
+    all: 'All chores',
+    tapToMark: 'tap one to mark it done',
+    every: (days) =>
+      days === 1
+        ? 'every day'
+        : days === 7
+          ? 'every week'
+          : days === 14
+            ? 'every 2 weeks'
+            : days === 30
+              ? 'every month'
+              : `every ${days} days`,
+    lastDone: (date) => `last done ${date}`,
+    neverDone: 'not done yet',
+    remove: (name) => `Remove ${name}`,
+    newTask: 'New chore',
+    taskLabel: 'Chore',
+    taskPlaceholder: 'Anything: water the plants, laundry…',
+    howOften: 'How often?',
+    save: 'Add it',
+    cancel: 'Cancel',
+    rhythmTitle: 'A good rhythm for one person',
+    rhythmBody:
+      'Laundry every 3–4 days · towels weekly · sheets every 2 weeks · check the fridge before shopping · 10-minute tidy each evening.',
+    addSuggestions: 'Add these',
+    suggestions: [
+      { name: 'Laundry', everyDays: 4 },
+      { name: 'Towels', everyDays: 7 },
+      { name: 'Sheets', everyDays: 14 },
+      { name: 'Check the fridge', everyDays: 7 },
+      { name: 'Evening tidy', everyDays: 1 },
+      { name: 'Bins', everyDays: 3 },
+    ],
+    shortDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
   },
   me: { title: 'Me', subtitle: 'Your settings. Everything here can be turned off.' },
   reminder: {
@@ -1398,6 +1490,65 @@ const fr: Strings = {
       savings: 'Épargne',
       internal: 'Entre mes comptes',
     },
+  },
+  homeChores: {
+    title: 'Maison',
+    subtitle: (due) =>
+      due === 0
+        ? 'Rien à faire aujourd’hui'
+        : due === 1
+          ? '1 chose à faire aujourd’hui'
+          : `${due} choses à faire aujourd’hui`,
+    add: 'Ajouter une tâche',
+    thisWeek: 'Cette semaine',
+    choresDone: 'tâches faites',
+    days: (n) => (n === 1 ? '1 jour' : `${n} jours`),
+    next: 'Ensuite',
+    nothingPlanned: 'rien de prévu',
+    today: 'Aujourd’hui',
+    oneAtATime: 'une à la fois suffit',
+    allDone: 'Tout est fait pour aujourd’hui. Profite de ton espace.',
+    done: 'Fait',
+    later: 'Plus tard',
+    undo: 'Annuler',
+    markedDone: (name) => `${name} : fait.`,
+    week: 'Les 7 prochains jours',
+    maxPerDay: '2 par jour maximum',
+    weekNote: 'Les tâches glissent toutes seules au prochain jour libre. Pas de marques rouges.',
+    all: 'Toutes les tâches',
+    tapToMark: 'touche-en une pour la marquer faite',
+    every: (days) =>
+      days === 1
+        ? 'chaque jour'
+        : days === 7
+          ? 'chaque semaine'
+          : days === 14
+            ? 'toutes les 2 semaines'
+            : days === 30
+              ? 'chaque mois'
+              : `tous les ${days} jours`,
+    lastDone: (date) => `faite le ${date}`,
+    neverDone: 'pas encore faite',
+    remove: (name) => `Retirer ${name}`,
+    newTask: 'Nouvelle tâche',
+    taskLabel: 'Tâche',
+    taskPlaceholder: 'N’importe quoi : arroser les plantes, lessive…',
+    howOften: 'À quelle fréquence ?',
+    save: 'Ajouter',
+    cancel: 'Annuler',
+    rhythmTitle: 'Un bon rythme pour une personne',
+    rhythmBody:
+      'Lessive tous les 3–4 jours · serviettes chaque semaine · draps toutes les 2 semaines · vérifier le frigo avant les courses · 10 minutes de rangement le soir.',
+    addSuggestions: 'Ajouter celles-ci',
+    suggestions: [
+      { name: 'Lessive', everyDays: 4 },
+      { name: 'Serviettes', everyDays: 7 },
+      { name: 'Draps', everyDays: 14 },
+      { name: 'Vérifier le frigo', everyDays: 7 },
+      { name: 'Rangement du soir', everyDays: 1 },
+      { name: 'Poubelles', everyDays: 3 },
+    ],
+    shortDays: ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'],
   },
   me: { title: 'Moi', subtitle: 'Tes réglages. Tout peut être désactivé.' },
   reminder: {

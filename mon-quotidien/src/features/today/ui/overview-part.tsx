@@ -25,6 +25,7 @@ import { thingsLeftToday, type MoodLevel, type TodayPart } from '../domain';
 import { useProfile } from '@/features/profile/ui/use-profile';
 import { useCycle } from '@/features/cycle/ui/use-cycle';
 import { useGym } from '@/features/gym/ui/use-gym';
+import { useHome } from '@/features/home/ui/use-home';
 import { countTaken } from '@/features/meds/domain';
 import { useMeds } from '@/features/meds/ui/use-meds';
 
@@ -77,6 +78,7 @@ export function OverviewPart({
   const done = countTaken(meds, taken);
   const cycle = useCycle();
   const gym = useGym();
+  const home = useHome();
   const day = cycle.has ? cycle.now : null;
 
   const bubbles: BubbleSpec[] = [
@@ -141,7 +143,16 @@ export function OverviewPart({
       cx: 160,
       cy: 292,
     },
-    { part: 'home', icon: 'home', value: '—', label: setUp, share: 0, d: 88, cx: 272, cy: 296 },
+    {
+      part: 'home',
+      icon: 'home',
+      value: home.home.chores.length > 0 ? String(home.due.length) : '—',
+      label: home.home.chores.length > 0 ? t.today.parts.home : setUp,
+      share: home.home.chores.length > 0 ? 1 / (1 + home.due.length) : 0,
+      d: 88,
+      cx: 272,
+      cy: 296,
+    },
   ];
   // Keep the prototype's places, in order, for the bubbles that are shown.
   const slots = bubbles.map(({ d, cx, cy }) => ({ d, cx, cy }));

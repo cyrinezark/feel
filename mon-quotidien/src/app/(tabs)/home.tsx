@@ -1,5 +1,5 @@
-import { ComingSoon } from '@/features/modules/ui/coming-soon';
+import { HomeScreen } from '@/features/home/ui/home-screen';
 
 export default function HomeRoute() {
-  return <ComingSoon module="home" />;
+  return <HomeScreen />;
 }

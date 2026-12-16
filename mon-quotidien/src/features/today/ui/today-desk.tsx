@@ -9,6 +9,7 @@ import { RiseIn } from '@/components/rise-in';
 import { ThemedText } from '@/components/themed-text';
 import { useCycle } from '@/features/cycle/ui/use-cycle';
 import { useGym } from '@/features/gym/ui/use-gym';
+import { choreDone, useHome } from '@/features/home/ui/use-home';
 import { useLeftToSpend } from '@/features/budget/ui/use-budget';
 import { useStrings } from '@/features/language/ui/use-strings';
 import { countTaken } from '@/features/meds/domain';
@@ -405,10 +406,38 @@ function SleepPanel() {
 
 function HomePanel() {
   const { t } = useStrings();
+  const theme = useTheme();
+  const home = useHome();
+  if (home.home.chores.length === 0) {
+    return (
+      <Panel style={styles.grow}>
+        <PanelTitle icon="home">{t.desk.homeTitle}</PanelTitle>
+        <SetUpLink text={t.today.home.setUpText} action={t.today.home.action} href="/home" />
+      </Panel>
+    );
+  }
   return (
     <Panel style={styles.grow}>
       <PanelTitle icon="home">{t.desk.homeTitle}</PanelTitle>
-      <SetUpLink text={t.today.home.setUpText} action={t.today.home.action} href="/home" />
+      <ThemedText themeColor="textSecondary">{t.homeChores.subtitle(home.due.length)}</ThemedText>
+      {home.due.slice(0, 3).map((c) => (
+        <PressScale
+          key={c.id}
+          accessibilityRole="button"
+          accessibilityLabel={`${t.homeChores.done}: ${c.name}`}
+          onPress={() => void choreDone(c.id)}
+          style={[styles.choreLine, { borderColor: theme.border }]}
+        >
+          <Icon name={c.icon} size={18} color={theme.accent} />
+          <ThemedText style={styles.choreName} numberOfLines={1}>
+            {c.name}
+          </ThemedText>
+          <Icon name="check" size={18} color={theme.textSecondary} />
+        </PressScale>
+      ))}
+      {home.due.length === 0 ? <ThemedText>{t.homeChores.allDone}</ThemedText> : null}
+      <View style={styles.push} />
+      <LinkLine label={t.homeChores.title} href="/home" />
     </Panel>
   );
 }
@@ -498,7 +527,7 @@ function LinkLine({
   href,
 }: {
   label: string;
-  href: '/body?section=sleep' | '/body?section=cycle';
+  href: '/body?section=sleep' | '/body?section=cycle' | '/home';
 }) {
   return (
     <PressScale
@@ -514,6 +543,16 @@ function LinkLine({
 }
 
 const styles = StyleSheet.create({
+  choreLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderWidth: 1,
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    minHeight: 44,
+  },
+  choreName: { flex: 1 },
   page: { flexGrow: 1, paddingHorizontal: 32, paddingVertical: 28, gap: 18 },
   header: {
     flexDirection: 'row',
