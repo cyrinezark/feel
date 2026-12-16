@@ -8,85 +8,106 @@ import { useStrings } from '@/features/language/ui/use-strings';
 import { dayEnergy, dayShare, greetingFor } from '../domain';
 import { clockText } from './clock';
 import { EnergyCurve } from './energy-curve';
+import { PartLink, partStyles } from './part-bits';
 import { UpButton } from './up-button';
 import { clearUp, markUp, minutesNow } from './use-today';
 
 interface HelloPartProps {
   now: Date;
   wake: number | null;
+  active: boolean;
 }
 
-/** Hello: greeting, the time, "I'm up"; once up, the shape of the day. */
-export function HelloPart({ now, wake }: HelloPartProps) {
+/** Hello: greeting, the big clock, the shape of the day, and "I'm up". */
+export function HelloPart({ now, wake, active }: HelloPartProps) {
   const { t } = useStrings();
-  const greeting = t.today.greeting[greetingFor(now.getHours())];
-  const time = clockText(minutesNow(now));
+  const up = wake !== null;
+  const start = wake ?? minutesNow(now);
+  const day = dayEnergy(start);
+  const marks = [
+    { label: t.today.bestFocus, time: clockText(day.focus) },
+    { label: t.today.energyDip, time: clockText(day.dip) },
+    { label: t.today.bedBy, time: clockText(day.bed) },
+  ];
 
-  if (wake === null) {
-    return (
-      <View style={styles.part}>
-        <ThemedText type="title" style={styles.center} accessibilityRole="header">
-          {greeting}
-        </ThemedText>
-        <ThemedText type="display" style={styles.center}>
-          {time}
-        </ThemedText>
-        <UpButton
-          label={t.today.up}
-          onUp={() => {
-            markUp().catch(() => console.warn('Wake time could not be saved.'));
-          }}
-        />
-        <ThemedText themeColor="textSecondary" style={styles.center}>
-          {t.today.upHint}
-        </ThemedText>
-      </View>
-    );
-  }
-
-  const day = dayEnergy(wake);
   return (
-    <View style={styles.part}>
-      <ThemedText type="title" style={styles.center} accessibilityRole="header">
-        {greeting}
-      </ThemedText>
-      <RiseIn style={styles.row}>
-        <ThemedText themeColor="textSecondary">{t.today.upAt(clockText(wake))}</ThemedText>
-        <PressScale
-          accessibilityRole="button"
-          hitSlop={10}
-          onPress={() => {
-            clearUp().catch(() => console.warn('Wake time could not be cleared.'));
-          }}
+    <View style={partStyles.part}>
+      <RiseIn active={active}>
+        <ThemedText themeColor="textSecondary" style={styles.over} accessibilityRole="header">
+          {up ? t.today.upAtLabel : t.today.greeting[greetingFor(now.getHours())]}
+        </ThemedText>
+      </RiseIn>
+      <RiseIn active={active} delay={80}>
+        <ThemedText style={styles.clock} numberOfLines={1} adjustsFontSizeToFit>
+          {clockText(start)}
+        </ThemedText>
+      </RiseIn>
+      <RiseIn active={active} delay={160} style={[styles.curve, !up && styles.faded]}>
+        <EnergyCurve share={up ? dayShare(start, minutesNow(now)) : 0} />
+      </RiseIn>
+      <RiseIn active={active} delay={240} style={styles.marks}>
+        <View
+          accessible
+          accessibilityLabel={t.today.energyLabel(
+            marks[0]?.time ?? '',
+            marks[1]?.time ?? '',
+            marks[2]?.time ?? '',
+          )}
+          style={styles.marksRow}
         >
-          <ThemedText themeColor="accent">{t.today.notYet}</ThemedText>
-        </PressScale>
+          {marks.map((mark) => (
+            <View key={mark.label} style={styles.mark}>
+              <ThemedText type="label" themeColor="textSecondary">
+                {mark.label}
+              </ThemedText>
+              <ThemedText style={styles.markTime}>{mark.time}</ThemedText>
+            </View>
+          ))}
+        </View>
       </RiseIn>
-      <RiseIn delay={120} style={styles.curve}>
-        <EnergyCurve share={dayShare(wake, minutesNow(now))} />
-      </RiseIn>
-      <RiseIn delay={260} style={styles.marks}>
-        <ThemedText type="heading" style={styles.center}>
-          {t.today.focus(clockText(day.focus))}
-        </ThemedText>
-        <ThemedText themeColor="textSecondary" style={styles.center}>
-          {t.today.dip(clockText(day.dip))}
-        </ThemedText>
-        <ThemedText themeColor="textSecondary" style={styles.center}>
-          {t.today.secondWind(clockText(day.secondWind))}
-        </ThemedText>
-        <ThemedText themeColor="textSecondary" style={styles.center}>
-          {t.today.bed(clockText(day.bed))}
-        </ThemedText>
+      {up ? (
+        <RiseIn active={active} delay={320}>
+          <PressScale
+            accessibilityRole="button"
+            hitSlop={10}
+            onPress={() => {
+              clearUp().catch(() => console.warn('Wake time could not be cleared.'));
+            }}
+          >
+            <ThemedText themeColor="textSecondary">{t.today.notYet}</ThemedText>
+          </PressScale>
+        </RiseIn>
+      ) : (
+        <RiseIn active={active} delay={320}>
+          <UpButton
+            label={t.today.up}
+            onUp={() => {
+              markUp().catch(() => console.warn('Wake time could not be saved.'));
+            }}
+          />
+        </RiseIn>
+      )}
+      <RiseIn active={active} delay={400}>
+        <PartLink label={t.today.sleepLink} href="/body" icon="moon" />
       </RiseIn>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  part: { alignItems: 'center', gap: 16, width: '100%' },
-  center: { textAlign: 'center' },
-  row: { flexDirection: 'row', gap: 12, alignItems: 'center' },
-  marks: { gap: 6, alignItems: 'center' },
+  over: { fontSize: 18, textAlign: 'center' },
+  clock: {
+    fontSize: 80,
+    lineHeight: 88,
+    fontWeight: 700,
+    letterSpacing: -3,
+    textAlign: 'center',
+    fontVariant: ['tabular-nums'],
+  },
   curve: { width: '100%', alignItems: 'center' },
+  faded: { opacity: 0.4 },
+  marks: { alignSelf: 'stretch' },
+  marksRow: { flexDirection: 'row', justifyContent: 'space-around' },
+  mark: { alignItems: 'center', gap: 2, flex: 1 },
+  markTime: { fontSize: 20, lineHeight: 26, fontWeight: 700, fontVariant: ['tabular-nums'] },
 });

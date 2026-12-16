@@ -1,49 +1,56 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
+  interpolate,
   useAnimatedReaction,
   useAnimatedRef,
   useAnimatedScrollHandler,
+  useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { MeButton } from '@/components/me-button';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { useWide } from '@/hooks/use-layout';
+import { Spacing } from '@/constants/theme';
+import { useTabBarInset, useWide } from '@/hooks/use-layout';
 import { useStrings } from '@/features/language/ui/use-strings';
 import { useTheme } from '@/hooks/use-theme';
 
 import { TODAY_PARTS, type TodayPart } from '../domain';
 import { Backdrop } from './backdrop';
+import { CyclePart } from './cycle-part';
+import { FoodPart } from './food-part';
+import { GymPart } from './gym-part';
 import { HelloPart } from './hello-part';
+import { HomePart } from './home-part';
 import { MoneyPart } from './money-part';
+import { MoodPart } from './mood-part';
 import { OverviewPart } from './overview-part';
 import { PartWheel } from './part-wheel';
-import { TodayWide } from './today-wide';
-import { useNow, useWake } from './use-today';
-
-/** Today: one part at a time on a phone, everything side by side on a computer. */
-export function TodayScreen() {
-  const wide = useWide();
-  return wide ? <TodayWide /> : <TodayPager />;
-}
+import { useMood, useNow, useWake } from './use-today';
 
 /**
- * Today on a phone: one part per screen, swiped sideways, with the curved wheel above the tab bar
- * and the whole screen in the part's colour (spec 031).
+ * Today: one part per screen, swiped sideways (or picked on the wheel), with the curved wheel
+ * above the tab bar and the whole screen in the part's colour (spec 031). Same on a computer,
+ * where the sidebar replaces the tab bar.
  */
-function TodayPager() {
+export function TodayScreen() {
   const { t } = useStrings();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const window = useWindowDimensions();
+  const wide = useWide();
+  const tabBarInset = useTabBarInset();
   const still = useReducedMotion();
   const now = useNow();
+  const mood = useMood();
   const { wake, start, loaded } = useWake();
 
+  // The pager's own width (narrower than the window next to the computer sidebar).
+  const [width, setWidth] = useState(window.width);
   const pager = useAnimatedRef<Animated.ScrollView>();
   const progress = useSharedValue(TODAY_PARTS.indexOf(start));
   const [current, setCurrent] = useState(TODAY_PARTS.indexOf(start));
@@ -66,6 +73,13 @@ function TodayPager() {
     requestAnimationFrame(() => goTo(index, false));
   }, [goTo, loaded, start]);
 
+  // Keep the same part in view when the window is resized.
+  useEffect(() => {
+    pager.current?.scrollTo({ x: current * width, animated: false });
+    // Only on a new width.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [width]);
+
   const onScroll = useAnimatedScrollHandler((event) => {
     if (width > 0) progress.set(event.contentOffset.x / width);
   });
@@ -77,14 +91,38 @@ function TodayPager() {
   );
 
   const open = (part: TodayPart) => goTo(TODAY_PARTS.indexOf(part), true);
-  const labels = t.today.parts;
+  const room = Math.min(width, 560) - Spacing.four * 2;
+
+  const partFor = (part: TodayPart, active: boolean): ReactNode => {
+    switch (part) {
+      case 'overview':
+        return <OverviewPart wake={wake} mood={mood} active={active} width={room} onOpen={open} />;
+      case 'hello':
+        return <HelloPart now={now} wake={wake} active={active} />;
+      case 'mood':
+        return <MoodPart active={active} />;
+      case 'food':
+        return <FoodPart active={active} />;
+      case 'cycle':
+        return <CyclePart active={active} />;
+      case 'gym':
+        return <GymPart active={active} />;
+      case 'money':
+        return <MoneyPart active={active} />;
+      case 'home':
+        return <HomePart active={active} />;
+    }
+  };
 
   return (
-    <View style={[styles.screen, { backgroundColor: theme.background }]}>
-      <Backdrop progress={progress} />
+    <View
+      style={[styles.screen, { backgroundColor: theme.background }]}
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+    >
+      <Backdrop progress={progress} width={width} />
 
       <View style={[styles.header, { paddingTop: insets.top + Spacing.two }]}>
-        <MeButton />
+        {wide ? null : <MeButton />}
       </View>
 
       <Animated.ScrollView
@@ -105,22 +143,21 @@ function TodayPager() {
             accessibilityElementsHidden={i !== current}
             importantForAccessibility={i === current ? 'auto' : 'no-hide-descendants'}
           >
-            <View style={styles.inner}>
-              {part === 'overview' ? <OverviewPart wake={wake} onOpen={open} /> : null}
-              {part === 'hello' ? <HelloPart now={now} wake={wake} /> : null}
-              {part === 'money' ? <MoneyPart /> : null}
-            </View>
+            <Page index={i} progress={progress}>
+              {partFor(part, i === current)}
+            </Page>
           </ScrollView>
         ))}
       </Animated.ScrollView>
 
-      <View style={{ paddingBottom: insets.bottom + BottomTabInset }}>
+      <View style={{ paddingBottom: insets.bottom + (wide ? Spacing.three : tabBarInset) }}>
         <PartWheel
           parts={TODAY_PARTS}
-          labels={labels}
+          labels={t.today.parts}
           label={t.today.partsLabel}
           current={current}
           progress={progress}
+          width={width}
           onPick={(i) => goTo(i, true)}
         />
       </View>
@@ -128,9 +165,29 @@ function TodayPager() {
   );
 }
 
+/** A part shrinks and fades a little as it slides away, like in the prototype. */
+function Page({
+  index,
+  progress,
+  children,
+}: {
+  index: number;
+  progress: SharedValue<number>;
+  children: ReactNode;
+}) {
+  const look = useAnimatedStyle(() => {
+    const away = Math.min(1, Math.abs(progress.value - index));
+    return {
+      opacity: interpolate(away, [0, 1], [1, 0.2]),
+      transform: [{ scale: interpolate(away, [0, 1], [1, 0.88]) }],
+    };
+  });
+  return <Animated.View style={[styles.inner, look]}>{children}</Animated.View>;
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: { paddingHorizontal: Spacing.three, flexDirection: 'row' },
+  header: { paddingHorizontal: Spacing.three, flexDirection: 'row', minHeight: 44 },
   pager: { flex: 1 },
   page: {
     flexGrow: 1,
@@ -139,5 +196,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.four,
     paddingVertical: Spacing.three,
   },
-  inner: { width: '100%', maxWidth: MaxContentWidth, alignItems: 'center' },
+  inner: { width: '100%', maxWidth: 560, alignItems: 'center' },
 });

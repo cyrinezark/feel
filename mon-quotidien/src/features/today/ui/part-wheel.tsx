@@ -22,6 +22,8 @@ interface PartWheelProps {
   label: string;
   current: number;
   progress: SharedValue<number>;
+  /** Width of the wheel; the window's width when not given. */
+  width?: number;
   onPick: (index: number) => void;
 }
 
@@ -29,9 +31,18 @@ interface PartWheelProps {
  * The curved wheel above the tab bar: the current part sits in the middle, the others on
  * both sides along a circle. It turns with the finger while swiping between parts.
  */
-export function PartWheel({ parts, labels, label, current, progress, onPick }: PartWheelProps) {
+export function PartWheel({
+  parts,
+  labels,
+  label,
+  current,
+  progress,
+  width: given,
+  onPick,
+}: PartWheelProps) {
   const theme = useTheme();
-  const { width } = useWindowDimensions();
+  const window = useWindowDimensions();
+  const width = given ?? window.width;
   const cx = width / 2;
   const half = Math.min(cx + 20, RADIUS * 0.9);
   const rise = RADIUS - Math.sqrt(RADIUS ** 2 - half ** 2);

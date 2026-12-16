@@ -2,8 +2,16 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 
 import { todayIso } from '@/lib/dates';
 
+import { moodStore } from '../data/mood-store';
 import { wakeStore } from '../data/wake-store';
-import { startPart, wakeToday, type ClockMinutes, type TodayPart } from '../domain';
+import {
+  moodOfToday,
+  startPart,
+  wakeToday,
+  type ClockMinutes,
+  type MoodLevel,
+  type TodayPart,
+} from '../domain';
 
 const minutesNow = (date: Date): ClockMinutes => date.getHours() * 60 + date.getMinutes();
 
@@ -40,6 +48,24 @@ export function markUp(now: Date = new Date()): Promise<void> {
 
 export function clearUp(): Promise<void> {
   return wakeStore.update(() => null);
+}
+
+/** Today's mood (kept on the phone only), or null when none was picked today. */
+export function useMood(): MoodLevel | null {
+  useEffect(() => {
+    moodStore.load().catch(() => console.warn('Mood could not be loaded.'));
+  }, []);
+  const { value } = useSyncExternalStore(
+    moodStore.subscribe,
+    moodStore.getSnapshot,
+    moodStore.getSnapshot,
+  );
+  return moodOfToday(value, todayIso());
+}
+
+export function pickMood(level: MoodLevel): Promise<void> {
+  const saved = { date: todayIso(), level };
+  return moodStore.update(() => saved);
 }
 
 export { minutesNow };

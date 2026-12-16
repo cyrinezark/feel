@@ -49,8 +49,9 @@ one calm part at a time, with colour and motion telling her where she is.
 
 ## Out of scope
 
-- Mood, meds, food, cycle, gym and home parts (each comes with its own module spec).
-- Sign-in as the first screen and the first-launch questions (spec 003).
+- Real data for meds, food, cycle, gym and home (each comes with its own module spec). Until
+  then their parts show the prototype's visuals empty, with a note saying what to set up.
+- The first-launch questions (spec 003).
 - Other palettes (spec 024).
 
 ## Screen
@@ -63,4 +64,15 @@ one calm part at a time, with colour and motion telling her where she is.
 ## Data
 
 - `today.wake.v1`: `{ date: IsoDate, minutes: number }` (minutes after midnight), on the phone,
-  synced with the account like other settings. Nothing else is stored.
+  synced with the account like other settings.
+- `today.mood.v1`: `{ date: IsoDate, level: 0–4 }`, on the phone only: health data is never
+  sent to the account (the store is created with `sync: false`).
+
+## Update (16-12-2026, after Cyrine's review)
+
+- Today has the prototype's 8 parts: Overview, Hello, Mood (with meds), Food, Cycle, Gym,
+  Money, Home. A part without data still shows its rings or gauge, empty, and a "Set up ›"
+  button to the screen where it will be set up.
+- The computer uses the same pager and wheel as the phone, next to the sidebar.
+- Sign-in uses an email and a password: sign in, create an account (confirmed by email), and
+  "Forgot your password?" (a link to choose a new one). The emailed sign-in link is gone.

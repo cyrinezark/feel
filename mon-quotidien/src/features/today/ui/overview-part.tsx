@@ -9,9 +9,11 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
+import Svg, { Circle } from 'react-native-svg';
 
 import { Icon, type IconName } from '@/components/icon';
 import { PressScale } from '@/components/press-scale';
+import { RiseIn } from '@/components/rise-in';
 import { ThemedText } from '@/components/themed-text';
 import { leftToSpendHeadline } from '@/features/budget/domain';
 import { useLeftToSpend } from '@/features/budget/ui/use-budget';
@@ -19,87 +21,230 @@ import { useStrings } from '@/features/language/ui/use-strings';
 import { useTheme } from '@/hooks/use-theme';
 import { withAlpha } from '@/lib/colors';
 
-import type { TodayPart } from '../domain';
+import { thingsLeftToday, type MoodLevel, type TodayPart } from '../domain';
 import { clockText } from './clock';
+import { partStyles } from './part-bits';
+
+// The prototype's bubble layout, in a 350 × 345 box: centre and size of each bubble.
+const BOX_W = 350;
+const BOX_H = 345;
+
+interface BubbleSpec {
+  part: TodayPart;
+  icon: IconName;
+  value: string;
+  label: string;
+  share: number;
+  d: number;
+  cx: number;
+  cy: number;
+}
 
 interface OverviewPartProps {
   wake: number | null;
+  mood: MoodLevel | null;
+  active: boolean;
+  /** Room available for the bubbles. */
+  width: number;
   onOpen: (part: TodayPart) => void;
 }
 
-/** Overview: one floating bubble per part, each opening its part. */
-export function OverviewPart({ wake, onOpen }: OverviewPartProps) {
+/** Overview: one floating circle per part; its ring shows how far along it is. */
+export function OverviewPart({ wake, mood, active, width, onOpen }: OverviewPartProps) {
   const { t, lang } = useStrings();
   const { result, hasAccounts } = useLeftToSpend();
-  const money =
-    result === null ? '…' : hasAccounts ? leftToSpendHeadline(result.amount, lang) : t.budget.setUp;
+  const setUp = t.today.setUp;
+  const money = result !== null && hasAccounts;
+
+  const bubbles: BubbleSpec[] = [
+    {
+      part: 'hello',
+      icon: 'sun',
+      value: wake === null ? '—' : clockText(wake),
+      label: wake === null ? t.today.notUpYet : t.today.upAtLabel,
+      share: wake === null ? 0 : 0.17,
+      d: 112,
+      cx: 70,
+      cy: 64,
+    },
+    {
+      part: 'mood',
+      icon: 'heart',
+      value: mood === null ? '?' : t.today.mood.levels[mood],
+      label: t.today.parts.mood,
+      share: mood === null ? 0 : (mood + 1) / 5,
+      d: 96,
+      cx: 185,
+      cy: 48,
+    },
+    {
+      part: 'mood',
+      icon: 'pill',
+      value: '—',
+      label: t.today.mood.meds,
+      share: 0,
+      d: 92,
+      cx: 290,
+      cy: 78,
+    },
+    { part: 'food', icon: 'bowl', value: '—', label: setUp, share: 0, d: 112, cx: 124, cy: 178 },
+    { part: 'cycle', icon: 'drop', value: '—', label: setUp, share: 0, d: 104, cx: 246, cy: 192 },
+    { part: 'gym', icon: 'dumbbell', value: '—', label: setUp, share: 0, d: 84, cx: 52, cy: 282 },
+    {
+      part: 'money',
+      icon: 'wallet',
+      value: money ? leftToSpendHeadline(result.amount, lang) : '—',
+      label: money ? t.budget.leftToSpend : setUp,
+      share: money && result.total > 0 ? result.amount / result.total : 0,
+      d: 100,
+      cx: 160,
+      cy: 292,
+    },
+    { part: 'home', icon: 'home', value: '—', label: setUp, share: 0, d: 88, cx: 272, cy: 296 },
+  ];
+  const k = Math.min(1.15, Math.max(0.7, width / BOX_W));
 
   return (
-    <View style={styles.part}>
-      <ThemedText type="title" style={styles.center} accessibilityRole="header">
-        {t.today.helloAgain}
-      </ThemedText>
-      <View style={styles.bubbles}>
-        <Bubble
-          icon="sun"
-          title={t.today.parts.hello}
-          value={wake === null ? t.today.notUpYet : t.today.upAt(clockText(wake))}
-          delay={0}
-          onPress={() => onOpen('hello')}
-        />
-        <Bubble
-          icon="wallet"
-          title={t.today.parts.money}
-          value={money}
-          delay={900}
-          onPress={() => onOpen('money')}
-        />
+    <View style={partStyles.part}>
+      <RiseIn active={active} style={styles.heading}>
+        <ThemedText style={partStyles.big} accessibilityRole="header">
+          {t.today.helloAgain}
+        </ThemedText>
+        <ThemedText themeColor="textSecondary" style={styles.left}>
+          {t.today.thingsLeft(thingsLeftToday(wake, mood))}
+        </ThemedText>
+      </RiseIn>
+      <View style={{ width: BOX_W * k, height: BOX_H * k }}>
+        {bubbles.map((b, i) => (
+          <Bubble
+            key={b.icon}
+            spec={b}
+            index={i}
+            scale={k}
+            active={active}
+            onPress={() => onOpen(b.part)}
+          />
+        ))}
       </View>
     </View>
   );
 }
 
-interface BubbleProps {
-  icon: IconName;
-  title: string;
-  value: string;
-  delay: number;
+function Bubble({
+  spec,
+  index,
+  scale,
+  active,
+  onPress,
+}: {
+  spec: BubbleSpec;
+  index: number;
+  scale: number;
+  active: boolean;
   onPress: () => void;
-}
-
-function Bubble({ icon, title, value, delay, onPress }: BubbleProps) {
+}) {
   const theme = useTheme();
   const still = useReducedMotion();
-  const lift = useSharedValue(0);
+  const bob = useSharedValue(0);
+  const shown = useSharedValue(still ? 1 : 0);
+
   useEffect(() => {
     if (still) return;
-    lift.set(
+    bob.set(
       withDelay(
-        delay,
-        withRepeat(withTiming(1, { duration: 3200, easing: Easing.inOut(Easing.sin) }), -1, true),
+        index * 700,
+        withRepeat(
+          withTiming(1, { duration: (4.5 + (index % 3)) * 500, easing: Easing.inOut(Easing.sin) }),
+          -1,
+          true,
+        ),
       ),
     );
-  }, [delay, lift, still]);
-  const bob = useAnimatedStyle(() => ({ transform: [{ translateY: -8 * lift.value }] }));
+  }, [bob, index, still]);
+
+  useEffect(() => {
+    if (still) return;
+    shown.set(
+      active
+        ? withDelay(index * 45, withTiming(1, { duration: 500, easing: Easing.out(Easing.cubic) }))
+        : 0,
+    );
+  }, [active, index, shown, still]);
+
+  const look = useAnimatedStyle(() => ({
+    opacity: shown.value,
+    transform: [{ translateY: -5 * bob.value }, { scale: 0.6 + 0.4 * shown.value }],
+  }));
+
+  const d = spec.d * scale;
+  const r = d / 2 - 4;
+  const length = 2 * Math.PI * r;
+  const share = Math.max(0, Math.min(1, spec.share));
+  const bigOne = spec.d > 100;
 
   return (
-    <Animated.View style={bob}>
+    <Animated.View
+      style={[
+        styles.bubbleBox,
+        {
+          left: (spec.cx - spec.d / 2) * scale,
+          top: (spec.cy - spec.d / 2) * scale,
+          width: d,
+          height: d,
+        },
+        look,
+      ]}
+    >
       <PressScale
         accessibilityRole="button"
-        accessibilityLabel={`${title}: ${value}`}
+        accessibilityLabel={`${spec.label}: ${spec.value}`}
         onPress={onPress}
         depth={0.92}
         style={[
           styles.bubble,
-          { backgroundColor: withAlpha(theme.backgroundElement, 0.62), borderColor: theme.border },
+          {
+            width: d,
+            height: d,
+            borderRadius: d / 2,
+            backgroundColor: withAlpha(theme.backgroundElement, 0.72),
+          },
         ]}
       >
-        <Icon name={icon} size={28} color={theme.accent} />
-        <ThemedText type="heading" numberOfLines={1} adjustsFontSizeToFit style={styles.center}>
-          {value}
+        <Svg width={d} height={d} style={styles.arc}>
+          {share > 0 ? (
+            <Circle
+              cx={d / 2}
+              cy={d / 2}
+              r={r}
+              fill="none"
+              stroke={theme.accent}
+              strokeWidth={4}
+              strokeLinecap="round"
+              strokeDasharray={`${length} ${length}`}
+              strokeDashoffset={length * (1 - share)}
+            />
+          ) : (
+            <Circle
+              cx={d / 2}
+              cy={d / 2}
+              r={r}
+              fill="none"
+              stroke={theme.track}
+              strokeWidth={2}
+              strokeDasharray="3 6"
+            />
+          )}
+        </Svg>
+        <Icon name={spec.icon} size={bigOne ? 20 : 16} color={theme.accent} />
+        <ThemedText
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          style={[styles.value, { fontSize: (bigOne ? 20 : 16) * Math.min(1, scale) }]}
+        >
+          {spec.value}
         </ThemedText>
-        <ThemedText type="label" themeColor="textSecondary">
-          {title}
+        <ThemedText numberOfLines={1} themeColor="textSecondary" style={styles.label}>
+          {spec.label}
         </ThemedText>
       </PressScale>
     </Animated.View>
@@ -107,17 +252,11 @@ function Bubble({ icon, title, value, delay, onPress }: BubbleProps) {
 }
 
 const styles = StyleSheet.create({
-  part: { alignItems: 'center', gap: 32, width: '100%' },
-  center: { textAlign: 'center' },
-  bubbles: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 20 },
-  bubble: {
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    padding: 16,
-  },
+  heading: { alignItems: 'center', gap: 4 },
+  left: { fontSize: 16, textAlign: 'center' },
+  bubbleBox: { position: 'absolute' },
+  bubble: { alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 8 },
+  arc: { position: 'absolute', left: 0, top: 0, transform: [{ rotate: '-90deg' }] },
+  value: { fontWeight: 700, fontVariant: ['tabular-nums'], textAlign: 'center' },
+  label: { fontSize: 11, lineHeight: 14 },
 });

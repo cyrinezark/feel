@@ -39,6 +39,16 @@ const SHAPES = {
       <Path d="M3.5 7l8.5 6 8.5-6" />
     </>
   ),
+  drop: <Path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" />,
+  dumbbell: <Path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12" />,
+  pill: (
+    <>
+      <Rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-45 12 12)" />
+      <Path d="M9.5 9.5l5 5" />
+    </>
+  ),
+  check: <Path d="M5 12.5l4.5 4.5L19 7.5" />,
+  sparkle: <Path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />,
 } as const;
 
 export type IconName = keyof typeof SHAPES;

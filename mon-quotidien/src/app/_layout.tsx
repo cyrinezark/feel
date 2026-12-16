@@ -24,9 +24,16 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => startAccount(), []);
-  const { email, ready } = useAccount();
+  const { email, ready, recovering } = useAccount();
   // Accounts are on: nobody signed in means the welcome screen; wait to know before showing anything.
-  const gate = !accountsConfigured ? null : !ready ? 'waiting' : email === null ? 'welcome' : null;
+  // After a "reset your password" link, the new password comes first.
+  const gate = !accountsConfigured
+    ? null
+    : !ready
+      ? 'waiting'
+      : email === null || recovering
+        ? 'welcome'
+        : null;
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
@@ -47,7 +54,7 @@ export default function RootLayout() {
       </View>
       {gate ? (
         <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.background }]}>
-          {gate === 'welcome' ? <WelcomeScreen /> : null}
+          {gate === 'welcome' ? <WelcomeScreen recovering={recovering} /> : null}
         </View>
       ) : null}
     </ThemeProvider>

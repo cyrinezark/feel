@@ -27,10 +27,19 @@ export function wakeToday(saved: WakeUp | null, today: IsoDate): ClockMinutes | 
   return saved !== null && saved.date === today ? saved.minutes : null;
 }
 
-export type TodayPart = 'overview' | 'hello' | 'money';
+export type TodayPart = 'overview' | 'hello' | 'mood' | 'food' | 'cycle' | 'gym' | 'money' | 'home';
 
-/** Today's parts, in wheel order. */
-export const TODAY_PARTS: readonly TodayPart[] = ['overview', 'hello', 'money'];
+/** Today's parts, in wheel order (as in the design prototype). */
+export const TODAY_PARTS: readonly TodayPart[] = [
+  'overview',
+  'hello',
+  'mood',
+  'food',
+  'cycle',
+  'gym',
+  'money',
+  'home',
+];
 
 /** Where Today opens: Hello until "I'm up" is tapped today, then the overview. */
 export function startPart(saved: WakeUp | null, today: IsoDate): TodayPart {

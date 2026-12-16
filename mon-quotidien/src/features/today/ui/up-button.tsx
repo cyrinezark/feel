@@ -15,14 +15,15 @@ import { PressScale } from '@/components/press-scale';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/hooks/use-theme';
 
-const SIZE = 168;
+const WIDTH = 200;
+const HEIGHT = 60;
 
 interface UpButtonProps {
   label: string;
   onUp: () => void;
 }
 
-/** The big round "I'm up": it pops, rings ripple out, then the day appears. */
+/** The "I'm up" pill: it pops, rings ripple out, then the day appears. */
 export function UpButton({ label, onUp }: UpButtonProps) {
   const theme = useTheme();
   const still = useReducedMotion();
@@ -58,8 +59,8 @@ export function UpButton({ label, onUp }: UpButtonProps) {
           depth={0.9}
           style={[styles.button, { backgroundColor: theme.accent, shadowColor: theme.accent }]}
         >
-          <Icon name="sun" size={34} color={theme.onAccent} />
-          <ThemedText type="heading" themeColor="onAccent">
+          <Icon name="sun" size={22} color={theme.onAccent} />
+          <ThemedText type="heading" themeColor="onAccent" style={styles.text}>
             {label}
           </ThemedText>
         </PressScale>
@@ -88,28 +89,30 @@ function Ring({
 
 const styles = StyleSheet.create({
   box: {
-    width: SIZE,
-    height: SIZE,
-    marginVertical: 18,
+    width: WIDTH,
+    height: HEIGHT,
+    marginVertical: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },
   button: {
-    width: SIZE,
-    height: SIZE,
-    borderRadius: SIZE / 2,
+    width: WIDTH,
+    height: HEIGHT,
+    borderRadius: HEIGHT / 2,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    shadowOpacity: 0.45,
-    shadowRadius: 24,
+    gap: 8,
+    shadowOpacity: 0.35,
+    shadowRadius: 22,
     shadowOffset: { width: 0, height: 10 },
   },
+  text: { fontSize: 19, fontWeight: 700 },
   ring: {
     position: 'absolute',
-    width: SIZE,
-    height: SIZE,
-    borderRadius: SIZE / 2,
+    width: WIDTH,
+    height: HEIGHT,
+    borderRadius: HEIGHT / 2,
     borderWidth: 3,
   },
 });

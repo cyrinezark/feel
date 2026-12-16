@@ -19,9 +19,18 @@ const ORB = 420;
  * The whole screen takes the colour of the current part (30% of it mixed into the page),
  * with a soft light that drifts to a new place for each part. Follows the finger.
  */
-export function Backdrop({ progress }: { progress: SharedValue<number> }) {
+export function Backdrop({
+  progress,
+  width: given,
+}: {
+  progress: SharedValue<number>;
+  /** Width of the page; the window's width when not given. */
+  width?: number;
+}) {
   const theme = useTheme();
-  const { width, height } = useWindowDimensions();
+  const window = useWindowDimensions();
+  const width = given ?? window.width;
+  const height = window.height;
   const steps = TODAY_PARTS.map((_, i) => i);
   const tints = TODAY_PARTS.map((p) => mixColors(PART_LOOK[p].tint(theme), theme.background, 0.3));
   const glows = TODAY_PARTS.map((p) => PART_LOOK[p].glow(theme));

@@ -52,7 +52,11 @@ const metaKey = (key: string) => `${key}::updatedAt`;
  * so every screen sees the same value and redraws when it changes.
  * `parse` must cope with null (nothing saved yet) and damaged JSON.
  */
-export function createKvStore<T>(key: string, parse: (json: string | null) => T): KvStore<T> {
+export function createKvStore<T>(
+  key: string,
+  parse: (json: string | null) => T,
+  options: { sync: boolean } = { sync: true },
+): KvStore<T> {
   const initial: KvSnapshot<T> = { value: parse(null), loaded: false };
   // A new object on every change, so React redraws even when the value looks the same.
   let snapshot = initial;
@@ -107,6 +111,7 @@ export function createKvStore<T>(key: string, parse: (json: string | null) => T)
       listeners.clear();
     },
   };
-  registry.set(key, store);
+  // Health data stays on the phone: such stores are never sent to the account.
+  if (options.sync) registry.set(key, store);
   return store;
 }
