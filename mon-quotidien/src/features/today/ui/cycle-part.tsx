@@ -45,9 +45,13 @@ export function CyclePart({ active }: { active: boolean }) {
       </RiseIn>
       <RiseIn active={active} delay={180}>
         {now ? (
-          <PartLink label={t.today.cycle.whole} href="/body" icon="drop" />
+          <PartLink label={t.today.cycle.whole} href="/body?section=cycle" icon="drop" />
         ) : (
-          <SetUpNote text={t.today.cycle.setUpText} action={t.today.cycle.action} href="/body" />
+          <SetUpNote
+            text={t.today.cycle.setUpText}
+            action={t.today.cycle.action}
+            href="/body?section=cycle"
+          />
         )}
       </RiseIn>
     </View>

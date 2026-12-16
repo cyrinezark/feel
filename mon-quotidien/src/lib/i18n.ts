@@ -264,6 +264,36 @@ export interface Strings {
     taken: (done: number, total: number) => string;
   };
   greetingWithName: (greeting: string, name: string) => string;
+  gym: {
+    thisWeek: string;
+    month: string;
+    ofPlanned: (done: number, planned: number) => string;
+    days: string;
+    daysHint: string;
+    trainedToday: string;
+    trainedTodayDone: string;
+    gymDay: string;
+    restDay: string;
+    next: (day: string) => string;
+    noPlan: string;
+    sessions: string;
+    newSession: string;
+    sessionName: string;
+    newSessionName: string;
+    exercise: string;
+    newExercise: string;
+    addExercise: string;
+    deleteSession: string;
+    edit: string;
+    done: string;
+    setsReps: (sets: number, reps: number) => string;
+    less: string;
+    more: string;
+    noSessions: string;
+    markDay: (day: string, done: boolean) => string;
+    sessionsLink: string;
+    weekdays: [string, string, string, string, string, string, string];
+  };
   body: {
     title: string;
     sections: { cycle: string; sleep: string; gym: string };
@@ -663,6 +693,36 @@ const en: Strings = {
     taken: (done, total) => `${done} of ${total}`,
   },
   greetingWithName: (greeting, name) => `${greeting}, ${name}`,
+  gym: {
+    thisWeek: 'This week',
+    month: 'This month',
+    ofPlanned: (done, planned) => `${done} of ${planned}`,
+    days: 'Gym days',
+    daysHint: 'Tap the days you usually go.',
+    trainedToday: 'I trained today',
+    trainedTodayDone: 'Trained today ✓ (tap to undo)',
+    gymDay: 'Gym day',
+    restDay: 'Rest day',
+    next: (day) => `Next: ${day}`,
+    noPlan: 'No gym days yet',
+    sessions: 'Sessions',
+    newSession: '+ New session',
+    sessionName: 'Session name',
+    newSessionName: 'New session',
+    exercise: 'Exercise',
+    newExercise: 'e.g. Squat',
+    addExercise: '+ Exercise',
+    deleteSession: 'Delete this session',
+    edit: 'Edit',
+    done: 'Done',
+    setsReps: (sets, reps) => `${sets} × ${reps}`,
+    less: 'Less weight',
+    more: 'More weight',
+    noSessions: 'Add a session to keep your exercises and weights.',
+    markDay: (day, done) => (done ? `${day}: trained` : `${day}: not trained`),
+    sessionsLink: 'Sessions and progress',
+    weekdays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+  },
   body: {
     title: 'Body',
     sections: { cycle: 'Cycle', sleep: 'Sleep', gym: 'Gym' },
@@ -1103,6 +1163,36 @@ const fr: Strings = {
     taken: (done, total) => `${done} sur ${total}`,
   },
   greetingWithName: (greeting, name) => `${greeting}, ${name}`,
+  gym: {
+    thisWeek: 'Cette semaine',
+    month: 'Ce mois-ci',
+    ofPlanned: (done, planned) => `${done} sur ${planned}`,
+    days: 'Jours de sport',
+    daysHint: 'Touche les jours où tu y vas d’habitude.',
+    trainedToday: 'J’ai fait du sport aujourd’hui',
+    trainedTodayDone: 'Sport fait aujourd’hui ✓ (toucher pour annuler)',
+    gymDay: 'Jour de sport',
+    restDay: 'Jour de repos',
+    next: (day) => `Prochaine : ${day}`,
+    noPlan: 'Pas encore de jours de sport',
+    sessions: 'Séances',
+    newSession: '+ Nouvelle séance',
+    sessionName: 'Nom de la séance',
+    newSessionName: 'Nouvelle séance',
+    exercise: 'Exercice',
+    newExercise: 'ex. Squat',
+    addExercise: '+ Exercice',
+    deleteSession: 'Supprimer cette séance',
+    edit: 'Modifier',
+    done: 'Terminé',
+    setsReps: (sets, reps) => `${sets} × ${reps}`,
+    less: 'Moins lourd',
+    more: 'Plus lourd',
+    noSessions: 'Ajoute une séance pour garder tes exercices et tes charges.',
+    markDay: (day, done) => (done ? `${day} : sport fait` : `${day} : pas de sport`),
+    sessionsLink: 'Séances et progrès',
+    weekdays: ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'],
+  },
   body: {
     title: 'Corps',
     sections: { cycle: 'Cycle', sleep: 'Sommeil', gym: 'Sport' },

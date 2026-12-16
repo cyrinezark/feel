@@ -18,7 +18,7 @@ copy `specs/TEMPLATE.md` to start one. Order agreed with Cyrine on 15-12-2026; i
 | 008  | [Cycle](specs/008-cycle.md): whole-cycle view, length learned, daily symptoms                            | cycle      | Done        |
 | 009  | Food: daily macros on Today, "what to eat next", pantry → grocery lists, several lists                   | food       | Idea        |
 | 010  | Receipt scan: photo of the receipt fills the grocery spend and pantry                                    | food       | Idea        |
-| 011  | Gym: sessions, exercises (sets, reps, weight), calendar, progress, workout dashboard                     | gym        | Idea        |
+| 011  | [Gym](specs/011-gym.md): gym days, week, sessions with exercises and weights                             | gym        | Done        |
 | 012  | Sleep dashboard: week and month notes, "what led to my best nights"                                      | sleep      | Idea        |
 | 013  | Health app link: Apple Health / Health Connect (sleep, steps, workouts, cycle)                           | health     | Idea        |
 | 014  | Advice engine: suggestions that take sleep, cycle, emotions and calendar into account                    | insights   | Idea        |

@@ -8,6 +8,7 @@ import { MeButton } from '@/components/me-button';
 import { ThemedText } from '@/components/themed-text';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { CycleSection } from '@/features/cycle/ui/cycle-section';
+import { GymSection } from '@/features/gym/ui/gym-section';
 import { useStrings } from '@/features/language/ui/use-strings';
 import { useProfile } from '@/features/profile/ui/use-profile';
 import { SleepSection } from '@/features/sleep/ui/sleep-section';
@@ -20,14 +21,16 @@ type Section = 'cycle' | 'sleep' | 'gym';
 
 const ICONS: Record<Section, IconName> = { cycle: 'drop', sleep: 'moon', gym: 'dumbbell' };
 
-/** The sections each module adds to Body. Gym arrives with spec 011. */
+/** The sections each module adds to Body. */
 const SECTIONS: { key: Section; module: 'cycle' | 'sleep' | 'gym'; view: () => ReactNode }[] = [
   { key: 'cycle', module: 'cycle', view: () => <CycleSection /> },
   { key: 'sleep', module: 'sleep', view: () => <SleepSection /> },
+  { key: 'gym', module: 'gym', view: () => <GymSection /> },
 ];
 
 /** Body: cycle, sleep and gym, one section at a time, picked on the curved wheel. */
-export function BodyScreen() {
+/** `open` picks the first section shown (from a link such as /body?section=gym). */
+export function BodyScreen({ open }: { open?: string }) {
   const { t } = useStrings();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -36,7 +39,19 @@ export function BodyScreen() {
   const still = useReducedMotion();
   const { on } = useProfile();
   const sections = SECTIONS.filter((s) => on(s.module));
-  const [current, setCurrent] = useState(0);
+  const [current, setCurrent] = useState(() =>
+    Math.max(
+      0,
+      sections.findIndex((s) => s.key === open),
+    ),
+  );
+  // A new link while Body is already open (e.g. from Today's Gym part) moves to that section.
+  const [linked, setLinked] = useState(open);
+  if (open !== linked) {
+    setLinked(open);
+    const i = sections.findIndex((s) => s.key === open);
+    if (i >= 0) setCurrent(i);
+  }
   const [width, setWidth] = useState(0);
   const progress = useSharedValue(0);
   const index = Math.min(current, Math.max(0, sections.length - 1));

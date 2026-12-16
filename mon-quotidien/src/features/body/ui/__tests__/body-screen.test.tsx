@@ -4,6 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import BodyRoute from '@/app/(tabs)/body';
 import { startsStore, symptomStore } from '@/features/cycle/data/cycle-store';
+import { gymStore } from '@/features/gym/data/gym-store';
 import { languageStore } from '@/features/language/data/language-store';
 import { healthStore, profileStore } from '@/features/profile/data/profile-store';
 import { wakeStore } from '@/features/today/data/wake-store';
@@ -25,11 +26,16 @@ jest.mock('expo-sqlite/kv-store', () => ({
     },
   },
 }));
-jest.mock('expo-router', () => ({ router: { navigate: jest.fn(), push: jest.fn() } }));
+const mockParams: { section?: string } = {};
+jest.mock('expo-router', () => ({
+  router: { navigate: jest.fn(), push: jest.fn() },
+  useLocalSearchParams: () => mockParams,
+}));
 
 const saved = (key: string): unknown => JSON.parse(mockSaved.get(key) ?? 'null');
 
 beforeEach(() => {
+  delete mockParams.section;
   jest.useFakeTimers({ now: new Date(2026, 11, 16, 9, 0), doNotFake: ['queueMicrotask'] });
   mockSaved.clear();
   for (const store of [
@@ -39,6 +45,7 @@ beforeEach(() => {
     startsStore,
     symptomStore,
     wakeStore,
+    gymStore,
   ]) {
     store.resetForTests();
   }
@@ -92,5 +99,33 @@ describe('Body › Cycle (spec 008)', () => {
     expect(await screen.findByText('Tonight')).toBeTruthy();
     expect(screen.getByText('07:00')).toBeTruthy();
     expect(screen.getByText('23:00')).toBeTruthy();
+  });
+});
+
+describe('Body › Gym (spec 011)', () => {
+  it('plans gym days, logs today, and keeps sessions with their weights', async () => {
+    mockParams.section = 'gym';
+    await render(<BodyRoute />);
+    expect(await screen.findByText('Gym days')).toBeTruthy();
+
+    // Wednesday 16-12-2026 is a gym day.
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Wed' }));
+    expect(await screen.findByText('0 of 1')).toBeTruthy();
+    await fireEvent.press(screen.getByText('I trained today'));
+    expect(await screen.findByText('1 of 1')).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('+ New session'));
+    await fireEvent.press(await screen.findByText('New session'));
+    await fireEvent.press(screen.getByText('Edit'));
+    await fireEvent.changeText(screen.getByLabelText('Exercise'), 'Squat');
+    await fireEvent.press(screen.getByText('+ Exercise'));
+    await fireEvent.press(await screen.findByLabelText('More weight, Squat'));
+    expect(await screen.findByText('2.5 kg')).toBeTruthy();
+
+    expect(saved('gym.v1')).toMatchObject({
+      days: [false, false, true, false, false, false, false],
+      done: ['2026-12-16'],
+      sessions: [{ name: 'New session', exercises: [{ name: 'Squat', grams: 2500 }] }],
+    });
   });
 });

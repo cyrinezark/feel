@@ -92,7 +92,7 @@ export function HelloPart({ now, wake, usualWake, name, active }: HelloPartProps
         </RiseIn>
       )}
       <RiseIn active={active} delay={400}>
-        <PartLink label={t.today.sleepLink} href="/body" icon="moon" />
+        <PartLink label={t.today.sleepLink} href="/body?section=sleep" icon="moon" />
       </RiseIn>
     </View>
   );

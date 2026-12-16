@@ -24,6 +24,7 @@ import { withAlpha } from '@/lib/colors';
 import { thingsLeftToday, type MoodLevel, type TodayPart } from '../domain';
 import { useProfile } from '@/features/profile/ui/use-profile';
 import { useCycle } from '@/features/cycle/ui/use-cycle';
+import { useGym } from '@/features/gym/ui/use-gym';
 import { countTaken } from '@/features/meds/domain';
 import { useMeds } from '@/features/meds/ui/use-meds';
 
@@ -75,6 +76,7 @@ export function OverviewPart({
   const { meds, taken } = useMeds();
   const done = countTaken(meds, taken);
   const cycle = useCycle();
+  const gym = useGym();
   const day = cycle.has ? cycle.now : null;
 
   const bubbles: BubbleSpec[] = [
@@ -119,7 +121,16 @@ export function OverviewPart({
       cx: 246,
       cy: 192,
     },
-    { part: 'gym', icon: 'dumbbell', value: '—', label: setUp, share: 0, d: 84, cx: 52, cy: 282 },
+    {
+      part: 'gym',
+      icon: 'dumbbell',
+      value: gym.planned ? t.gym.ofPlanned(gym.count.done, gym.count.planned) : '—',
+      label: gym.planned ? t.today.parts.gym : setUp,
+      share: gym.planned ? gym.count.done / Math.max(1, gym.count.planned) : 0,
+      d: 84,
+      cx: 52,
+      cy: 282,
+    },
     {
       part: 'money',
       icon: 'wallet',
