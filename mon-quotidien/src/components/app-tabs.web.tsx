@@ -6,7 +6,7 @@ import {
   TabTriggerSlotProps,
   TabListProps,
 } from 'expo-router/ui';
-import type { ComponentProps } from 'react';
+import { useState, type ComponentProps } from 'react';
 import { Pressable, View, StyleSheet } from 'react-native';
 
 import { MaxContentWidth } from '@/constants/theme';
@@ -58,11 +58,14 @@ type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> &
 export function TabButton({ children, isFocused, icon, ...props }: TabButtonProps) {
   const theme = useTheme();
   const wide = useWide();
+  const [hovered, setHovered] = useState(false);
   const color = isFocused ? theme.accent : theme.textSecondary;
   return (
     <Pressable
       {...props}
-      style={({ pressed, hovered }) => [
+      onHoverIn={() => setHovered(true)}
+      onHoverOut={() => setHovered(false)}
+      style={({ pressed }) => [
         wide ? styles.sideTab : styles.tab,
         wide && isFocused && { backgroundColor: withAlpha(theme.accent, 0.14) },
         wide &&
