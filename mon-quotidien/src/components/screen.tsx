@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { MeButton } from '@/components/me-button';
 import { ThemedText } from '@/components/themed-text';
 import { BottomTabInset, MaxContentWidth, Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -38,6 +39,7 @@ export function Screen({ title, subtitle, tint, tabBar = true, children }: Scree
       keyboardShouldPersistTaps="handled"
     >
       <View style={styles.inner}>
+        {tabBar ? <MeButton /> : null}
         <View style={styles.header}>
           <ThemedText type="title" accessibilityRole="header">
             {title}

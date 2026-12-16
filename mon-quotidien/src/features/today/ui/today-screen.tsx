@@ -1,6 +1,5 @@
-import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   useAnimatedReaction,
   useAnimatedRef,
@@ -11,11 +10,10 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { Icon } from '@/components/icon';
+import { MeButton } from '@/components/me-button';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useStrings } from '@/features/language/ui/use-strings';
 import { useTheme } from '@/hooks/use-theme';
-import { withAlpha } from '@/lib/colors';
 
 import { TODAY_PARTS, type TodayPart } from '../domain';
 import { Backdrop } from './backdrop';
@@ -78,19 +76,7 @@ export function TodayScreen() {
       <Backdrop progress={progress} />
 
       <View style={[styles.header, { paddingTop: insets.top + Spacing.two }]}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t.today.openSettings}
-          onPress={() => router.push('/settings')}
-          hitSlop={8}
-          style={({ pressed }) => [
-            styles.avatar,
-            { backgroundColor: withAlpha(theme.backgroundElement, 0.7) },
-            pressed && styles.pressed,
-          ]}
-        >
-          <Icon name="user" size={22} color={theme.text} />
-        </Pressable>
+        <MeButton />
       </View>
 
       <Animated.ScrollView
@@ -137,14 +123,6 @@ export function TodayScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   header: { paddingHorizontal: Spacing.three, flexDirection: 'row' },
-  avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pressed: { opacity: 0.7 },
   pager: { flex: 1 },
   page: {
     flexGrow: 1,
