@@ -64,6 +64,16 @@ export async function sendSignInEmail(email: string): Promise<boolean> {
   return !error;
 }
 
+/** Signs in with the code from the email (when the link opens in another browser). */
+export async function signInWithCode(email: string, code: string): Promise<boolean> {
+  const { error } = await supabase().auth.verifyOtp({
+    email: email.trim(),
+    token: code.replace(/\s/g, ''),
+    type: 'email',
+  });
+  return !error;
+}
+
 export async function signOut(): Promise<void> {
   await supabase().auth.signOut();
 }

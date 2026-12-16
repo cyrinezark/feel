@@ -8,7 +8,23 @@ export type Lang = 'en' | 'fr';
 export type LangChoice = Lang | 'auto';
 
 export interface Strings {
-  tabs: { today: string; budget: string; me: string };
+  tabs: {
+    today: string;
+    food: string;
+    body: string;
+    mind: string;
+    home: string;
+    budget: string;
+    me: string;
+  };
+  soon: {
+    title: string;
+    intro: string;
+    food: string[];
+    body: string[];
+    mind: string[];
+    home: string[];
+  };
   common: { undo: string; remove: string; removeNamed: (name: string) => string };
   today: {
     title: string;
@@ -81,10 +97,56 @@ export interface Strings {
     signedInAs: (email: string) => string;
     signOut: string;
   };
+  welcome: {
+    tagline: string;
+    sameStep: string;
+    continue: string;
+    checkTitle: string;
+    checkText: (email: string) => string;
+    code: string;
+    codeHint: string;
+    verify: string;
+    wrongCode: string;
+  };
 }
 
 const en: Strings = {
-  tabs: { today: 'Today', budget: 'Money', me: 'Me' },
+  tabs: {
+    today: 'Today',
+    food: 'Food',
+    body: 'Body',
+    mind: 'Mind',
+    home: 'Home',
+    budget: 'Money',
+    me: 'Me',
+  },
+  soon: {
+    title: 'Being built',
+    intro: 'This part is on its way. Here is what it will do:',
+    food: [
+      "Today's meals at a glance",
+      'What to eat next',
+      'Pantry, and grocery lists to share',
+      'Scan a receipt to fill the pantry',
+    ],
+    body: [
+      'Your whole cycle, if you have one',
+      'A sleep plan from when you get up',
+      'Gym sessions and progress',
+      'Weight and routine goals',
+    ],
+    mind: [
+      'Note a strong moment in a few taps',
+      'Emotion cards and DBT skills',
+      'Patterns over the weeks',
+      'Help in a crisis, always one tap away',
+    ],
+    home: [
+      'Chores that come back every few days',
+      'Shared with someone you live with',
+      'Gentle reminders, easy to snooze',
+    ],
+  },
   common: { undo: 'Undo', remove: 'Remove', removeNamed: (name) => `Remove ${name}` },
   today: {
     title: 'Today',
@@ -165,10 +227,56 @@ const en: Strings = {
     signedInAs: (email) => `Signed in as ${email}. Your settings are saved in your account.`,
     signOut: 'Sign out',
   },
+  welcome: {
+    tagline: 'Plans your day around how you feel.',
+    sameStep: 'New here or already have an account: same step. No password.',
+    continue: 'Continue with email',
+    checkTitle: 'Check your email',
+    checkText: (email) => `We sent a sign-in email to ${email}. Tap the link in it.`,
+    code: 'Or type the code from the email',
+    codeHint: 'Useful when the link opens in another browser.',
+    verify: 'Sign in with the code',
+    wrongCode: 'That code did not work. Check it, or ask for a new email.',
+  },
 };
 
 const fr: Strings = {
-  tabs: { today: "Aujourd'hui", budget: 'Argent', me: 'Moi' },
+  tabs: {
+    today: "Aujourd'hui",
+    food: 'Repas',
+    body: 'Corps',
+    mind: 'Esprit',
+    home: 'Maison',
+    budget: 'Argent',
+    me: 'Moi',
+  },
+  soon: {
+    title: 'En construction',
+    intro: 'Cette partie arrive. Voici ce qu’elle fera :',
+    food: [
+      'Les repas du jour en un coup d’œil',
+      'Quoi manger ensuite',
+      'Le placard, et des listes de courses à partager',
+      'Scanner un ticket pour remplir le placard',
+    ],
+    body: [
+      'Tout ton cycle, si tu en as un',
+      'Un plan de sommeil à partir de ton réveil',
+      'Les séances de sport et les progrès',
+      'Objectifs de poids et de routine',
+    ],
+    mind: [
+      'Noter un moment fort en quelques touches',
+      'Cartes des émotions et compétences TCD',
+      'Les tendances sur plusieurs semaines',
+      'De l’aide en cas de crise, toujours à une touche',
+    ],
+    home: [
+      'Les tâches qui reviennent tous les quelques jours',
+      'Partagées avec la personne avec qui tu vis',
+      'Des rappels doux, faciles à repousser',
+    ],
+  },
   common: { undo: 'Annuler', remove: 'Supprimer', removeNamed: (name) => `Supprimer ${name}` },
   today: {
     title: "Aujourd'hui",
@@ -251,6 +359,17 @@ const fr: Strings = {
     signedInAs: (email) =>
       `Connecté·e avec ${email}. Tes réglages sont enregistrés dans ton compte.`,
     signOut: 'Se déconnecter',
+  },
+  welcome: {
+    tagline: 'Organise ta journée selon comment tu te sens.',
+    sameStep: 'Nouveau compte ou compte existant : même étape. Pas de mot de passe.',
+    continue: 'Continuer avec mon e-mail',
+    checkTitle: 'Regarde tes e-mails',
+    checkText: (email) => `On a envoyé un e-mail de connexion à ${email}. Touche le lien dedans.`,
+    code: 'Ou tape le code de l’e-mail',
+    codeHint: 'Pratique quand le lien s’ouvre dans un autre navigateur.',
+    verify: 'Me connecter avec le code',
+    wrongCode: 'Ce code n’a pas marché. Vérifie-le, ou demande un nouvel e-mail.',
   },
 };
 

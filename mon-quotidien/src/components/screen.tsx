@@ -2,9 +2,11 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BackToToday } from '@/components/back-to-today';
 import { MeButton } from '@/components/me-button';
 import { ThemedText } from '@/components/themed-text';
-import { BottomTabInset, MaxContentWidth, Spacing, type ThemeColor } from '@/constants/theme';
+import { MaxContentWidth, Spacing, type ThemeColor } from '@/constants/theme';
+import { useTabBarInset, useWide } from '@/hooks/use-layout';
 import { useTheme } from '@/hooks/use-theme';
 import { mixColors } from '@/lib/colors';
 
@@ -23,6 +25,8 @@ interface ScreenProps {
 export function Screen({ title, subtitle, tint, tabBar = true, children }: ScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const wide = useWide();
+  const barInset = useTabBarInset();
 
   return (
     <ScrollView
@@ -32,14 +36,14 @@ export function Screen({ title, subtitle, tint, tabBar = true, children }: Scree
       contentContainerStyle={[
         styles.content,
         {
-          paddingTop: insets.top + Spacing.four,
-          paddingBottom: insets.bottom + (tabBar ? BottomTabInset : 0) + Spacing.five,
+          paddingTop: insets.top + (wide ? Spacing.six : Spacing.four),
+          paddingBottom: insets.bottom + (tabBar ? barInset : 0) + Spacing.five,
         },
       ]}
       keyboardShouldPersistTaps="handled"
     >
       <View style={styles.inner}>
-        {tabBar ? <MeButton /> : null}
+        {tabBar ? wide ? null : <MeButton /> : <BackToToday />}
         <View style={styles.header}>
           <ThemedText type="title" accessibilityRole="header">
             {title}

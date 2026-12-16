@@ -18,7 +18,14 @@ module.exports = {
     ScrollView: AnimatedScrollView,
     createAnimatedComponent: passThrough,
   },
-  Easing: { inOut: () => passThrough, sin: passThrough, linear: passThrough },
+  Easing: {
+    inOut: () => passThrough,
+    out: () => passThrough,
+    sin: passThrough,
+    cubic: passThrough,
+    quad: passThrough,
+    linear: passThrough,
+  },
   interpolate: (value, input, output) => {
     const i = Math.max(0, Math.min(input.length - 1, Math.round(value)));
     return output[input.indexOf(input[i])] ?? output[0];
@@ -34,4 +41,6 @@ module.exports = {
   withDelay: (_delay, value) => value,
   withRepeat: passThrough,
   withTiming: passThrough,
+  withSpring: passThrough,
+  withSequence: (...steps) => steps[steps.length - 1],
 };

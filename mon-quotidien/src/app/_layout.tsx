@@ -1,11 +1,11 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
+import { StyleSheet, useColorScheme, View } from 'react-native';
 
 import { Colors } from '@/constants/theme';
-import { mixColors } from '@/lib/colors';
-import { startAccount } from '@/features/account/ui/use-account';
-import { useStrings } from '@/features/language/ui/use-strings';
+import { accountsConfigured } from '@/features/account/data/supabase';
+import { startAccount, useAccount } from '@/features/account/ui/use-account';
+import { WelcomeScreen } from '@/features/account/ui/welcome-screen';
 import { setUpNotificationDisplay } from '@/features/reminders/ui/notifications';
 import {
   rescheduleOnLanguageChange,
@@ -17,7 +17,6 @@ setUpNotificationDisplay();
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme === 'dark' ? 'dark' : 'light'];
-  const { t } = useStrings();
 
   useEffect(() => {
     syncRemindersOnStart().catch(() => console.warn('Reminders could not be scheduled.'));
@@ -25,28 +24,34 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => startAccount(), []);
+  const { email, ready } = useAccount();
+  // Accounts are on: nobody signed in means the welcome screen; wait to know before showing anything.
+  const gate = !accountsConfigured ? null : !ready ? 'waiting' : email === null ? 'welcome' : null;
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.background },
-        }}
+      <View
+        style={styles.fill}
+        accessibilityElementsHidden={gate !== null}
+        importantForAccessibility={gate ? 'no-hide-descendants' : 'auto'}
       >
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen
-          name="settings"
-          options={{
-            headerShown: true,
-            title: '',
-            headerBackTitle: t.tabs.today,
-            headerStyle: { backgroundColor: mixColors(colors.tint1, colors.background, 0.3) },
-            headerTintColor: colors.accent,
-            headerShadowVisible: false,
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.background },
           }}
-        />
-      </Stack>
+        >
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="settings" />
+        </Stack>
+      </View>
+      {gate ? (
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.background }]}>
+          {gate === 'welcome' ? <WelcomeScreen /> : null}
+        </View>
+      ) : null}
     </ThemeProvider>
   );
 }
+
+const styles = StyleSheet.create({ fill: { flex: 1 } });

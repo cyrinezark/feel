@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -11,6 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { Icon, type IconName } from '@/components/icon';
+import { PressScale } from '@/components/press-scale';
 import { ThemedText } from '@/components/themed-text';
 import { leftToSpendHeadline } from '@/features/budget/domain';
 import { useLeftToSpend } from '@/features/budget/ui/use-budget';
@@ -83,14 +84,14 @@ function Bubble({ icon, title, value, delay, onPress }: BubbleProps) {
 
   return (
     <Animated.View style={bob}>
-      <Pressable
+      <PressScale
         accessibilityRole="button"
         accessibilityLabel={`${title}: ${value}`}
         onPress={onPress}
-        style={({ pressed }) => [
+        depth={0.92}
+        style={[
           styles.bubble,
           { backgroundColor: withAlpha(theme.backgroundElement, 0.62), borderColor: theme.border },
-          pressed && styles.pressed,
         ]}
       >
         <Icon name={icon} size={28} color={theme.accent} />
@@ -100,7 +101,7 @@ function Bubble({ icon, title, value, delay, onPress }: BubbleProps) {
         <ThemedText type="label" themeColor="textSecondary">
           {title}
         </ThemedText>
-      </Pressable>
+      </PressScale>
     </Animated.View>
   );
 }
@@ -119,5 +120,4 @@ const styles = StyleSheet.create({
     gap: 4,
     padding: 16,
   },
-  pressed: { transform: [{ scale: 0.95 }] },
 });

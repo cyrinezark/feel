@@ -1,5 +1,7 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+
+import { PressScale } from '@/components/press-scale';
 
 import { ThemedText } from '@/components/themed-text';
 import { LeftToSpendCard } from '@/features/budget/ui/left-to-spend-card';
@@ -16,17 +18,13 @@ export function MoneyPart() {
       <View style={styles.card}>
         <LeftToSpendCard />
       </View>
-      <Pressable
+      <PressScale
         accessibilityRole="link"
         onPress={() => router.navigate('/budget')}
-        style={({ pressed }) => [
-          styles.link,
-          { backgroundColor: withAlpha(theme.backgroundElement, 0.6) },
-          pressed && styles.pressed,
-        ]}
+        style={[styles.link, { backgroundColor: withAlpha(theme.backgroundElement, 0.6) }]}
       >
         <ThemedText type="label">{`${t.today.openMoney} ›`}</ThemedText>
-      </Pressable>
+      </PressScale>
     </View>
   );
 }
@@ -35,5 +33,4 @@ const styles = StyleSheet.create({
   part: { alignItems: 'center', gap: 20, width: '100%' },
   card: { width: '100%' },
   link: { minHeight: 44, paddingHorizontal: 20, borderRadius: 22, justifyContent: 'center' },
-  pressed: { opacity: 0.7 },
 });

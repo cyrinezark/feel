@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
 import { Icon } from '@/components/icon';
+import { PressScale } from '@/components/press-scale';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/hooks/use-theme';
 import { withAlpha } from '@/lib/colors';
@@ -94,13 +95,14 @@ function WheelItem({ index, count, cx, part, text, selected, progress, onPress }
 
   return (
     <Animated.View style={[styles.item, place]}>
-      <Pressable
+      <PressScale
         accessibilityRole="tab"
         accessibilityState={{ selected }}
         accessibilityLabel={text}
         onPress={onPress}
         hitSlop={6}
-        style={({ pressed }) => [styles.press, pressed && styles.pressed]}
+        depth={0.86}
+        style={styles.press}
       >
         <View
           style={[
@@ -124,7 +126,7 @@ function WheelItem({ index, count, cx, part, text, selected, progress, onPress }
         >
           {text}
         </ThemedText>
-      </Pressable>
+      </PressScale>
     </Animated.View>
   );
 }
@@ -133,7 +135,6 @@ const styles = StyleSheet.create({
   wheel: { height: WHEEL_HEIGHT, overflow: 'hidden' },
   item: { position: 'absolute', left: 0, top: 0, width: 76 },
   press: { alignItems: 'center', gap: 4 },
-  pressed: { opacity: 0.7 },
   bubble: {
     width: 54,
     height: 54,

@@ -24,6 +24,21 @@ const SHAPES = {
     </>
   ),
   moon: <Path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />,
+  bowl: (
+    <>
+      <Path d="M3 11h18a9 9 0 0 1-18 0z" />
+      <Path d="M9 7c0-1.5 1-2 1-3.5M14 7c0-1.5 1-2 1-3.5" />
+    </>
+  ),
+  wave: <Path d="M2 12c2.5-4 5-4 7.5 0s5 4 7.5 0 3.5-3 5-2" />,
+  heart: <Path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />,
+  home: <Path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />,
+  mail: (
+    <>
+      <Rect x="3" y="5" width="18" height="14" rx="3" />
+      <Path d="M3.5 7l8.5 6 8.5-6" />
+    </>
+  ),
 } as const;
 
 export type IconName = keyof typeof SHAPES;

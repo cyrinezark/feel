@@ -25,6 +25,32 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Icon sf={{ default: 'sun.max', selected: 'sun.max.fill' }} md="today" />
       </NativeTabs.Trigger>
 
+      <NativeTabs.Trigger name="food">
+        <NativeTabs.Trigger.Label>{t.tabs.food}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'fork.knife', selected: 'fork.knife' }}
+          md="restaurant"
+        />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="body">
+        <NativeTabs.Trigger.Label>{t.tabs.body}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'figure.walk', selected: 'figure.walk' }}
+          md="directions_walk"
+        />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="mind">
+        <NativeTabs.Trigger.Label>{t.tabs.mind}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'heart', selected: 'heart.fill' }} md="favorite" />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="home">
+        <NativeTabs.Trigger.Label>{t.tabs.home}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
+      </NativeTabs.Trigger>
+
       <NativeTabs.Trigger name="budget">
         <NativeTabs.Trigger.Label>{t.tabs.budget}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon

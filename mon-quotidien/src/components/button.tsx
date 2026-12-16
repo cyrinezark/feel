@@ -1,4 +1,6 @@
-import { Pressable, StyleSheet, type PressableProps } from 'react-native';
+import { StyleSheet, type PressableProps } from 'react-native';
+
+import { PressScale } from '@/components/press-scale';
 
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
@@ -15,14 +17,10 @@ export function Button({ title, variant = 'plain', ...rest }: ButtonProps) {
   const primary = variant === 'primary';
 
   return (
-    <Pressable
+    <PressScale
       accessibilityRole="button"
       hitSlop={8}
-      style={({ pressed }) => [
-        styles.base,
-        primary && [styles.primary, { backgroundColor: theme.accent }],
-        pressed && styles.pressed,
-      ]}
+      style={[styles.base, primary && [styles.primary, { backgroundColor: theme.accent }]]}
       {...rest}
     >
       <ThemedText
@@ -31,7 +29,7 @@ export function Button({ title, variant = 'plain', ...rest }: ButtonProps) {
       >
         {title}
       </ThemedText>
-    </Pressable>
+    </PressScale>
   );
 }
 
@@ -44,14 +42,11 @@ const styles = StyleSheet.create({
   primary: {
     alignSelf: 'stretch',
     alignItems: 'center',
-    borderRadius: Radius.medium,
+    borderRadius: Radius.large,
     paddingHorizontal: Spacing.four,
   },
   text: {
     fontSize: 17,
     fontWeight: 600,
-  },
-  pressed: {
-    opacity: 0.6,
   },
 });

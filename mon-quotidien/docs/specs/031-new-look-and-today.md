@@ -16,9 +16,15 @@ one calm part at a time, with colour and motion telling her where she is.
 ## What it does
 
 - **Colours:** the wine palette from the prototype, dark and light (follows the phone).
-- **Bottom bar:** Today and Money. The bar grows as modules are built (Food, Body, Mind, Home),
-  in the prototype's order: Today, Food, Body, Mind, Home, Money. **Me** (settings) opens from
-  the round button at the top left of Today.
+- **Bottom bar:** Today, Food, Body, Mind, Home, Money. Sections not built yet say honestly what
+  is coming. **Me** (settings) opens from the round button at the top left of every tab screen,
+  and has a "‹ Today" button back.
+- **Computer:** from 900 px wide, the bottom bar becomes a sidebar and Today shows its parts
+  side by side.
+- **Signed out** (accounts on): a welcome screen comes first, with the email step, the link and,
+  as a fallback, the code from the email.
+- **Motion:** buttons sink under the finger and spring back; "I'm up" pops and ripples.
+- **Icon:** a pink heart on wine, for the favicon, the home screen and the app.
 - **Today** is a set of parts, one per screen, swiped sideways. Above the bottom bar, a curved
   wheel shows the parts: the current one in the middle, big and coloured, its neighbours on
   each side. Tapping one goes to it; swiping turns the wheel with the finger.

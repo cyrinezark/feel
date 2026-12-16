@@ -12,6 +12,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { MeButton } from '@/components/me-button';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useWide } from '@/hooks/use-layout';
 import { useStrings } from '@/features/language/ui/use-strings';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -21,13 +22,20 @@ import { HelloPart } from './hello-part';
 import { MoneyPart } from './money-part';
 import { OverviewPart } from './overview-part';
 import { PartWheel } from './part-wheel';
+import { TodayWide } from './today-wide';
 import { useNow, useWake } from './use-today';
 
+/** Today: one part at a time on a phone, everything side by side on a computer. */
+export function TodayScreen() {
+  const wide = useWide();
+  return wide ? <TodayWide /> : <TodayPager />;
+}
+
 /**
- * Today: one part per screen, swiped sideways, with the curved wheel above the tab bar
+ * Today on a phone: one part per screen, swiped sideways, with the curved wheel above the tab bar
  * and the whole screen in the part's colour (spec 031).
  */
-export function TodayScreen() {
+function TodayPager() {
   const { t } = useStrings();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
