@@ -179,3 +179,37 @@ describe('looking back', () => {
     expect(readMind(null)).toEqual(EMPTY_MIND);
   });
 });
+
+describe('reading damaged moments', () => {
+  it('keeps what is usable and drops the rest', () => {
+    const data = readMind({
+      moments: [
+        {
+          id: 'a',
+          date: '2026-12-16',
+          minute: 600,
+          kinds: ['anxiety', 'x'],
+          level: 14,
+          helped: ['tipp', 'y'],
+        },
+        { id: 'b', date: '2026-12-16', minute: 600, kinds: ['nope'], level: 3 },
+        { id: 'c', date: 'bad', minute: 600, kinds: ['anxiety'], level: 3 },
+        { id: 'd', date: '2026-12-16', kinds: ['anxiety'], level: 3 },
+        'nope',
+      ],
+    });
+    expect(data.moments).toEqual([
+      {
+        id: 'a',
+        date: '2026-12-16',
+        minute: 600,
+        kinds: ['anxiety'],
+        level: 10,
+        note: '',
+        helped: ['tipp'],
+      },
+    ]);
+    expect(readMind(null).moments).toEqual([]);
+    expect(readMind({ moments: 'x' }).moments).toEqual([]);
+  });
+});

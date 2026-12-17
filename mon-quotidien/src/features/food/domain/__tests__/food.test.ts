@@ -225,3 +225,21 @@ describe('light mode: did I eat? (spec 033)', () => {
     expect(log.meals).toEqual({ [day]: ['lunch'] });
   });
 });
+
+describe('reading damaged food data', () => {
+  it('drops broken entries and water, and keeps a sane water goal', () => {
+    const log = readLog({
+      entries: [
+        { id: 'a', date: '2026-12-16', name: 'A', kcal: 'x', protein: 1 },
+        { id: 'b', date: 'bad', name: 'B', kcal: 1, protein: 1 },
+        { name: 'no id' },
+      ],
+      water: { '2026-12-16': 'x', bad: 2 },
+      goals: { water: 0 },
+    });
+    expect(log.entries).toEqual([]);
+    expect(log.water).toEqual({});
+    expect(log.goals.water).toBe(8);
+    expect(readLog({ entries: 'x', water: 'x', meals: 'x' }).meals).toEqual({});
+  });
+});

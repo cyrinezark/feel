@@ -33,5 +33,12 @@ describe('savings goal (spec 033)', () => {
     expect(readGoal(trip)).toEqual(trip);
     expect(readGoal({ name: 'x', target: -1 })).toBeNull();
     expect(readGoal('nope')).toBeNull();
+    expect(readGoal({ name: 'x', target: 500, accountUid: 3, saved: -2 })).toEqual({
+      name: 'x',
+      target: 500,
+      accountUid: null,
+      saved: 0,
+    });
+    expect(goalShare({ ...trip, target: 0 }, {})).toBe(0);
   });
 });

@@ -149,3 +149,64 @@ describe('merging with what is known', () => {
     expect(mergeTransactions([older], [base]).map((t) => t.id)).toEqual(['a:1', 'a:0']);
   });
 });
+
+describe('less common bank data (spec 016)', () => {
+  it('names an account from its product, else the bank, and skips broken ones', () => {
+    expect(
+      readSessionAccounts(
+        {
+          accounts: [
+            { uid: 'a', product: 'Livret A', account_id: { iban: 'FR76 1234 5678 0189' } },
+            { uid: 'b', name: '  ' },
+            { name: 'no uid' },
+            'nope',
+          ],
+        },
+        'Fortuneo',
+      ),
+    ).toEqual([
+      { uid: 'a', name: 'Livret A', ibanEnd: '0189', bank: 'Fortuneo' },
+      { uid: 'b', name: 'Fortuneo', ibanEnd: '', bank: 'Fortuneo' },
+    ]);
+    expect(readSessionAccounts(null, 'X')).toEqual([]);
+  });
+
+  it('prefers known balance types, ignores other currencies and broken lines', () => {
+    expect(
+      readBalance({
+        balances: [
+          { balance_amount: { amount: '5.00', currency: 'EUR' }, balance_type: 'WEIRD' },
+          { balance_amount: { amount: '7.00', currency: 'USD' }, balance_type: 'ITAV' },
+          { balance_amount: { amount: 'x', currency: 'EUR' }, balance_type: 'ITAV' },
+          { balance_amount: { amount: '3.00', currency: 'EUR' } },
+          'nope',
+        ],
+      }),
+    ).toBe(300);
+    expect(readBalance({ balances: [] })).toBeNull();
+    expect(readBalance('nope')).toBeNull();
+  });
+
+  it('describes a payment from the note when there is no party or wording', () => {
+    const [t] = readTransactions(
+      {
+        transactions: [
+          {
+            transaction_amount: { amount: '-4.20', currency: 'EUR' },
+            value_date: '2026-12-10',
+            remittance_information: 'CB  BOULANGERIE',
+          },
+          {
+            transaction_amount: { amount: '-1', currency: 'USD' },
+            booking_date: '2026-12-10',
+          },
+          { transaction_amount: { amount: '1' } },
+          'nope',
+        ],
+      },
+      'acc',
+    );
+    expect(t).toMatchObject({ amount: -420, date: '2026-12-10', description: 'CB BOULANGERIE' });
+    expect(readTransactions(null, 'acc')).toEqual([]);
+  });
+});
