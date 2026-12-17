@@ -1,5 +1,6 @@
 import { Screen } from '@/components/screen';
 import { AccountCard } from '@/features/account/ui/account-card';
+import { ShareCard } from '@/features/account/ui/share-card';
 import { ConnectionsCard } from '@/features/health/ui/connections-card';
 import { LanguageCard } from '@/features/language/ui/language-card';
 import { useStrings } from '@/features/language/ui/use-strings';
@@ -16,6 +17,7 @@ export default function SettingsScreen() {
       <ConnectionsCard />
       <MedsCard />
       <MorningReminderCard />
+      <ShareCard />
       <AccountCard />
       <LanguageCard />
     </Screen>

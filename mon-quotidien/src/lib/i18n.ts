@@ -389,6 +389,26 @@ export interface Strings {
     steps: (n: string) => string;
     forEvent: (event: string, wake: string) => string;
   };
+  share: {
+    title: string;
+    intro: string;
+    whatIsShared: string;
+    invite: string;
+    inviteText: (code: string) => string;
+    codeLabel: string;
+    join: string;
+    joined: string;
+    withPeople: (names: string) => string;
+    you: string;
+    full: string;
+    badCode: string;
+    already: string;
+    failed: string;
+    leave: string;
+    leaveSure: string;
+    leaveYes: string;
+    cancel: string;
+  };
   me: { title: string; subtitle: string };
   reminder: {
     title: string;
@@ -1342,6 +1362,28 @@ const en: Strings = {
     noNight: 'No night found yet. Wear your watch to bed, or use the phone’s sleep schedule.',
     steps: (n) => `${n} steps today`,
     forEvent: (event, wake) => `First thing tomorrow at ${event}, so up at ${wake}.`,
+  },
+  share: {
+    title: 'Sharing the home',
+    intro:
+      'Up to 2 people who live with you can share the grocery list, the pantry and the chores.',
+    whatIsShared: 'Only those. Your health, mood, money and everything else stay yours.',
+    invite: 'Invite someone',
+    inviteText: (code) =>
+      `Give them this code: ${code}. It works once, for 48 hours. They sign in to Feel, then type it here.`,
+    codeLabel: 'Code someone gave you',
+    join: 'Join',
+    joined: 'Done. You now share the lists with them.',
+    withPeople: (names) => `Shared with ${names}`,
+    you: 'you',
+    full: 'This home already has 3 people.',
+    badCode: 'This code does not work. It may have been used or be older than 48 hours.',
+    already: 'You already share a home. Leave it first.',
+    failed: 'That did not work. Check the connection and try again.',
+    leave: 'Stop sharing',
+    leaveSure: 'Your lists stay on this phone as they are now. The others keep theirs.',
+    leaveYes: 'Yes, stop',
+    cancel: 'Cancel',
   },
   me: { title: 'Me', subtitle: 'Your settings. Everything here can be turned off.' },
   reminder: {
@@ -2417,6 +2459,28 @@ const fr: Strings = {
       'Pas encore de nuit trouvée. Garde ta montre la nuit, ou utilise l’horaire de sommeil du téléphone.',
     steps: (n) => `${n} pas aujourd’hui`,
     forEvent: (event, wake) => `Premier rendez-vous demain à ${event}, donc debout à ${wake}.`,
+  },
+  share: {
+    title: 'Partager la maison',
+    intro:
+      'Jusqu’à 2 personnes qui vivent avec toi peuvent partager la liste de courses, les placards et les tâches.',
+    whatIsShared: 'Seulement ça. Ta santé, ton humeur, ton argent et tout le reste restent à toi.',
+    invite: 'Inviter quelqu’un',
+    inviteText: (code) =>
+      `Donne ce code : ${code}. Il marche une fois, pendant 48 heures. La personne se connecte à Feel, puis le tape ici.`,
+    codeLabel: 'Code reçu',
+    join: 'Rejoindre',
+    joined: 'C’est fait. Vous partagez maintenant les listes.',
+    withPeople: (names) => `Partagé avec ${names}`,
+    you: 'toi',
+    full: 'Cette maison a déjà 3 personnes.',
+    badCode: 'Ce code ne marche pas. Il a peut-être déjà servi ou date de plus de 48 heures.',
+    already: 'Tu partages déjà une maison. Quitte-la d’abord.',
+    failed: 'Ça n’a pas marché. Vérifie la connexion et réessaie.',
+    leave: 'Arrêter de partager',
+    leaveSure: 'Tes listes restent sur ce téléphone telles quelles. Les autres gardent les leurs.',
+    leaveYes: 'Oui, arrêter',
+    cancel: 'Annuler',
   },
   me: { title: 'Moi', subtitle: 'Tes réglages. Tout peut être désactivé.' },
   reminder: {

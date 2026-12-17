@@ -6,6 +6,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Spec 030: Me › Sharing the home. Up to 2 people who live with you share the grocery list,
+  pantry and chores, live, by an 8-character code valid once for 48 hours. Nothing else is shared.
 - Spec 034: Me › Connected reads Apple Health or Health Connect (and so smart watches) and the
   phone's calendars, read only and kept on the phone: last night's sleep, workouts as trained
   gym days, periods for the cycle, and an earlier bedtime before an early first event.

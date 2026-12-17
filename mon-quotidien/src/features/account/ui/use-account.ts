@@ -7,8 +7,10 @@ import { onAnyLocalChange } from '@/lib/kv-store';
 import { failuresStore } from '../data/failures-store';
 import { normalizeEmail, passwordOk, recordFailure, waitBeforeNextTry } from '../domain';
 
+import { shareApi, type InviteResult, type JoinResult } from '../data/share-api';
+import { shareStore } from '../data/share-store';
+import { adoptShared, pullShared, pushChange, syncEverything } from '../data/share-sync';
 import { accountsConfigured, supabase, supabaseCloud } from '../data/supabase';
-import { pushOne, syncAll } from '../data/sync';
 
 export interface AccountState {
   /** Email of the signed-in person, or null. */
@@ -33,21 +35,45 @@ function setSession(session: Session | null, recovering = state.recovering) {
 
 const warn = () => console.warn('Account sync failed; it will retry on the next change.');
 
+// Live updates from the shared home (spec 030), following whichever home this account is in.
+let watching: { id: string; stop: () => void } | null = null;
+function watchShare() {
+  const id = shareStore.getSnapshot().value.shareId;
+  if (watching?.id === id) return;
+  watching?.stop();
+  watching = id
+    ? { id, stop: shareApi.watch(id, () => void pullShared(shareApi).catch(warn)) }
+    : null;
+}
+
+/** Brings the account and the shared home up to date, then listens to the home. */
+export async function syncAccountNow(): Promise<void> {
+  await syncEverything(shareApi, supabaseCloud);
+  watchShare();
+}
+
 /** Starts the account: restores the session, syncs, and pushes every later change. */
 export function startAccount(): () => void {
   if (!accountsConfigured) return () => {};
   const { data } = supabase().auth.onAuthStateChange((event, session) => {
     setSession(session, event === 'PASSWORD_RECOVERY' ? true : state.recovering);
     if (session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
-      syncAll(supabaseCloud).catch(warn);
+      syncAccountNow().catch(warn);
+    }
+    if (event === 'SIGNED_OUT') {
+      void shareStore.update(() => ({ shareId: null, members: [] }));
+      watching?.stop();
+      watching = null;
     }
   });
   const stopPushing = onAnyLocalChange((key) => {
-    if (state.email) pushOne(supabaseCloud, key).catch(warn);
+    if (state.email) pushChange(shareApi, supabaseCloud, key).catch(warn);
   });
   return () => {
     data.subscription.unsubscribe();
     stopPushing();
+    watching?.stop();
+    watching = null;
   };
 }
 
@@ -164,5 +190,31 @@ export async function deleteAccount(): Promise<boolean> {
   const { error } = await supabase().rpc('delete_my_account');
   if (error) return false;
   await supabase().auth.signOut({ scope: 'local' });
+  return true;
+}
+
+/** Starts a shared home if needed and makes a code for someone to join (spec 030). */
+export async function inviteToShare(myName: string): Promise<InviteResult> {
+  const result = await shareApi.invite(myName);
+  if ('code' in result) await syncAccountNow();
+  return result;
+}
+
+/** Joins with a code: the home's lists replace this phone's (spec 030). */
+export async function joinShare(code: string, myName: string): Promise<JoinResult> {
+  const result = await shareApi.join(code, myName);
+  if (result !== 'ok') return result;
+  const state = await shareApi.load();
+  await shareStore.update(() => state);
+  if (state.shareId) await adoptShared(shareApi, state.shareId);
+  await syncAccountNow();
+  return 'ok';
+}
+
+/** Leaves the shared home; the lists stay on this phone and go back to the own account. */
+export async function leaveShare(): Promise<boolean> {
+  if (!(await shareApi.leave())) return false;
+  await shareStore.update(() => ({ shareId: null, members: [] }));
+  await syncAccountNow();
   return true;
 }

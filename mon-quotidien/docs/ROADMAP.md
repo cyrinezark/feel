@@ -36,7 +36,7 @@ copy `specs/TEMPLATE.md` to start one. Order agreed with Cyrine on 15-12-2026; i
 | 027  | Computer version: wide layout of the same app in the browser                                                  | —          | Idea        |
 | 028  | Fidgets: merged into Mind (breathing, bubble wrap)                                                            | mind       | Done        |
 | 029  | [Online test version](TESTING-ONLINE.md): web app on GitHub Pages, installable on the home screen             | —          | In progress |
-| 030  | Accounts (Supabase, EU): sign-in, sharing lists and chores with up to 2 people                                | accounts   | In progress |
+| 030  | Accounts (Supabase, EU) and [sharing the home](specs/030-sharing-the-home.md) with up to 2 people             | accounts   | Done        |
 | 031  | [New look and Today wheel](specs/031-new-look-and-today.md): prototype colours, parts, curved wheel           | today      | In progress |
 | 032  | [Sign-in design and security](specs/032-sign-in-security.md): strong passwords, cool-down, account management | account    | Done        |
 | 033  | [Feel v2 from the feature study](specs/033-feel-v2-study.md): light/detailed parts, sleep plan, no guilt      | all        | Done        |
