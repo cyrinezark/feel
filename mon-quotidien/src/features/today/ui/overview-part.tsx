@@ -82,6 +82,7 @@ export function OverviewPart({
   const gym = useGym();
   const home = useHome();
   const food = useFood();
+  const foodNumbers = useProfile().detailed('food');
   const day = cycle.has ? cycle.now : null;
 
   const bubbles: BubbleSpec[] = [
@@ -118,9 +119,18 @@ export function OverviewPart({
     {
       part: 'food',
       icon: 'bowl',
-      value: food.started ? String(food.totals.kcal) : '—',
-      label: food.started ? t.today.parts.food : setUp,
-      share: food.started ? share(food.totals.kcal, food.goals.kcal) : 0,
+      // Light (spec 033): meals ticked today; detailed: kcal against the goal.
+      value: !foodNumbers
+        ? `${food.meals.length}/3`
+        : food.started
+          ? String(food.totals.kcal)
+          : '—',
+      label: !foodNumbers || food.started ? t.today.parts.food : setUp,
+      share: !foodNumbers
+        ? Math.min(1, food.meals.length / 3)
+        : food.started
+          ? share(food.totals.kcal, food.goals.kcal)
+          : 0,
       d: 112,
       cx: 124,
       cy: 178,

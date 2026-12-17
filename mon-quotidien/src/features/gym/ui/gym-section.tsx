@@ -9,6 +9,8 @@ import { PressScale } from '@/components/press-scale';
 import { RiseIn } from '@/components/rise-in';
 import { ThemedText } from '@/components/themed-text';
 import { useStrings } from '@/features/language/ui/use-strings';
+import { DepthSwitch } from '@/features/profile/ui/depth-switch';
+import { useProfile } from '@/features/profile/ui/use-profile';
 import { useTheme } from '@/hooks/use-theme';
 
 import {
@@ -24,12 +26,17 @@ import { changeGym, newId, useGym } from './use-gym';
 const DAY_KEYS = ['0', '1', '2', '3', '4', '5', '6'] as const;
 type DayKey = (typeof DAY_KEYS)[number];
 
-/** Body › Gym: the week, "I trained today", gym days and sessions with their weights. */
+/**
+ * Body › Gym: the week, "I trained today" and gym days. Sessions with their weights only in
+ * detailed mode (spec 033).
+ */
 export function GymSection() {
   const { t } = useStrings();
   const g = t.gym;
   const theme = useTheme();
   const { gym, loaded, today, week, count, month } = useGym();
+  const { detailed } = useProfile();
+  const withSessions = detailed('gym');
   if (!loaded) return null;
 
   const trainedToday = gym.done.includes(today);
@@ -109,25 +116,28 @@ export function GymSection() {
         </Card>
       </RiseIn>
 
-      <RiseIn delay={160} style={styles.list}>
-        <View style={styles.titleRow}>
-          <ThemedText type="heading">{g.sessions}</ThemedText>
-          <Button
-            title={g.newSession}
-            onPress={() =>
-              void changeGym((x) => ({
-                ...x,
-                sessions: [...x.sessions, { id: newId(), name: g.newSessionName, exercises: [] }],
-              }))
-            }
-          />
-        </View>
-        {gym.sessions.length === 0 ? (
-          <ThemedText themeColor="textSecondary">{g.noSessions}</ThemedText>
-        ) : (
-          gym.sessions.map((session) => <SessionCard key={session.id} session={session} />)
-        )}
-      </RiseIn>
+      {withSessions ? (
+        <RiseIn delay={160} style={styles.list}>
+          <View style={styles.titleRow}>
+            <ThemedText type="heading">{g.sessions}</ThemedText>
+            <Button
+              title={g.newSession}
+              onPress={() =>
+                void changeGym((x) => ({
+                  ...x,
+                  sessions: [...x.sessions, { id: newId(), name: g.newSessionName, exercises: [] }],
+                }))
+              }
+            />
+          </View>
+          {gym.sessions.length === 0 ? (
+            <ThemedText themeColor="textSecondary">{g.noSessions}</ThemedText>
+          ) : (
+            gym.sessions.map((session) => <SessionCard key={session.id} session={session} />)
+          )}
+        </RiseIn>
+      ) : null}
+      <DepthSwitch part="gym" />
     </View>
   );
 }

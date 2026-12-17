@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import FoodRoute from '@/app/(tabs)/food';
 import { allStores } from '@/lib/kv-store';
 import { languageStore } from '@/features/language/data/language-store';
+import { healthStore, profileStore } from '@/features/profile/data/profile-store';
 
 import { foodLogStore, pantryStore } from '../../data/food-store';
 
@@ -28,17 +29,32 @@ jest.mock('expo-sqlite/kv-store', () => ({
 jest.mock('expo-router', () => ({ router: { navigate: jest.fn(), push: jest.fn() } }));
 
 const saved = (key: string) => JSON.parse(mockSaved.get(key) ?? 'null');
+const withNumbers = () =>
+  mockSaved.set('profile.v1', JSON.stringify({ done: true, detailed: ['food'] }));
 
 beforeEach(() => {
   jest.useFakeTimers({ now: new Date(2026, 11, 16, 12, 0), doNotFake: ['queueMicrotask'] });
   mockSaved.clear();
-  for (const s of [languageStore, foodLogStore, pantryStore]) s.resetForTests();
+  for (const s of [languageStore, foodLogStore, pantryStore, profileStore, healthStore])
+    s.resetForTests();
 });
 
 afterEach(() => jest.useRealTimers());
 
 describe('Food (spec 009)', () => {
+  it('is light by default: did you eat, did you drink, no numbers (spec 033)', async () => {
+    await render(<FoodRoute />);
+    await fireEvent.press(await screen.findByRole('checkbox', { name: 'Lunch' }));
+    expect(saved('food.log.v1').meals).toEqual({ '2026-12-16': ['lunch'] });
+    expect(await screen.findByText('1 meal · 0 glasses today')).toBeTruthy();
+    expect(screen.queryByLabelText('kcal (optional)')).toBeNull();
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'Detailed' }));
+    expect(await screen.findByLabelText('kcal (optional)')).toBeTruthy();
+  });
+
   it('adds a food and counts it, then offers it again in one tap', async () => {
+    withNumbers();
     await render(<FoodRoute />);
     await fireEvent.changeText(await screen.findByLabelText('What'), 'Omelette');
     await fireEvent.changeText(screen.getByLabelText('kcal (optional)'), '320');
@@ -62,6 +78,7 @@ describe('Food (spec 009)', () => {
   });
 
   it('measures against goals only once they are set', async () => {
+    withNumbers();
     await render(<FoodRoute />);
     expect(await screen.findByText('Your own goals, only if you want them')).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('kcal a day'), '1900');

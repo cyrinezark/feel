@@ -10,12 +10,15 @@ import {
   changeWater,
   dayTotals,
   groceryList,
+  mealsOn,
   recentFoods,
   removeEntry,
   removeItem,
   setGoals,
   tapItem,
+  toggleMeal,
   type FoodGoals,
+  type Meal,
 } from '../domain';
 
 export function useFood() {
@@ -30,6 +33,7 @@ export function useFood() {
     goals: log.value.goals,
     totals,
     eaten: log.value.entries.filter((e) => e.date === today),
+    meals: mealsOn(log.value, today),
     recent: recentFoods(log.value),
     pantry: pantry.value,
     groceries: groceryList(pantry.value),
@@ -48,6 +52,7 @@ const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slic
 export const eat = (name: string, kcal: number, protein: number) =>
   foodLogStore.update((l) => addEntry(l, { id: newId(), name, kcal, protein }, todayIso()));
 export const uneat = (id: string) => foodLogStore.update((l) => removeEntry(l, id));
+export const tickMeal = (meal: Meal) => foodLogStore.update((l) => toggleMeal(l, todayIso(), meal));
 export const drink = (by: number) => foodLogStore.update((l) => changeWater(l, todayIso(), by));
 export const saveFoodGoals = (goals: FoodGoals) => foodLogStore.update((l) => setGoals(l, goals));
 export const pantryAdd = (name: string) => pantryStore.update((p) => addItem(p, newId(), name));

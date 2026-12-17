@@ -11,7 +11,6 @@ import {
   planWeek,
   removeChore,
   snooze,
-  streak,
   type HomeData,
 } from '../domain';
 
@@ -28,7 +27,6 @@ export function useHome() {
     weekDone: doneThisWeek(value, today),
     next: nextUp(value.chores, today),
     daily,
-    dailyStreak: daily ? streak(value, daily.id, today) : 0,
   };
 }
 

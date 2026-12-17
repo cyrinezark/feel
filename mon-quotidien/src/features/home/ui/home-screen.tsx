@@ -23,7 +23,7 @@ type Home = ReturnType<typeof useHome>;
 type Often = `${(typeof OFTEN_CHOICES)[number]}`;
 const OFTEN_KEYS = OFTEN_CHOICES.map((n): Often => `${n}`);
 
-/** Three numbers on the hero colour: done this week, the daily streak, what comes next. */
+/** Numbers on the hero colour: done this week and what comes next. No streaks (spec 033). */
 function Summary({ h }: { h: Home }) {
   const { t } = useStrings();
   const theme = useTheme();
@@ -31,7 +31,6 @@ function Summary({ h }: { h: Home }) {
   const nextDay = h.next ? (t.homeChores.shortDays[weekdayOf(h.next.date)] ?? '') : '—';
   const items = [
     { label: c.thisWeek, value: String(h.weekDone), sub: c.choresDone },
-    ...(h.daily ? [{ label: h.daily.name, value: c.days(h.dailyStreak), sub: c.every(1) }] : []),
     {
       label: c.next,
       value: nextDay,

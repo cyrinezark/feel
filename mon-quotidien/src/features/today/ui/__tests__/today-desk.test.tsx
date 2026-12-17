@@ -66,7 +66,7 @@ describe('Today on a computer (spec 031)', () => {
     expect(await screen.findByText('Good morning, Cyrine')).toBeTruthy();
     expect(screen.getByText('Wednesday · 16-12-2026')).toBeTruthy();
     expect(screen.getByText('Cycle · day 20, luteal')).toBeTruthy();
-    expect(screen.getByText('Food today')).toBeTruthy();
+    expect(screen.getByText('Did you eat today?')).toBeTruthy();
     expect(screen.getByText('Tonight')).toBeTruthy();
     expect(screen.getByText('Home')).toBeTruthy();
   });
@@ -101,7 +101,7 @@ describe('Today on a computer (spec 031)', () => {
     );
     await render(<TodayDesk />);
     expect(await screen.findByText('Good morning, Sam')).toBeTruthy();
-    expect(screen.queryByText('Food today')).toBeNull();
+    expect(screen.queryByText('Did you eat today?')).toBeNull();
     expect(screen.queryByText('Home')).toBeNull();
     expect(screen.queryByText(/Cycle ·/)).toBeNull();
   });

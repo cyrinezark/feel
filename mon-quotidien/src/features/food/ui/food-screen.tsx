@@ -7,11 +7,14 @@ import { PressScale } from '@/components/press-scale';
 import { Screen, useDeskColumns } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { useStrings } from '@/features/language/ui/use-strings';
+import { DepthSwitch } from '@/features/profile/ui/depth-switch';
+import { useProfile } from '@/features/profile/ui/use-profile';
 import { useWide } from '@/hooks/use-layout';
 import { useTheme } from '@/hooks/use-theme';
 import { withAlpha } from '@/lib/colors';
 
 import { rankIdeas, share, type Stock } from '../domain';
+import { MealTicks } from './meal-ticks';
 import {
   drink,
   eat,
@@ -172,6 +175,19 @@ function TotalsPanel({ f }: { f: Food }) {
         }
         part={share(totals.protein, goals.protein)}
       />
+      <WaterBlock f={f} />
+    </View>
+  );
+}
+
+/** Water glasses with + and −, in light and detailed mode. */
+function WaterBlock({ f }: { f: Food }) {
+  const { t } = useStrings();
+  const theme = useTheme();
+  const c = t.food;
+  const { totals, goals } = f;
+  return (
+    <>
       <Bar
         name={c.water}
         value={c.glasses(totals.water, goals.water)}
@@ -204,6 +220,21 @@ function TotalsPanel({ f }: { f: Food }) {
           </PressScale>
         ) : null}
       </View>
+    </>
+  );
+}
+
+/** Light mode (spec 033): "did you eat?", one tap per meal, and water. No numbers. */
+function MealsPanel({ f }: { f: Food }) {
+  const { t } = useStrings();
+  const theme = useTheme();
+  const c = t.food;
+  return (
+    <View style={[styles.soft, { backgroundColor: withAlpha(theme.backgroundElement, 0.62) }]}>
+      <PanelTitle icon="bowl">{c.didYouEat}</PanelTitle>
+      <MealTicks meals={f.meals} />
+      <PanelTitle icon="drop">{c.waterTitle}</PanelTitle>
+      <WaterBlock f={f} />
     </View>
   );
 }
@@ -469,17 +500,23 @@ function GroceriesPanel({ f, stretch }: { f: Food; stretch?: boolean }) {
   );
 }
 
-/** Food (spec 009): meals, pantry and groceries; all three side by side on a computer. */
+/**
+ * Food (spec 009): meals, pantry and groceries; all three side by side on a computer.
+ * Light by default (spec 033): "did you eat?" and water; kcal and protein in detailed mode.
+ */
 export function FoodScreen() {
   const { t } = useStrings();
   const theme = useTheme();
   const f = useFood();
+  const { detailed } = useProfile();
+  const numbers = detailed('food');
   const wide = useWide();
   const three = useDeskColumns() === 3;
   const [tab, setTab] = useState<Tab>('meals');
   const c = t.food;
-  const subtitle =
-    f.goals.kcal || f.goals.protein
+  const subtitle = !numbers
+    ? c.lightSubtitle(f.meals.length, f.totals.water)
+    : f.goals.kcal || f.goals.protein
       ? c.subtitle(
           f.goals.kcal ? c.kcal(f.goals.kcal) : '—',
           f.goals.protein ? c.grams(f.goals.protein) : '—',
@@ -496,13 +533,20 @@ export function FoodScreen() {
   if (!wide) {
     const tabs: Tab[] = ['meals', 'pantry', 'groceries'];
     const parts: Record<Tab, ReactNode> = {
-      meals: (
+      meals: numbers ? (
         <>
           <TotalsPanel f={f} />
           <AddFoodPanel f={f} />
           <EatenPanel f={f} />
           <IdeasPanel f={f} />
           <GoalsPanel f={f} />
+          <DepthSwitch part="food" />
+        </>
+      ) : (
+        <>
+          <MealsPanel f={f} />
+          <IdeasPanel f={f} />
+          <DepthSwitch part="food" />
         </>
       ),
       pantry: (
@@ -543,7 +587,21 @@ export function FoodScreen() {
     );
   }
 
-  const columns: ReactNode[][] = three
+  const light: ReactNode[][] = three
+    ? [
+        [<MealsPanel key="m" f={f} />, <DepthSwitch key="d" part="food" />],
+        [<IdeasPanel key="i" f={f} stretch />],
+        [<GroceriesPanel key="gr" f={f} />, <PantryPanel key="p" f={f} stretch />],
+      ]
+    : [
+        [<MealsPanel key="m" f={f} />, <IdeasPanel key="i" f={f} stretch />],
+        [
+          <GroceriesPanel key="gr" f={f} />,
+          <PantryPanel key="p" f={f} stretch />,
+          <DepthSwitch key="d" part="food" />,
+        ],
+      ];
+  const full: ReactNode[][] = three
     ? [
         [
           <TotalsPanel key="t" f={f} />,
@@ -564,8 +622,10 @@ export function FoodScreen() {
           <GroceriesPanel key="gr" f={f} />,
           <IdeasPanel key="i" f={f} />,
           <PantryPanel key="p" f={f} stretch />,
+          <DepthSwitch key="d" part="food" />,
         ],
       ];
+  const columns = numbers ? full : light;
   return (
     <Screen title={c.title} subtitle={subtitle} tint="tint1">
       <View style={styles.deskRow}>

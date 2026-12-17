@@ -139,6 +139,14 @@ export const partStyles = StyleSheet.create({
   part: { alignItems: 'center', gap: 18, width: '100%' },
   center: { textAlign: 'center' },
   big: { fontSize: 28, lineHeight: 34, fontWeight: 700, textAlign: 'center' },
+  wide: { width: '100%', maxWidth: 360 },
+  pill: {
+    minHeight: 44,
+    paddingHorizontal: 20,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });
 
 const styles = StyleSheet.create({

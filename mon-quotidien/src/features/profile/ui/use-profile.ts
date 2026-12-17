@@ -1,7 +1,15 @@
 import { useStore } from '@/hooks/use-store';
 
 import { healthStore, profileStore } from '../data/profile-store';
-import { moduleOn, type HealthProfile, type ModuleId, type Profile } from '../domain';
+import {
+  isDetailed,
+  moduleOn,
+  toggleDetailed,
+  type DetailedPart,
+  type HealthProfile,
+  type ModuleId,
+  type Profile,
+} from '../domain';
 
 export function useProfile() {
   const profile = useStore(profileStore);
@@ -12,6 +20,7 @@ export function useProfile() {
     health: health.value,
     loaded: profile.loaded && health.loaded,
     on,
+    detailed: (id: DetailedPart) => isDetailed(profile.value, id),
   };
 }
 
@@ -25,4 +34,8 @@ export function updateHealth(change: Partial<HealthProfile>): Promise<void> {
 
 export function toggleModule(id: ModuleId): Promise<void> {
   return profileStore.update((p) => ({ ...p, modules: { ...p.modules, [id]: !p.modules[id] } }));
+}
+
+export function switchDetailed(id: DetailedPart): Promise<void> {
+  return profileStore.update((p) => toggleDetailed(p, id));
 }

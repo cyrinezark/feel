@@ -6,6 +6,8 @@ import BudgetScreen from '@/app/(tabs)/budget';
 import type { BudgetSettings } from '../../data/budget-settings';
 import { languageStore } from '@/features/language/data/language-store';
 import { resetBudgetStoreForTests, updateBudget } from '../../data/budget-store';
+import { goalStore } from '../../data/goal-store';
+import { healthStore, profileStore } from '@/features/profile/data/profile-store';
 import { LeftToSpendCard } from '../left-to-spend-card';
 import { bankStore, EMPTY_BANK, type BankState } from '../../data/bank-store';
 import type { Transaction } from '../../domain';
@@ -65,6 +67,7 @@ beforeEach(() => {
   mockParams = {};
   resetBudgetStoreForTests();
   bankStore.resetForTests();
+  for (const st of [goalStore, profileStore, healthStore]) st.resetForTests();
 });
 
 afterEach(() => {
@@ -220,6 +223,9 @@ describe('Money with a bank linked (spec 016)', () => {
     await linkedBefore();
     await render(<BudgetScreen />);
     expect(await screen.findByText('Banks synced at 08:02')).toBeTruthy();
+    // Light by default (spec 033): the spending chart is one tap away.
+    expect(screen.queryByText('€95.30')).toBeNull();
+    await fireEvent.press(screen.getByText('Show details'));
     // €900 minus the gym on 20-12 (the phone, on the 12th, already left this month).
     expect(
       screen.getByText('Next income worked out from your last one (05-12-2026).'),
@@ -241,6 +247,7 @@ describe('Money with a bank linked (spec 016)', () => {
   it('opens a category and moves a payment, remembering the place', async () => {
     await linkedBefore();
     await render(<BudgetScreen />);
+    await fireEvent.press(await screen.findByText('Show details'));
     await fireEvent.press(await screen.findByLabelText('Eating out: €12.50'));
     await fireEvent.press(screen.getByLabelText('MIE CALINE, 14-12-2026, €12.50'));
     await fireEvent.press(screen.getByRole('radio', { name: 'Groceries' }));
@@ -252,6 +259,7 @@ describe('Money with a bank linked (spec 016)', () => {
   it('shows the monthly costs it found together, once', async () => {
     await linkedBefore();
     await render(<BudgetScreen />);
+    await fireEvent.press(await screen.findByText('Show details'));
     expect(await screen.findByText('2 monthly costs found')).toBeTruthy();
     expect(screen.getByText('Basic Fit · €29.99 · around day 20')).toBeTruthy();
     await fireEvent.press(screen.getByText('Got it'));
@@ -268,6 +276,36 @@ describe('Money with a bank linked (spec 016)', () => {
     expect(
       await screen.findByText('Access ends on 20-12-2026: connect again to keep it automatic.'),
     ).toBeTruthy();
+  });
+});
+
+describe('Savings goal (spec 033)', () => {
+  it('fills a goal from a savings account by itself', async () => {
+    await linkedBefore();
+    await render(<BudgetScreen />);
+    await fireEvent.press(await screen.findByText('+ Saving for something?'));
+    await fireEvent.changeText(screen.getByLabelText('For what'), 'Trip');
+    await fireEvent.changeText(screen.getByLabelText('Target (€)'), '1000');
+    await fireEvent.press(screen.getByRole('radio', { name: 'Compte courant' }));
+    await fireEvent.press(screen.getByText('Save goal'));
+    expect(await screen.findByText('Saving for Trip')).toBeTruthy();
+    // €900 in the account counts towards the €1,000.
+    expect(screen.getByText('€900.00 of €1,000.00')).toBeTruthy();
+    expect(JSON.parse(mockSaved.get('budget.goal.v1') ?? 'null')).toMatchObject({
+      name: 'Trip',
+      target: 100000,
+    });
+  });
+
+  it('works by hand without a bank', async () => {
+    await render(<BudgetScreen />);
+    await fireEvent.press(await screen.findByText('+ Saving for something?'));
+    await fireEvent.changeText(screen.getByLabelText('For what'), 'Car');
+    await fireEvent.changeText(screen.getByLabelText('Target (€)'), '1000');
+    await fireEvent.changeText(screen.getByLabelText('Saved so far (€)'), '250');
+    await fireEvent.press(screen.getByText('Save goal'));
+    expect(await screen.findByText('€250.00 of €1,000.00')).toBeTruthy();
+    expect(screen.getByText('25%')).toBeTruthy();
   });
 });
 
@@ -346,12 +384,4 @@ describe('Connecting a bank', () => {
     expect(await screen.findByText(/Courant/)).toBeTruthy();
     expect(screen.getAllByText('€250.00').length).toBeGreaterThan(0);
   });
-});
-it('shows the monthly costs it found together, once', async () => {
-  await linkedBefore();
-  await render(<BudgetScreen />);
-  expect(await screen.findByText('2 monthly costs found')).toBeTruthy();
-  expect(screen.getByText('Basic Fit · €29.99 · around day 20')).toBeTruthy();
-  await fireEvent.press(screen.getByText('Got it'));
-  expect(screen.queryByText('2 monthly costs found')).toBeNull();
 });

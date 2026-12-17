@@ -23,10 +23,10 @@ describe('the week (spec 011)', () => {
     expect(weekStart('2026-12-20')).toBe('2026-12-14');
   });
 
-  it('marks trained, planned, passed and rest days', () => {
+  it('marks trained, planned and rest days, never "missed" (spec 033)', () => {
     const gym = { ...plan, done: ['2026-12-15'] };
     expect(weekMarks(gym, today).map((d) => d.mark)).toEqual([
-      'missed',
+      'rest',
       'done',
       'planned',
       'rest',

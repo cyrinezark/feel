@@ -1,8 +1,10 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
+import { MeButton } from '@/components/me-button';
 import { Panel, PanelTitle, Tile } from '@/components/panel';
 import { PressScale } from '@/components/press-scale';
 import { RiseIn } from '@/components/rise-in';
@@ -11,13 +13,15 @@ import { useCycle } from '@/features/cycle/ui/use-cycle';
 import { useGym } from '@/features/gym/ui/use-gym';
 import { choreDone, useHome } from '@/features/home/ui/use-home';
 import { share } from '@/features/food/domain';
+import { MealTicks } from '@/features/food/ui/meal-ticks';
 import { drink, useFood } from '@/features/food/ui/use-food';
 import { useLeftToSpend } from '@/features/budget/ui/use-budget';
 import { useStrings } from '@/features/language/ui/use-strings';
+import { useSleepPlan } from '@/features/sleep/ui/use-sleep-plan';
 import { countTaken } from '@/features/meds/domain';
 import { tickMed, useMeds } from '@/features/meds/ui/use-meds';
 import { useProfile } from '@/features/profile/ui/use-profile';
-import { SIDEBAR_WIDTH } from '@/hooks/use-layout';
+import { SIDEBAR_WIDTH, useTabBarInset, useWide } from '@/hooks/use-layout';
 import { useTheme } from '@/hooks/use-theme';
 import { mixColors, withAlpha } from '@/lib/colors';
 import { formatDate, todayIso, weekdayOf } from '@/lib/dates';
@@ -32,7 +36,7 @@ import { markUp, minutesNow, nudgeUp, pickMood, useMood, useNow, useWake } from 
 /**
  * Today on a computer, as in the design prototype: a header, the day's plan and three key
  * numbers, then three columns with everything else. Parts that are off are left out and the
- * rest fills the space.
+ * rest fills the space. On a phone set to "list" (spec 033), the same parts in one column.
  */
 export function TodayDesk() {
   const { t } = useStrings();
@@ -48,6 +52,9 @@ export function TodayDesk() {
   const weekday = t.gym.weekdays[weekdayOf(today)] ?? '';
 
   const { width } = useWindowDimensions();
+  const phone = !useWide();
+  const insets = useSafeAreaInsets();
+  const tabBarInset = useTabBarInset();
   const three = width - SIDEBAR_WIDTH >= 1050;
   const meds = on('meds') ? <MedsPanel key="meds" /> : null;
   const food = on('food') ? <FoodPanel key="food" /> : null;
@@ -58,16 +65,18 @@ export function TodayDesk() {
   const note = <NotePanel key="note" wake={wake} mood={mood} now={minutesNow(now)} />;
   // Three columns on a big screen, two on a small one; parts that are off leave no hole.
   const columns: ReactNode[][] = (
-    three
-      ? [
-          [meds, food],
-          [moodPanel, sleep],
-          [home, cycle, note],
-        ]
-      : [
-          [meds, food, home],
-          [moodPanel, sleep, cycle, note],
-        ]
+    phone
+      ? [[moodPanel, meds, food, sleep, home, cycle, note]]
+      : three
+        ? [
+            [meds, food],
+            [moodPanel, sleep],
+            [home, cycle, note],
+          ]
+        : [
+            [meds, food, home],
+            [moodPanel, sleep, cycle, note],
+          ]
   )
     .map((column) => column.filter((card) => card !== null))
     .filter((column) => column.length > 0);
@@ -75,11 +84,19 @@ export function TodayDesk() {
   return (
     <ScrollView
       style={{ backgroundColor: mixColors(theme.tint1, theme.background, 0.3) }}
-      contentContainerStyle={styles.page}
+      contentContainerStyle={[
+        styles.page,
+        phone && {
+          paddingHorizontal: 16,
+          paddingTop: insets.top + 8,
+          paddingBottom: insets.bottom + tabBarInset + 16,
+        },
+      ]}
     >
-      <RiseIn style={styles.header}>
+      {phone ? <MeButton /> : null}
+      <RiseIn style={[styles.header, phone && styles.phoneHeader]}>
         <View style={styles.headerText}>
-          <ThemedText style={styles.h1} accessibilityRole="header">
+          <ThemedText style={[styles.h1, phone && styles.phoneH1]} accessibilityRole="header">
             {name ? t.greetingWithName(greeting, name) : greeting}
           </ThemedText>
           <ThemedText themeColor="textSecondary" style={styles.dayLine}>
@@ -98,8 +115,8 @@ export function TodayDesk() {
         </PressScale>
       </RiseIn>
 
-      <View style={styles.topRow}>
-        <RiseIn delay={40} style={styles.heroSlot}>
+      <View style={[styles.topRow, phone && styles.wrap]}>
+        <RiseIn delay={40} style={phone ? styles.full : styles.heroSlot}>
           <Hero wake={wake} usual={profile.wake} />
         </RiseIn>
         <KeyNumbers mood={mood} />
@@ -126,6 +143,7 @@ function Hero({ wake, usual }: { wake: number | null; usual: number }) {
   const { t } = useStrings();
   const theme = useTheme();
   const day = dayEnergy(wake ?? usual);
+  const { plan } = useSleepPlan();
   const round = [styles.round, { borderColor: theme.heroLine }];
 
   return (
@@ -171,11 +189,7 @@ function Hero({ wake, usual }: { wake: number | null; usual: number }) {
         </View>
       )}
       <ThemedText style={[styles.small, { color: theme.heroMuted }]}>
-        {t.desk.plan(
-          clockText(day.bed),
-          clockText((day.bed - 45 + 1440) % 1440),
-          clockText(day.dip),
-        )}
+        {t.desk.plan(clockText(plan.bed), clockText(plan.windDown), clockText(day.dip))}
       </ThemedText>
     </View>
   );
@@ -320,7 +334,42 @@ function FoodPanel() {
   const { t } = useStrings();
   const theme = useTheme();
   const food = useFood();
+  const { detailed } = useProfile();
   const { totals, goals } = food;
+  if (!detailed('food'))
+    return (
+      <Panel style={styles.grow}>
+        <PanelTitle icon="bowl">{t.food.didYouEat}</PanelTitle>
+        <MealTicks meals={food.meals} />
+        <View style={styles.bar}>
+          <View style={styles.barText}>
+            <ThemedText type="label">{t.today.food.water}</ThemedText>
+            <ThemedText type="label" themeColor="textSecondary">
+              {t.food.glasses(totals.water, goals.water)}
+            </ThemedText>
+          </View>
+          <View style={[styles.track, { backgroundColor: theme.border }]}>
+            <View
+              style={[
+                styles.foodFill,
+                {
+                  width: `${share(totals.water, goals.water) * 100}%`,
+                  backgroundColor: theme.accent,
+                },
+              ]}
+            />
+          </View>
+        </View>
+        <PressScale
+          accessibilityRole="button"
+          onPress={() => void drink(1)}
+          style={[styles.choreLine, { borderColor: theme.border }]}
+        >
+          <Icon name="drop" size={18} color={theme.accent} />
+          <ThemedText style={styles.choreName}>{t.food.addGlass}</ThemedText>
+        </PressScale>
+      </Panel>
+    );
   const bars = [
     {
       name: t.today.food.energy,
@@ -405,10 +454,12 @@ function SleepPanel() {
   const { profile } = useProfile();
   const { wake } = useWake();
   const day = dayEnergy(wake ?? profile.wake);
+  // Bedtime from tomorrow's wake-up and the sleep the person needs (spec 033).
+  const { plan } = useSleepPlan();
   const rows = [
-    { label: t.sleep.wake, time: clockText(wake ?? profile.wake) },
-    { label: t.desk.windDown, time: clockText((day.bed - 60 + 1440) % 1440) },
-    { label: t.sleep.bedBy, time: clockText(day.bed) },
+    { label: t.desk.windDown, time: clockText(plan.windDown) },
+    { label: t.sleep.bedBy, time: clockText(plan.bed) },
+    { label: t.sleep.upTomorrow, time: clockText(plan.wake) },
   ];
   return (
     <Panel style={styles.grow}>
@@ -424,7 +475,9 @@ function SleepPanel() {
         ))}
       </View>
       <ThemedText type="label" themeColor="textSecondary">
-        {wake === null ? t.sleep.fromUsual : t.sleep.fromToday}
+        {plan.forWork
+          ? t.sleep.forWork(clockText(profile.workFrom), clockText(plan.wake))
+          : t.sleep.usualWake(t.sleep.hours(profile.sleepNeed))}
       </ThemedText>
       <View
         style={styles.curve}
@@ -613,7 +666,11 @@ const styles = StyleSheet.create({
   bold: { fontWeight: 600 },
   topRow: { flexDirection: 'row', gap: 14, minHeight: 150 },
   heroSlot: { flex: 1.4 },
-  tileSlot: { flex: 1 },
+  tileSlot: { flex: 1, minWidth: 100 },
+  wrap: { flexWrap: 'wrap' },
+  phoneHeader: { flexDirection: 'column', alignItems: 'stretch' },
+  phoneH1: { fontSize: 28, lineHeight: 34 },
+  full: { width: '100%' },
   hero: { flex: 1, borderRadius: 30, padding: 20, justifyContent: 'space-between', gap: 10 },
   heroRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 },
   heroTime: { fontSize: 38, lineHeight: 46, fontWeight: 700, fontVariant: ['tabular-nums'] },

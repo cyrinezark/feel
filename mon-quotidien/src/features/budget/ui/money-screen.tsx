@@ -5,6 +5,8 @@ import { Panel, PanelTitle } from '@/components/panel';
 import { Screen, useDeskColumns } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { useStrings } from '@/features/language/ui/use-strings';
+import { DepthSwitch } from '@/features/profile/ui/depth-switch';
+import { useProfile } from '@/features/profile/ui/use-profile';
 import { useWide } from '@/hooks/use-layout';
 import { useTheme } from '@/hooks/use-theme';
 import { withAlpha } from '@/lib/colors';
@@ -16,6 +18,7 @@ import { disconnectBank, syncBank, type FinishResult } from '../data/bank-sync';
 import type { Removed } from './budget-actions';
 import { AccountsSection, FixedCostsSection, IncomeSection } from './budget-sections';
 import { BankConnect } from './bank-connect';
+import { GoalPanel } from './goal-panel';
 import {
   LeftPanel,
   PaymentsPanel,
@@ -174,6 +177,11 @@ export function MoneyScreen({
   const three = useDeskColumns() === 3;
   const today = todayIso();
   const [open, setOpen] = useState<string | null>(null);
+  const { detailed } = useProfile();
+  // Light on a phone (spec 033): left to spend and what is still to pay first; categories,
+  // charts and every payment one tap away. A computer has room for everything.
+  const [showAll, setShowAll] = useState(false);
+  const full = detailed('money') || showAll;
 
   const subtitle = money.linked
     ? money.syncedAt
@@ -208,14 +216,26 @@ export function MoneyScreen({
       <Screen title={t.budget.title} subtitle={subtitle} tint="hero">
         {note}
         {left}
+        <GoalPanel money={money} />
         {money.linked ? (
           <>
-            {spent}
-            {unusual}
-            {where}
             {upcoming}
+            {full ? (
+              <>
+                {spent}
+                {unusual}
+                {where}
+                {payments}
+              </>
+            ) : null}
             <BankAccountsPanel money={money} today={today} />
-            {payments}
+            {detailed('money') ? null : (
+              <SmallButton
+                label={showAll ? t.money.hideDetails : t.money.showDetails}
+                onPress={() => setShowAll(!showAll)}
+              />
+            )}
+            <DepthSwitch part="money" />
           </>
         ) : (
           <>
@@ -232,14 +252,17 @@ export function MoneyScreen({
   const accounts = <BankAccountsPanel key="accounts" money={money} today={today} stretch />;
   const columns: ReactNode[][] = money.linked
     ? three
-      ? [[where, upcoming], [unusual, accounts], [payments]]
+      ? [[where, upcoming], [<GoalPanel key="goal" money={money} />, unusual, accounts], [payments]]
       : [
           [where, unusual, upcoming],
-          [accounts, payments],
+          [<GoalPanel key="goal" money={money} />, accounts, payments],
         ]
     : money.hasMoney
-      ? [[upcoming], [<ByHand key="hand" onRemoved={onRemoved} />]]
-      : [[<ByHand key="hand" onRemoved={onRemoved} />]];
+      ? [
+          [upcoming, <GoalPanel key="goal" money={money} stretch />],
+          [<ByHand key="hand" onRemoved={onRemoved} />],
+        ]
+      : [[<GoalPanel key="goal" money={money} />, <ByHand key="hand" onRemoved={onRemoved} />]];
 
   return (
     <Screen title={t.budget.title} subtitle={subtitle} tint="hero">

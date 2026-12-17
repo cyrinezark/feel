@@ -7,3 +7,4 @@ export * from './left-to-spend';
 export * from './left-to-spend-text';
 export * from './bank';
 export * from './insights';
+export * from './savings-goal';

@@ -8,6 +8,7 @@ import {
   EMPTY_LOG,
   EMPTY_PANTRY,
   groceryList,
+  mealsOn,
   nextStock,
   rankIdeas,
   readLog,
@@ -18,6 +19,7 @@ import {
   setGoals,
   share,
   tapItem,
+  toggleMeal,
   type MealIdea,
   type Pantry,
 } from '../food';
@@ -185,6 +187,7 @@ describe('reading saved data', () => {
     expect(log).toEqual({
       entries: [{ id: 'a', date: today, name: 'A', kcal: 1, protein: 2 }],
       water: { [today]: 3 },
+      meals: {},
       goals: { kcal: 1900, protein: null, water: 8 },
     });
     expect(readLog(null)).toEqual(EMPTY_LOG);
@@ -197,5 +200,28 @@ describe('reading saved data', () => {
       items: [{ id: 'a', name: 'A', stock: 'have' }],
       extras: [{ id: 'b', name: 'B' }],
     });
+  });
+});
+
+describe('light mode: did I eat? (spec 033)', () => {
+  const day = '2026-12-16';
+  it('ticks and unticks meals, kept in order', () => {
+    let log = toggleMeal(EMPTY_LOG, day, 'dinner');
+    log = toggleMeal(log, day, 'breakfast');
+    expect(mealsOn(log, day)).toEqual(['breakfast', 'dinner']);
+    expect(mealsOn(toggleMeal(log, day, 'dinner'), day)).toEqual(['breakfast']);
+    expect(mealsOn(log, '2026-12-17')).toEqual([]);
+  });
+
+  it('forgets days older than 90 days', () => {
+    const old = toggleMeal(EMPTY_LOG, '2026-08-01', 'lunch');
+    expect(toggleMeal(old, day, 'lunch').meals).toEqual({ [day]: ['lunch'] });
+  });
+
+  it('reads saved meals and drops damaged ones', () => {
+    const log = readLog({
+      meals: { [day]: ['lunch', 'brunch'], nope: ['lunch'], '2026-12-15': [] },
+    });
+    expect(log.meals).toEqual({ [day]: ['lunch'] });
   });
 });

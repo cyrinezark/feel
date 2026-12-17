@@ -86,20 +86,19 @@ export function weekStart(date: IsoDate): IsoDate {
   return addDays(date, -weekdayOf(date));
 }
 
-export type DayMark = 'done' | 'planned' | 'missed' | 'rest';
+/** No "missed" (spec 033): a planned day that passed without training is just a rest day. */
+export type DayMark = 'done' | 'planned' | 'rest';
 
-/** The current week, Monday to Sunday: trained, still planned, planned but passed, or rest. */
+/** The current week, Monday to Sunday: trained, still planned, or rest. */
 export function weekMarks(gym: GymData, today: IsoDate): { date: IsoDate; mark: DayMark }[] {
   const monday = weekStart(today);
   return gym.days.map((planned, i) => {
     const date = addDays(monday, i);
     const mark: DayMark = gym.done.includes(date)
       ? 'done'
-      : !planned
-        ? 'rest'
-        : date < today
-          ? 'missed'
-          : 'planned';
+      : planned && date >= today
+        ? 'planned'
+        : 'rest';
     return { date, mark };
   });
 }

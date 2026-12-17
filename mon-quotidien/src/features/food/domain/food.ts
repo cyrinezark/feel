@@ -22,15 +22,22 @@ export interface FoodGoals {
   water: number;
 }
 
+/** Light mode (spec 033): "did I eat?", one tap per meal, no numbers. */
+export const MEALS = ['breakfast', 'lunch', 'dinner', 'snack'] as const;
+export type Meal = (typeof MEALS)[number];
+
 export interface FoodLog {
   entries: FoodEntry[];
   water: Record<IsoDate, number>;
+  /** Meals ticked in light mode, per day. */
+  meals: Record<IsoDate, Meal[]>;
   goals: FoodGoals;
 }
 
 export const EMPTY_LOG: FoodLog = {
   entries: [],
   water: {},
+  meals: {},
   goals: { kcal: null, protein: null, water: 8 },
 };
 
@@ -86,6 +93,24 @@ export function addEntry(
 
 export function removeEntry(log: FoodLog, id: string): FoodLog {
   return { ...log, entries: log.entries.filter((e) => e.id !== id) };
+}
+
+/** Meals ticked on a day, in the usual order. */
+export function mealsOn(log: FoodLog, date: IsoDate): Meal[] {
+  return MEALS.filter((m) => (log.meals[date] ?? []).includes(m));
+}
+
+/** Ticks or unticks a meal; days older than KEEP_DAYS are dropped. */
+export function toggleMeal(log: FoodLog, date: IsoDate, meal: Meal): FoodLog {
+  const now = mealsOn(log, date);
+  const next = now.includes(meal)
+    ? now.filter((m) => m !== meal)
+    : MEALS.filter((m) => m === meal || now.includes(m));
+  const oldest = addDays(date, -KEEP_DAYS);
+  const meals: Record<IsoDate, Meal[]> = {};
+  for (const [d, list] of Object.entries(log.meals)) if (d >= oldest && d !== date) meals[d] = list;
+  if (next.length > 0) meals[date] = next;
+  return { ...log, meals };
 }
 
 export function changeWater(log: FoodLog, date: IsoDate, by: number): FoodLog {
@@ -274,10 +299,18 @@ export function readLog(value: unknown): FoodLog {
   if (isRecord(value.water)) {
     for (const [d, n] of Object.entries(value.water)) if (isIsoDate(d) && num(n)) water[d] = n;
   }
+  const meals: Record<IsoDate, Meal[]> = {};
+  if (isRecord(value.meals)) {
+    for (const [d, list] of Object.entries(value.meals)) {
+      const ticked = Array.isArray(list) ? MEALS.filter((m) => list.includes(m)) : [];
+      if (isIsoDate(d) && ticked.length > 0) meals[d] = ticked;
+    }
+  }
   const g = isRecord(value.goals) ? value.goals : {};
   return {
     entries,
     water,
+    meals,
     goals: {
       kcal: num(g.kcal) ? g.kcal : null,
       protein: num(g.protein) ? g.protein : null,

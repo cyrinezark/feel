@@ -13,7 +13,6 @@ import {
   readHome,
   removeChore,
   snooze,
-  streak,
   type Chore,
   type HomeData,
 } from '../chores';
@@ -80,18 +79,6 @@ describe('chores that come back (spec 017)', () => {
     expect(progress(chore('a', 4, '2026-12-14'), today)).toBe(0.5);
     expect(progress(chore('a', 4, '2026-12-01'), today)).toBe(1);
     expect(progress(chore('a', 4, null), today)).toBe(1);
-  });
-
-  it('counts days in a row', () => {
-    const log = ['2026-12-13', '2026-12-14', '2026-12-15'].map((date) => ({
-      choreId: 'tidy',
-      date,
-    }));
-    expect(streak({ chores: [], log }, 'tidy', today)).toBe(3);
-    expect(
-      streak({ chores: [], log: [...log, { choreId: 'tidy', date: today }] }, 'tidy', today),
-    ).toBe(4);
-    expect(streak({ chores: [], log: log.slice(0, 2) }, 'tidy', today)).toBe(0);
   });
 });
 

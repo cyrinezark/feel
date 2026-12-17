@@ -145,6 +145,23 @@ export interface Strings {
     fixedCost: string;
   };
   money: {
+    showDetails: string;
+    hideDetails: string;
+    goal: {
+      add: string;
+      addHint: string;
+      title: (name: string) => string;
+      name: string;
+      target: string;
+      from: string;
+      byHand: string;
+      saved: string;
+      save: string;
+      edit: string;
+      remove: string;
+      progress: (saved: string, target: string) => string;
+      fromAccount: (name: string) => string;
+    };
     synced: (time: string) => string;
     notLinked: string;
     syncing: string;
@@ -244,6 +261,10 @@ export interface Strings {
     title: string;
     subtitle: (kcal: string, protein: string) => string;
     noGoals: string;
+    didYouEat: string;
+    meals: Record<'breakfast' | 'lunch' | 'dinner' | 'snack', string>;
+    lightSubtitle: (meals: number, glasses: number) => string;
+    waterTitle: string;
     tabs: { meals: string; pantry: string; groceries: string };
     soFar: string;
     energy: string;
@@ -507,6 +528,12 @@ export interface Strings {
     redo: string;
     modulesTitle: string;
     modulesText: string;
+    depth: { light: string; detailed: string };
+    depthHint: Record<'food' | 'gym' | 'money', string>;
+    todayTitle: string;
+    todayText: string;
+    todayViews: { wheel: string; list: string };
+    todayViewHint: { wheel: string; list: string };
   };
   medsCard: {
     title: string;
@@ -619,6 +646,14 @@ export interface Strings {
     fromToday: string;
     fromUsual: string;
     comingSoon: string;
+    upTomorrow: string;
+    forWork: (work: string, wake: string) => string;
+    usualWake: (hours: string) => string;
+    need: string;
+    hours: (minutes: number) => string;
+    lessSleep: string;
+    moreSleep: string;
+    automaticSoon: string;
   };
 }
 
@@ -803,6 +838,23 @@ const en: Strings = {
     fixedCost: 'fixed cost',
   },
   money: {
+    showDetails: 'Show details',
+    hideDetails: 'Hide details',
+    goal: {
+      add: '+ Saving for something?',
+      addHint: 'One goal, filled by a savings account or by hand.',
+      title: (name) => `Saving for ${name}`,
+      name: 'For what',
+      target: 'Target (€)',
+      from: 'Counts from',
+      byHand: 'By hand',
+      saved: 'Saved so far (€)',
+      save: 'Save goal',
+      edit: 'Edit',
+      remove: 'Remove goal',
+      progress: (saved, target) => `${saved} of ${target}`,
+      fromAccount: (name) => `From ${name}`,
+    },
     synced: (time) => `Banks synced at ${time}`,
     notLinked: 'No bank linked yet',
     syncing: 'Syncing…',
@@ -952,6 +1004,11 @@ const en: Strings = {
     title: 'Food',
     subtitle: (kcal, protein) => `${kcal} · ${protein} a day`,
     noGoals: 'Your own goals, only if you want them',
+    didYouEat: 'Did you eat today?',
+    meals: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' },
+    lightSubtitle: (meals, glasses) =>
+      `${meals === 1 ? '1 meal' : `${meals} meals`} · ${glasses === 1 ? '1 glass' : `${glasses} glasses`} today`,
+    waterTitle: 'Water',
     tabs: { meals: 'Meals', pantry: 'Pantry', groceries: 'Groceries' },
     soFar: 'So far today',
     energy: 'Energy',
@@ -1467,6 +1524,20 @@ const en: Strings = {
     redo: 'Go through the first questions again',
     modulesTitle: 'Parts of Feel',
     modulesText: 'Parts that are off are hidden from Today and the bar.',
+    depth: { light: 'Light', detailed: 'Detailed' },
+    depthHint: {
+      food: 'Light: did you eat, did you drink. Detailed: kcal, protein and goals.',
+      gym: 'Light: gym days, and "I trained today". Detailed: sessions, exercises and weights.',
+      money:
+        'Light: left to spend and what is still to pay. Detailed: categories and every payment.',
+    },
+    todayTitle: 'Today on the phone',
+    todayText: 'How Today shows your day.',
+    todayViews: { wheel: 'Wheel', list: 'List' },
+    todayViewHint: {
+      wheel: 'One part per screen: swipe or turn the wheel to go from one to the next.',
+      list: 'Every part on one page, one under the other: scroll down to see them all.',
+    },
   },
   medsCard: {
     title: 'Meds',
@@ -1608,11 +1679,20 @@ const en: Strings = {
   sleep: {
     title: 'Tonight',
     bedBy: 'Bed by',
-    windDown: 'Wind down from',
+    windDown: 'Wind down',
     wake: 'Up at',
     fromToday: 'From when you got up today.',
     fromUsual: 'From your usual wake-up. Tap "I\'m up" on Today to plan from the real time.',
     comingSoon: 'Night notes and Apple Health are coming next.',
+    upTomorrow: 'Up tomorrow',
+    forWork: (work, wake) => `Work at ${work} tomorrow, so up at ${wake} to get ready calmly.`,
+    usualWake: (hours) => `From your usual wake-up and ${hours} of sleep.`,
+    need: 'Sleep you need',
+    hours: (m) => `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ''}`,
+    lessSleep: 'Half an hour less sleep',
+    moreSleep: 'Half an hour more sleep',
+    automaticSoon:
+      'With the iPhone app, Feel will read your nights from the phone, without typing.',
   },
 };
 
@@ -1800,6 +1880,23 @@ const fr: Strings = {
     fixedCost: 'Frais fixe',
   },
   money: {
+    showDetails: 'Voir le détail',
+    hideDetails: 'Masquer le détail',
+    goal: {
+      add: '+ Tu mets de côté pour quelque chose ?',
+      addHint: 'Un objectif, rempli par un compte épargne ou à la main.',
+      title: (name) => `De côté pour ${name}`,
+      name: 'Pour quoi',
+      target: 'Objectif (€)',
+      from: 'Compté depuis',
+      byHand: 'À la main',
+      saved: 'Déjà de côté (€)',
+      save: 'Enregistrer',
+      edit: 'Modifier',
+      remove: 'Retirer l’objectif',
+      progress: (saved, target) => `${saved} sur ${target}`,
+      fromAccount: (name) => `Depuis ${name}`,
+    },
     synced: (time) => `Banques synchronisées à ${time}`,
     notLinked: 'Aucune banque connectée',
     syncing: 'Synchronisation…',
@@ -1956,6 +2053,11 @@ const fr: Strings = {
     title: 'Alimentation',
     subtitle: (kcal, protein) => `${kcal} · ${protein} par jour`,
     noGoals: 'Tes propres objectifs, seulement si tu en veux',
+    didYouEat: 'As-tu mangé aujourd’hui ?',
+    meals: { breakfast: 'Petit-déj', lunch: 'Déjeuner', dinner: 'Dîner', snack: 'En-cas' },
+    lightSubtitle: (meals, glasses) =>
+      `${meals} repas · ${glasses} verre${glasses > 1 ? 's' : ''} aujourd’hui`,
+    waterTitle: 'Eau',
     tabs: { meals: 'Repas', pantry: 'Placard', groceries: 'Courses' },
     soFar: 'Aujourd’hui jusqu’ici',
     energy: 'Énergie',
@@ -2477,6 +2579,20 @@ const fr: Strings = {
     redo: 'Refaire les premières questions',
     modulesTitle: 'Parties de Feel',
     modulesText: 'Les parties désactivées sont cachées d’Aujourd’hui et de la barre.',
+    depth: { light: 'Léger', detailed: 'Détaillé' },
+    depthHint: {
+      food: 'Léger : as-tu mangé, as-tu bu. Détaillé : kcal, protéines et objectifs.',
+      gym: 'Léger : jours de sport et « J’ai fait du sport aujourd’hui ». Détaillé : séances, exercices et poids.',
+      money:
+        'Léger : reste à dépenser et ce qui reste à payer. Détaillé : catégories et chaque paiement.',
+    },
+    todayTitle: 'Aujourd’hui sur le téléphone',
+    todayText: 'Comment Aujourd’hui montre ta journée.',
+    todayViews: { wheel: 'Roue', list: 'Liste' },
+    todayViewHint: {
+      wheel: 'Une partie par écran : glisse ou tourne la roue pour passer à la suivante.',
+      list: 'Toutes les parties sur une page, l’une sous l’autre : fais défiler pour tout voir.',
+    },
   },
   medsCard: {
     title: 'Médicaments',
@@ -2619,12 +2735,21 @@ const fr: Strings = {
   sleep: {
     title: 'Ce soir',
     bedBy: 'Au lit à',
-    windDown: 'Ralentir dès',
+    windDown: 'Ralentir',
     wake: 'Debout à',
     fromToday: 'Calculé depuis ton lever aujourd’hui.',
     fromUsual:
       'Calculé depuis ton réveil habituel. Touche « Je suis debout » dans Aujourd’hui pour l’heure réelle.',
     comingSoon: 'Les notes de nuit et Apple Health arrivent ensuite.',
+    upTomorrow: 'Debout demain',
+    forWork: (work, wake) =>
+      `Travail à ${work} demain, donc debout à ${wake} pour te préparer au calme.`,
+    usualWake: (hours) => `Depuis ton réveil habituel et ${hours} de sommeil.`,
+    need: 'Sommeil dont tu as besoin',
+    hours: (m) => `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ''}`,
+    lessSleep: 'Une demi-heure de sommeil en moins',
+    moreSleep: 'Une demi-heure de sommeil en plus',
+    automaticSoon: 'Avec l’app iPhone, Feel lira tes nuits depuis le téléphone, sans rien taper.',
   },
 };
 

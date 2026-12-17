@@ -8,6 +8,17 @@ export type Minutes = number;
 export const MODULES = ['sleep', 'food', 'cycle', 'gym', 'mind', 'meds', 'home', 'money'] as const;
 export type ModuleId = (typeof MODULES)[number];
 
+/** Parts that have a detailed mode; every part is light until the person asks for more. */
+export const DETAILED_PARTS = ['food', 'gym', 'money'] as const;
+export type DetailedPart = (typeof DETAILED_PARTS)[number];
+
+/** Today on a phone: one part per screen on the wheel, or every part on one page. */
+export const TODAY_VIEWS = ['wheel', 'list'] as const;
+export type TodayView = (typeof TODAY_VIEWS)[number];
+
+/** Hours of sleep the person needs (spec 033), 7 to 9. */
+export const SLEEP_NEED = { min: 7 * 60, max: 9 * 60, usual: 8 * 60, step: 30 } as const;
+
 export const PRONOUNS = ['she', 'he', 'they', 'other', 'name'] as const;
 export type Pronouns = (typeof PRONOUNS)[number];
 
@@ -55,6 +66,11 @@ export interface Profile {
   workFrom: Minutes;
   workTo: Minutes;
   modules: Record<ModuleId, boolean>;
+  /** Parts shown in detailed mode (spec 033); the rest are light. */
+  detailed: DetailedPart[];
+  todayView: TodayView;
+  /** Sleep the person needs, in minutes. */
+  sleepNeed: Minutes;
 }
 
 /** Health answers: kept on the phone only, never sent to the account. */
@@ -92,6 +108,9 @@ export const DEFAULT_PROFILE: Profile = {
     home: true,
     money: true,
   },
+  detailed: [],
+  todayView: 'wheel',
+  sleepNeed: SLEEP_NEED.usual,
 };
 
 export const DEFAULT_HEALTH: HealthProfile = {
@@ -146,7 +165,39 @@ export function readProfile(value: unknown): Profile {
     workFrom: minutes(value.workFrom, DEFAULT_PROFILE.workFrom),
     workTo: minutes(value.workTo, DEFAULT_PROFILE.workTo),
     modules: readModules(value.modules),
+    detailed: Array.isArray(value.detailed)
+      ? DETAILED_PARTS.filter((id) => Array.isArray(value.detailed) && value.detailed.includes(id))
+      : [],
+    todayView: oneOf(TODAY_VIEWS, value.todayView) ?? 'wheel',
+    sleepNeed: readSleepNeed(value.sleepNeed),
   };
+}
+
+function readSleepNeed(value: unknown): Minutes {
+  return typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= SLEEP_NEED.min &&
+    value <= SLEEP_NEED.max
+    ? value
+    : SLEEP_NEED.usual;
+}
+
+/** Whether a part is in detailed mode. */
+export function isDetailed(profile: Profile, id: DetailedPart): boolean {
+  return profile.detailed.includes(id);
+}
+
+/** Switches a part between light and detailed. */
+export function toggleDetailed(profile: Profile, id: DetailedPart): Profile {
+  const detailed = profile.detailed.includes(id)
+    ? profile.detailed.filter((d) => d !== id)
+    : DETAILED_PARTS.filter((d) => d === id || profile.detailed.includes(d));
+  return { ...profile, detailed };
+}
+
+/** Changes the sleep need by half hours, within 7 to 9 hours. */
+export function stepSleepNeed(need: Minutes, steps: number): Minutes {
+  return Math.min(SLEEP_NEED.max, Math.max(SLEEP_NEED.min, need + steps * SLEEP_NEED.step));
 }
 
 export function readHealth(value: unknown): HealthProfile {

@@ -6,6 +6,18 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Spec 033 "Feel v2", from the feature study: every part is light by default with a detailed
+  mode (Food, Gym, Money), chosen in Me or right on the screen; Food light is "did you eat?"
+  and water; Gym light is gym days and "I trained today"; Money light shows left to spend and
+  what is still to pay, with details one tap away; one savings goal, filled by a bank account
+  or by hand; tonight's sleep plan from tomorrow's wake-up, work hours and the sleep you need;
+  Today can be a wheel or a list on the phone.
+
+### Removed
+
+- Spec 033: streaks (Home) and "missed" gym days, so a skipped day leaves no trace.
+  Weight goals (spec 018) cut from the roadmap.
+
 - Project foundation (spec 000): Expo SDK 58 + strict TypeScript, ESLint, Prettier, Jest,
   GitHub Actions CI, documentation (CLAUDE.md, architecture, ADRs, roadmap).
 - Budget engine (pure, tested domain): amounts in cents, categories and sorting rules,

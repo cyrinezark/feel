@@ -105,8 +105,9 @@ describe('Today (spec 031)', () => {
   it('still shows the parts with no data, and says what to set up', async () => {
     await render(<TodayRoute />);
     await screen.findByText('Good morning');
+    // Food is light by default (spec 033): nothing to set up, the meals are right there.
     const steps: [string, string][] = [
-      ['Food', 'Set up Food ›'],
+      ['Food', 'Lunch'],
       ['Cycle', 'Set up the cycle ›'],
       ['Gym', 'Set up gym days ›'],
       ['Home', 'Add chores ›'],

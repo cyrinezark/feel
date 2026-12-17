@@ -7,7 +7,10 @@ import {
   offeredModules,
   readHealth,
   readProfile,
+  isDetailed,
   shiftMinutes,
+  stepSleepNeed,
+  toggleDetailed,
 } from '../profile';
 
 describe('reading the saved profile', () => {
@@ -88,5 +91,34 @@ describe('small helpers', () => {
     expect(adaptNote({ ...base, cycle: 'no' })).toBe('noCycle');
     expect(adaptNote({ ...base, gender: 'transMan' })).toBe('neutral');
     expect(adaptNote(base)).toBe('default');
+  });
+});
+
+describe('light and detailed parts (spec 033)', () => {
+  it('starts every part light, with the wheel and 8 h of sleep', () => {
+    const p = readProfile({ done: true });
+    expect(p.detailed).toEqual([]);
+    expect(p.todayView).toBe('wheel');
+    expect(p.sleepNeed).toBe(480);
+  });
+
+  it('switches a part to detailed and back', () => {
+    const once = toggleDetailed(DEFAULT_PROFILE, 'food');
+    expect(isDetailed(once, 'food')).toBe(true);
+    expect(isDetailed(once, 'gym')).toBe(false);
+    expect(isDetailed(toggleDetailed(once, 'food'), 'food')).toBe(false);
+  });
+
+  it('ignores damaged values', () => {
+    const p = readProfile({ detailed: ['food', 'nope', 3], todayView: 'grid', sleepNeed: 20 });
+    expect(p.detailed).toEqual(['food']);
+    expect(p.todayView).toBe('wheel');
+    expect(p.sleepNeed).toBe(480);
+  });
+
+  it('keeps the sleep need between 7 and 9 hours', () => {
+    expect(stepSleepNeed(480, 1)).toBe(510);
+    expect(stepSleepNeed(540, 1)).toBe(540);
+    expect(stepSleepNeed(420, -1)).toBe(420);
   });
 });

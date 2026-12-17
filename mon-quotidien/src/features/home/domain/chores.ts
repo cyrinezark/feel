@@ -133,18 +133,6 @@ export function doneThisWeek(data: HomeData, today: IsoDate): number {
   return data.log.filter((l) => l.date >= from && l.date <= today).length;
 }
 
-/** Days in a row a chore was done, ending today (or yesterday if not done yet today). */
-export function streak(data: HomeData, id: string, today: IsoDate): number {
-  const days = new Set(data.log.filter((l) => l.choreId === id).map((l) => l.date));
-  let day = days.has(today) ? today : addDays(today, -1);
-  let count = 0;
-  while (days.has(day)) {
-    count++;
-    day = addDays(day, -1);
-  }
-  return count;
-}
-
 export interface PlanDay {
   date: IsoDate;
   chores: Chore[];

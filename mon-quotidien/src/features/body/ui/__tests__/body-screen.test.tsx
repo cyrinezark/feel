@@ -116,7 +116,10 @@ describe('Body › Gym (spec 011)', () => {
     await fireEvent.press(screen.getByText('I trained today'));
     expect(await screen.findByText('1 of 1')).toBeTruthy();
 
-    await fireEvent.press(screen.getByText('+ New session'));
+    // Light by default (spec 033): no sessions until "Detailed" is picked, right here.
+    expect(screen.queryByText('+ New session')).toBeNull();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Detailed' }));
+    await fireEvent.press(await screen.findByText('+ New session'));
     await fireEvent.press(await screen.findByText('New session'));
     await fireEvent.press(screen.getByText('Edit'));
     await fireEvent.changeText(screen.getByLabelText('Exercise'), 'Squat');
