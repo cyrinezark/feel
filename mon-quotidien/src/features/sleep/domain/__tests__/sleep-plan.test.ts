@@ -31,10 +31,22 @@ describe('sleep plan (spec 033)', () => {
       bed: 1350,
       windDown: 1305,
       forWork: true,
+      forEvent: null,
     });
     // Friday night → Saturday: usual 07:30, 9 h → bed 22:30.
     expect(sleepPlan(settings, 9 * 60, '2026-12-18').bed).toBe(1350);
     // A late riser: wake 09:00 with 7 h → bed 02:00.
     expect(sleepPlan({ ...settings, wake: 540, workDays: [] }, 420, '2026-12-18').bed).toBe(120);
+  });
+
+  it('wakes earlier for an early first event in the calendar (spec 034)', () => {
+    // Saturday: usual 07:30, but a 07:00 train → up 05:30, bed 21:30.
+    const plan = sleepPlan(settings, 8 * 60, '2026-12-18', 7 * 60);
+    expect(plan).toMatchObject({ wake: 330, bed: 1290, forWork: false, forEvent: 420 });
+    // A late event changes nothing.
+    expect(sleepPlan(settings, 8 * 60, '2026-12-18', 15 * 60)).toMatchObject({
+      wake: 450,
+      forEvent: null,
+    });
   });
 });

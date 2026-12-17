@@ -10,7 +10,9 @@ import { updateProfile } from '@/features/profile/ui/use-profile';
 import { clockText } from '@/features/today/ui/clock';
 import { useTheme } from '@/hooks/use-theme';
 
-import { useSleepPlan } from './use-sleep-plan';
+import { useHealth } from '@/features/health/ui/use-health';
+
+import { planReason, useSleepPlan } from './use-sleep-plan';
 
 /**
  * Body › Sleep (spec 033): tonight's wind-down and bedtime, worked out from tomorrow's wake-up
@@ -21,6 +23,8 @@ export function SleepSection() {
   const theme = useTheme();
   const s = t.sleep;
   const { plan, profile } = useSleepPlan();
+  const health = useHealth();
+  const night = health.lastNight;
   const rows = [
     { label: s.windDown, time: clockText(plan.windDown) },
     { label: s.bedBy, time: clockText(plan.bed) },
@@ -45,12 +49,34 @@ export function SleepSection() {
             ))}
           </View>
           <ThemedText type="label" themeColor="textSecondary">
-            {plan.forWork
-              ? s.forWork(clockText(profile.workFrom), clockText(plan.wake))
-              : s.usualWake(s.hours(need))}
+            {planReason(t, plan, profile)}
           </ThemedText>
         </Card>
       </RiseIn>
+      {health.connections.health ? (
+        <RiseIn delay={40}>
+          <Card>
+            <ThemedText type="heading">{t.connect.lastNight}</ThemedText>
+            {night ? (
+              <>
+                <ThemedText style={styles.time}>
+                  {t.connect.asleep(s.hours(night.asleep))}
+                </ThemedText>
+                <ThemedText themeColor="textSecondary">
+                  {t.connect.bedToWake(clockText(night.bed), clockText(night.wake))}
+                </ThemedText>
+              </>
+            ) : (
+              <ThemedText themeColor="textSecondary">{t.connect.noNight}</ThemedText>
+            )}
+            {health.weekAverage !== null ? (
+              <ThemedText type="label" themeColor="textSecondary">
+                {t.connect.weekAverage(s.hours(health.weekAverage))}
+              </ThemedText>
+            ) : null}
+          </Card>
+        </RiseIn>
+      ) : null}
       <RiseIn delay={80}>
         <Card>
           <ThemedText type="label" themeColor="textSecondary">
@@ -75,9 +101,11 @@ export function SleepSection() {
               <ThemedText style={styles.sign}>+</ThemedText>
             </PressScale>
           </View>
-          <ThemedText type="label" themeColor="textSecondary">
-            {s.automaticSoon}
-          </ThemedText>
+          {health.connections.health ? null : (
+            <ThemedText type="label" themeColor="textSecondary">
+              {s.automaticSoon}
+            </ThemedText>
+          )}
         </Card>
       </RiseIn>
     </View>

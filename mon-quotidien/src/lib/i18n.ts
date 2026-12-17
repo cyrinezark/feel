@@ -368,6 +368,27 @@ export interface Strings {
     newSheet: string;
     popped: (n: number) => string;
   };
+  connect: {
+    title: string;
+    intro: string;
+    health: Record<'appleHealth' | 'healthConnect', string>;
+    healthText: string;
+    watches: string;
+    calendar: string;
+    calendarText: string;
+    connect: string;
+    disconnect: string;
+    connected: (time: string) => string;
+    refused: string;
+    onPhone: string;
+    lastNight: string;
+    asleep: (hours: string) => string;
+    bedToWake: (bed: string, wake: string) => string;
+    weekAverage: (hours: string) => string;
+    noNight: string;
+    steps: (n: string) => string;
+    forEvent: (event: string, wake: string) => string;
+  };
   me: { title: string; subtitle: string };
   reminder: {
     title: string;
@@ -1299,6 +1320,28 @@ const en: Strings = {
     bubbles: 'Bubble wrap',
     newSheet: 'New sheet',
     popped: (n) => `${n} popped`,
+  },
+  connect: {
+    title: 'Connected',
+    intro: 'Feel fills itself from your phone. It only reads, and nothing leaves the phone.',
+    health: { appleHealth: 'Apple Health', healthConnect: 'Health Connect' },
+    healthText: 'Sleep, steps, workouts and periods.',
+    watches:
+      'Smart watches: Apple Watch, Garmin, Withings, Oura, Fitbit, Samsung, Polar… write into the phone’s health app. Connect it once and Feel reads them all.',
+    calendar: 'Calendars',
+    calendarText: 'Only when each day starts, to plan your night. Never the titles.',
+    connect: 'Connect',
+    disconnect: 'Disconnect',
+    connected: (time) => `Connected · read at ${time}`,
+    refused: 'Not allowed. You can allow it in the phone’s settings, then try again.',
+    onPhone: 'Open Feel on your phone to connect your health app, watch and calendars.',
+    lastNight: 'Last night',
+    asleep: (hours) => `${hours} asleep`,
+    bedToWake: (bed, wake) => `${bed} → ${wake}`,
+    weekAverage: (hours) => `${hours} a night this week`,
+    noNight: 'No night found yet. Wear your watch to bed, or use the phone’s sleep schedule.',
+    steps: (n) => `${n} steps today`,
+    forEvent: (event, wake) => `First thing tomorrow at ${event}, so up at ${wake}.`,
   },
   me: { title: 'Me', subtitle: 'Your settings. Everything here can be turned off.' },
   reminder: {
@@ -2348,6 +2391,32 @@ const fr: Strings = {
     bubbles: 'Papier bulle',
     newSheet: 'Nouvelle feuille',
     popped: (n) => `${n} éclatée${n === 1 ? '' : 's'}`,
+  },
+  connect: {
+    title: 'Connexions',
+    intro:
+      'Feel se remplit tout seul depuis ton téléphone. Il ne fait que lire, et rien ne quitte le téléphone.',
+    health: { appleHealth: 'Santé (Apple)', healthConnect: 'Health Connect' },
+    healthText: 'Sommeil, pas, entraînements et règles.',
+    watches:
+      'Montres connectées : Apple Watch, Garmin, Withings, Oura, Fitbit, Samsung, Polar… écrivent dans l’app santé du téléphone. Connecte-la une fois et Feel les lit toutes.',
+    calendar: 'Calendriers',
+    calendarText:
+      'Seulement l’heure où commence chaque journée, pour préparer ta nuit. Jamais les titres.',
+    connect: 'Connecter',
+    disconnect: 'Déconnecter',
+    connected: (time) => `Connecté · lu à ${time}`,
+    refused: 'Pas autorisé. Tu peux l’autoriser dans les réglages du téléphone, puis réessayer.',
+    onPhone:
+      'Ouvre Feel sur ton téléphone pour connecter ton app santé, ta montre et tes calendriers.',
+    lastNight: 'La nuit dernière',
+    asleep: (hours) => `${hours} de sommeil`,
+    bedToWake: (bed, wake) => `${bed} → ${wake}`,
+    weekAverage: (hours) => `${hours} par nuit cette semaine`,
+    noNight:
+      'Pas encore de nuit trouvée. Garde ta montre la nuit, ou utilise l’horaire de sommeil du téléphone.',
+    steps: (n) => `${n} pas aujourd’hui`,
+    forEvent: (event, wake) => `Premier rendez-vous demain à ${event}, donc debout à ${wake}.`,
   },
   me: { title: 'Moi', subtitle: 'Tes réglages. Tout peut être désactivé.' },
   reminder: {

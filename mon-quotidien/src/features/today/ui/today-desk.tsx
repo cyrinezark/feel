@@ -17,7 +17,8 @@ import { MealTicks } from '@/features/food/ui/meal-ticks';
 import { drink, useFood } from '@/features/food/ui/use-food';
 import { useLeftToSpend } from '@/features/budget/ui/use-budget';
 import { useStrings } from '@/features/language/ui/use-strings';
-import { useSleepPlan } from '@/features/sleep/ui/use-sleep-plan';
+import { useHealth } from '@/features/health/ui/use-health';
+import { planReason, useSleepPlan } from '@/features/sleep/ui/use-sleep-plan';
 import { countTaken } from '@/features/meds/domain';
 import { tickMed, useMeds } from '@/features/meds/ui/use-meds';
 import { useProfile } from '@/features/profile/ui/use-profile';
@@ -456,6 +457,7 @@ function SleepPanel() {
   const day = dayEnergy(wake ?? profile.wake);
   // Bedtime from tomorrow's wake-up and the sleep the person needs (spec 033).
   const { plan } = useSleepPlan();
+  const night = useHealth().lastNight;
   const rows = [
     { label: t.desk.windDown, time: clockText(plan.windDown) },
     { label: t.sleep.bedBy, time: clockText(plan.bed) },
@@ -475,10 +477,13 @@ function SleepPanel() {
         ))}
       </View>
       <ThemedText type="label" themeColor="textSecondary">
-        {plan.forWork
-          ? t.sleep.forWork(clockText(profile.workFrom), clockText(plan.wake))
-          : t.sleep.usualWake(t.sleep.hours(profile.sleepNeed))}
+        {planReason(t, plan, profile)}
       </ThemedText>
+      {night ? (
+        <ThemedText type="label">
+          {`${t.connect.lastNight}: ${t.connect.asleep(t.sleep.hours(night.asleep))}`}
+        </ThemedText>
+      ) : null}
       <View
         style={styles.curve}
         accessibilityElementsHidden

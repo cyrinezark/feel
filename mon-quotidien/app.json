@@ -11,7 +11,8 @@
       "supportsTablet": false,
       "infoPlist": {
         "CFBundleDevelopmentRegion": "en"
-      }
+      },
+      "bundleIdentifier": "io.github.cyrinezark.feel"
     },
     "android": {
       "adaptiveIcon": {
@@ -20,7 +21,15 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.health.READ_SLEEP",
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_EXERCISE",
+        "android.permission.health.READ_MENSTRUATION",
+        "android.permission.READ_CALENDAR"
+      ],
+      "package": "io.github.cyrinezark.feel"
     },
     "web": {
       "output": "single",
@@ -39,7 +48,30 @@
           }
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "Feel reads your sleep, steps, workouts and periods to plan your day. It never writes and nothing leaves your phone.",
+          "NSHealthUpdateUsageDescription": "Feel does not write to Apple Health.",
+          "background": false
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Feel reads when your days start, to plan your night. It never reads titles or changes your calendars."
+        }
+      ],
+      "react-native-health-connect",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

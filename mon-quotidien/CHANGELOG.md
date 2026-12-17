@@ -6,6 +6,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Spec 034: Me › Connected reads Apple Health or Health Connect (and so smart watches) and the
+  phone's calendars, read only and kept on the phone: last night's sleep, workouts as trained
+  gym days, periods for the cycle, and an earlier bedtime before an early first event.
 - Spec 033 "Feel v2", from the feature study: every part is light by default with a detailed
   mode (Food, Gym, Money), chosen in Me or right on the screen; Food light is "did you eat?"
   and water; Gym light is gym days and "I trained today"; Money light shows left to spend and

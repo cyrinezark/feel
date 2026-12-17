@@ -12,7 +12,7 @@ copy `specs/TEMPLATE.md` to start one. Order agreed with Cyrine on 15-12-2026; i
 | 003  | [Onboarding: first-launch questions](specs/003-onboarding.md) (name, gender, cycle, habits, meds, parts)      | onboarding | Done        |
 | 003b | Today dashboard: one screen, no scroll, every tile opens its details; "I'm up" wake time                      | today      | Idea        |
 | 004  | Sleep plan from wake time + work hours (bedtime, wind-down), built in spec 033                                | sleep      | Done        |
-| 005  | Calendars: read Apple and Google calendars on the phone for work hours                                        | calendar   | Idea        |
+| 005  | Calendars: read Apple and Google calendars on the phone (built in spec 034)                                   | calendar   | Done        |
 | 006  | Medication: list, schedule, "taken" check on Today, gentle reminders                                          | meds       | In progress |
 | 007  | Emotions: log anxiety, crises, crying, conflicts; emotion cards; DBT skills; crisis help                      | emotions   | Done        |
 | 008  | [Cycle](specs/008-cycle.md): whole-cycle view, length learned, daily symptoms                                 | cycle      | Done        |
@@ -20,7 +20,7 @@ copy `specs/TEMPLATE.md` to start one. Order agreed with Cyrine on 15-12-2026; i
 | 010  | Receipt scan: photo of the receipt fills the grocery spend and pantry                                         | food       | Idea        |
 | 011  | [Gym](specs/011-gym.md): gym days, week, sessions with exercises and weights                                  | gym        | Done        |
 | 012  | Sleep dashboard: week and month notes, "what led to my best nights"                                           | sleep      | Idea        |
-| 013  | Health app link: Apple Health / Health Connect (sleep, steps, workouts, cycle)                                | health     | Idea        |
+| 013  | Health app link: Apple Health / Health Connect (built in spec 034)                                            | health     | Done        |
 | 014  | Advice engine: suggestions that take sleep, cycle, emotions and calendar into account                         | insights   | Idea        |
 | 015  | Money goals: one savings goal, merged into Money (spec 033)                                                   | budget     | Done        |
 | 016  | Bank connection (Enable Banking) instead of typing statements                                                 | budget     | Done        |
@@ -29,7 +29,7 @@ copy `specs/TEMPLATE.md` to start one. Order agreed with Cyrine on 15-12-2026; i
 | 019  | Accounts: sign-in, several users, encrypted sync                                                              | accounts   | Idea        |
 | 020  | Sharing: share a profile with chosen people, restricted to chosen information                                 | accounts   | Idea        |
 | 021  | Profiles for the emotions part: ADHD, autism, BPD… adapted wording and tools                                  | emotions   | Idea        |
-| 023  | Watches and other apps                                                                                        | health     | Idea        |
+| 023  | Watches, through the phone's health app (built in spec 034)                                                   | health     | Done        |
 | 024  | Appearance: wine, sky, green or violet, each in dark and light (dark by default)                              | settings   | Idea        |
 | 025  | People dashboards: see what a partner or friend chose to share with you                                       | accounts   | Idea        |
 | 026  | Shared home: chores split with a partner, turns and reminders for both                                        | home       | Idea        |
@@ -40,6 +40,7 @@ copy `specs/TEMPLATE.md` to start one. Order agreed with Cyrine on 15-12-2026; i
 | 031  | [New look and Today wheel](specs/031-new-look-and-today.md): prototype colours, parts, curved wheel           | today      | In progress |
 | 032  | [Sign-in design and security](specs/032-sign-in-security.md): strong passwords, cool-down, account management | account    | Done        |
 | 033  | [Feel v2 from the feature study](specs/033-feel-v2-study.md): light/detailed parts, sleep plan, no guilt      | all        | Done        |
+| 034  | [Health app, watches and calendars](specs/034-health-calendar-watches.md): read only, needs a phone build     | health     | Done        |
 
 Why this order: 003–008 work with data typed on the phone only, so they can be built and used
 now. 013, 016 and 019–020 need outside services, accounts or a paid Apple developer account

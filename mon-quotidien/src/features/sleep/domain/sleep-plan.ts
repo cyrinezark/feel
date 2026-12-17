@@ -26,6 +26,8 @@ export interface SleepPlan {
   windDown: ClockMinutes;
   /** True when work moved the wake-up earlier than usual. */
   forWork: boolean;
+  /** The calendar's first event that moved the wake-up earlier (spec 034), or null. */
+  forEvent: ClockMinutes | null;
 }
 
 const clock = (m: number): ClockMinutes => ((m % DAY) + DAY) % DAY;
@@ -41,10 +43,28 @@ export function wakeOn(
   return { wake: settings.wake, forWork: false };
 }
 
-/** Tonight's plan: bed so that `need` minutes of sleep end at tomorrow's wake-up. */
-export function sleepPlan(settings: WakeSettings, need: number, today: IsoDate): SleepPlan {
+/**
+ * Tonight's plan: bed so that `need` minutes of sleep end at tomorrow's wake-up. With the
+ * phone's calendar (spec 034), an early first event tomorrow moves the wake-up earlier too.
+ */
+export function sleepPlan(
+  settings: WakeSettings,
+  need: number,
+  today: IsoDate,
+  firstEventTomorrow: ClockMinutes | null = null,
+): SleepPlan {
   const wakeDate = addDays(today, 1);
-  const { wake, forWork } = wakeOn(settings, wakeDate);
+  const usual = wakeOn(settings, wakeDate);
+  const ready = firstEventTomorrow === null ? null : firstEventTomorrow - READY_BEFORE_WORK;
+  const byEvent = ready !== null && ready >= 0 && ready < usual.wake;
+  const wake = byEvent ? ready : usual.wake;
   const bed = clock(wake - need);
-  return { wakeDate, wake, bed, windDown: clock(bed - WIND_DOWN), forWork };
+  return {
+    wakeDate,
+    wake,
+    bed,
+    windDown: clock(bed - WIND_DOWN),
+    forWork: usual.forWork && !byEvent,
+    forEvent: byEvent ? firstEventTomorrow : null,
+  };
 }

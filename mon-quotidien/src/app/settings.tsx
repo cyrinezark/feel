@@ -1,5 +1,6 @@
 import { Screen } from '@/components/screen';
 import { AccountCard } from '@/features/account/ui/account-card';
+import { ConnectionsCard } from '@/features/health/ui/connections-card';
 import { LanguageCard } from '@/features/language/ui/language-card';
 import { useStrings } from '@/features/language/ui/use-strings';
 import { MedsCard } from '@/features/meds/ui/meds-card';
@@ -12,6 +13,7 @@ export default function SettingsScreen() {
   return (
     <Screen title={t.me.title} subtitle={t.me.subtitle} tint="tint1" tabBar={false}>
       <ProfileCard />
+      <ConnectionsCard />
       <MedsCard />
       <MorningReminderCard />
       <AccountCard />
